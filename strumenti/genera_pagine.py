@@ -10,6 +10,7 @@ Crea, partendo dai contenuti che già esistono:
   podcast/index.html           l'elenco dei podcast
   giocatori/<nome>/index.html  una pagina per ogni giocatore di strumenti/giocatori_famosi.txt
   giocatori/index.html         l'elenco dei giocatori
+  404.html                     la pagina «non trovata», mostrata per gli indirizzi che non esistono
   sitemap.xml                  la mappa del sito per Google (con /tornei/, che però non si genera qui:
                                la prepara Cloudflare a ogni visita, vedi functions/tornei/index.js)
 
@@ -93,8 +94,10 @@ def ld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
 
-def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data=None, briciole=None):
-    """Scrive una pagina completa. percorso: es. 'articoli/kempelen/' (con la barra finale)."""
+def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data=None, briciole=None, file=None):
+    """Scrive una pagina completa. percorso: es. 'articoli/kempelen/' (con la barra finale).
+    Con file (per esempio '404.html') la pagina si scrive con quel nome nella cartella principale,
+    senza indirizzo canonico, non va su Google e non entra nella mappa del sito."""
     url = SITO + '/' + percorso
     schema = [dati] if dati else []
     if briciole:
@@ -109,6 +112,10 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
         for i, (n, u) in enumerate(briciole):
             parti.append(f'<a href="/{e(u)}">{e(n)}</a>' if i < len(briciole) - 1 else f'<span aria-current="page">{e(n)}</span>')
         nav_briciole = '<nav class="briciole" aria-label="Percorso">' + ' <span aria-hidden="true">›</span> '.join(parti) + '</nav>'
+    if file:
+        robots = '<meta name="robots" content="noindex">'
+    else:
+        robots = f'<link rel="canonical" href="{e(url)}">\n<meta name="robots" content="index, follow, max-image-preview:large">'
     testo = f'''<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -116,8 +123,7 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{e(titolo)}</title>
 <meta name="description" content="{e(corto(descrizione))}">
-<link rel="canonical" href="{e(url)}">
-<meta name="robots" content="index, follow, max-image-preview:large">
+{robots}
 <meta name="theme-color" content="#0a101d">
 <meta property="og:type" content="{e(tipo)}">
 <meta property="og:site_name" content="Contromossascacchi.it">
@@ -163,6 +169,10 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
 </body>
 </html>
 '''
+    if file:
+        with open(os.path.join(RADICE, file), 'w', encoding='utf-8') as f:
+            f.write(testo)
+        return
     cartella = os.path.join(RADICE, percorso)
     os.makedirs(cartella, exist_ok=True)
     with open(os.path.join(cartella, 'index.html'), 'w', encoding='utf-8') as f:
@@ -471,6 +481,25 @@ def genera_giocatori():
     return len(voci)
 
 
+# ---------------------------------------------------------------- pagina «non trovata»
+# Cloudflare Pages la mostra, con codice 404, per ogni indirizzo che non esiste.
+# Senza questo file mostrerebbe la pagina iniziale con codice 200, e Google vedrebbe tante copie della stessa pagina.
+
+def genera_404():
+    corpo = ('<h1>Pagina non trovata</h1>'
+             '<p class="sommario">L\'indirizzo che hai aperto non esiste, oppure la pagina è stata spostata.</p>'
+             '<ul class="griglia">'
+             '<li><a href="/">Pagina iniziale</a><span>dirette, classifiche, notizie</span></li>'
+             '<li><a href="/tornei/">Tornei in Italia</a><span>i tornei della settimana</span></li>'
+             '<li><a href="/#partite">Partite storiche</a><span>200.000 partite</span></li>'
+             '<li><a href="/giocatori/">Giocatori</a><span>i grandi campioni</span></li>'
+             '<li><a href="/articoli/">Articoli</a><span>storia degli scacchi</span></li>'
+             '<li><a href="/quiz/">Quiz</a><span>mettiti alla prova</span></li>'
+             '<li><a href="/podcast/">Podcast</a><span>da ascoltare</span></li>'
+             '</ul>')
+    pagina('', 'Pagina non trovata | Contromossa', 'La pagina cercata non esiste.', corpo, file='404.html')
+
+
 # ---------------------------------------------------------------- mappa del sito
 
 def genera_sitemap():
@@ -497,5 +526,6 @@ if __name__ == '__main__':
     genera_quiz()
     genera_podcast()
     n = genera_giocatori()
+    genera_404()
     genera_sitemap()
     print(f'Pagine create: {len(PAGINE)} (di cui {n} giocatori). Mappa del sito: sitemap.xml')
