@@ -22,6 +22,16 @@ function e(t) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 }
 
+// La Federscacchi abbrevia alcune regioni: sulla pagina vanno i nomi completi, come si cercano.
+function nomeRegione(r) {
+  const k = String(r || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (k.startsWith('friuli')) return 'Friuli-Venezia Giulia';
+  if (k.startsWith('emilia')) return 'Emilia-Romagna';
+  if (k.startsWith('trentino')) return 'Trentino-Alto Adige';
+  if (k.startsWith('valle')) return "Valle d'Aosta";
+  return r;
+}
+
 function linkSicuro(u) {
   return /^https?:\/\/[^\s"'<>]+$/i.test(u || '') ? u : '';
 }
@@ -228,6 +238,7 @@ export function costruisciPagina(data) {
   // (prima i tornei in corso, poi dal più vicino).
   const gruppi = new Map();
   tornei.forEach((t) => {
+    t.region = nomeRegione(t.region);
     const r = t.region || 'Regione non indicata';
     if (!gruppi.has(r)) gruppi.set(r, []);
     gruppi.get(r).push(t);
