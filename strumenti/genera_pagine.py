@@ -10,7 +10,8 @@ Crea, partendo dai contenuti che già esistono:
   podcast/index.html           l'elenco dei podcast
   giocatori/<nome>/index.html  una pagina per ogni giocatore di strumenti/giocatori_famosi.txt
   giocatori/index.html         l'elenco dei giocatori
-  sitemap.xml                  la mappa del sito per Google
+  sitemap.xml                  la mappa del sito per Google (con /tornei/, che però non si genera qui:
+                               la prepara Cloudflare a ogni visita, vedi functions/tornei/index.js)
 
 Si lancia dalla cartella principale del sito:  python3 strumenti/genera_pagine.py
 Va rilanciato ogni volta che si aggiunge un articolo, un quiz, un podcast o un giocatore.
@@ -144,7 +145,7 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
   </a>
   <nav class="menu" aria-label="Sezioni">
     <a href="/#live-hub">Dirette</a>
-    <a href="/#tornei">Tornei</a>
+    <a href="/tornei/">Tornei</a>
     <a href="/giocatori/">Giocatori</a>
     <a href="/articoli/">Articoli</a>
     <a href="/quiz/">Quiz</a>
@@ -474,6 +475,8 @@ def genera_giocatori():
 
 def genera_sitemap():
     righe = [f'<url><loc>{SITO}/</loc><lastmod>{OGGI}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>']
+    # pagina dei tornei italiani: la prepara Cloudflare a ogni visita (functions/tornei/index.js), cambia ogni giorno
+    righe.append(f'<url><loc>{SITO}/tornei/</loc><lastmod>{OGGI}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>')
     for url, d in PAGINE:
         righe.append(f'<url><loc>{e(url)}</loc><lastmod>{d}</lastmod></url>')
     with open(os.path.join(RADICE, 'sitemap.xml'), 'w', encoding='utf-8') as f:

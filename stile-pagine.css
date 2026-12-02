@@ -93,3 +93,16 @@ audio { width: 100%; margin: .5rem 0 1rem; }
 .piede { border-top: 1px solid var(--linea); padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 2.5rem; color: var(--testo-tenue); font-size: .9rem; text-align: center; }
 .piede p { margin: 0 0 .5rem; }
 @media (max-width: 640px) { .testata { position: static; } }
+
+/* Pagina dei tornei italiani (/tornei/, preparata da functions/tornei/index.js) */
+.regioni { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.25rem 0 .5rem; }
+.regioni li { margin: 0; }
+.regioni a { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .3rem .7rem; border: 1px solid var(--linea-forte); border-radius: 999px; font-size: .9rem; color: var(--testo); }
+.regioni a:hover { border-color: var(--oro); text-decoration: none; }
+.regioni span, .conta { font-family: var(--etichette); font-size: .72rem; color: var(--testo-tenue); }
+h2 .conta { margin-left: .4rem; font-weight: 400; }
+section[aria-labelledby] { scroll-margin-top: 5rem; }
+.torneo h3 { margin: 0 0 .3rem; font-size: 1.3rem; line-height: 1.25; }
+.torneo .quando { font-family: var(--etichette); font-size: .74rem; letter-spacing: .05em; text-transform: uppercase; color: var(--oro); margin: 0 0 .3rem; }
+.torneo .quando.in-corso { color: var(--rosso); }
+.torneo .collegamenti { margin: .5rem 0 0; }
