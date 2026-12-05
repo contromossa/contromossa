@@ -1,0 +1,128 @@
+{
+ "titolo": "Campioni del mondo: quanto ne sai?",
+ "introduzione": "Dieci domande sui campioni del mondo di scacchi, da Steinitz ai giorni nostri. Una sola risposta è giusta.",
+ "domande": [
+  {
+   "domanda": "Chi fu il primo campione del mondo ufficiale di scacchi, nel 1886, dopo il match contro Johannes Zukertort?",
+   "risposte": [
+    "José Raúl Capablanca",
+    "Emanuel Lasker",
+    "Paul Morphy",
+    "Wilhelm Steinitz"
+   ],
+   "corretta": 3
+  },
+  {
+   "domanda": "Nel 1927 Alexander Alekhine conquistò il titolo mondiale battendo un grande campione cubano. Chi era?",
+   "risposte": [
+    "José Raúl Capablanca",
+    "Max Euwe",
+    "Mikhail Botvinnik",
+    "Vasily Smyslov"
+   ],
+   "corretta": 0
+  },
+  {
+   "domanda": "Quale campione del mondo morì nel 1946 mentre era ancora in carica?",
+   "risposte": [
+    "Emanuel Lasker",
+    "Wilhelm Steinitz",
+    "Alexander Alekhine",
+    "Max Euwe"
+   ],
+   "corretta": 2
+  },
+  {
+   "domanda": "Dopo la morte di Alekhine il titolo restò vacante. Come fu assegnato nel 1948?",
+   "risposte": [
+    "Con un match tra Botvinnik e Max Euwe",
+    "Con un torneo tra i migliori giocatori, vinto da Mikhail Botvinnik",
+    "Per decisione del presidente della FIDE",
+    "Con un sorteggio tra i finalisti"
+   ],
+   "corretta": 1
+  },
+  {
+   "domanda": "In quale città si giocò nel 1972 il «Match del Secolo» tra Bobby Fischer e Boris Spassky?",
+   "risposte": [
+    "Mosca",
+    "Reykjavík",
+    "Belgrado",
+    "New York"
+   ],
+   "corretta": 1
+  },
+  {
+   "domanda": "Come diventò campione del mondo Anatoly Karpov nel 1975?",
+   "risposte": [
+    "Battendo Fischer in un match a Manila",
+    "Vincendo un torneo contro Korchnoi",
+    "Battendo Spassky in finale",
+    "Il titolo gli fu assegnato dalla FIDE, perché Fischer non giocò il match"
+   ],
+   "corretta": 3
+  },
+  {
+   "domanda": "Nel 1985 un giovane campione conquistò il titolo mondiale battendo Karpov per 13 a 11. Chi era?",
+   "risposte": [
+    "Vladimir Kramnik",
+    "Viswanathan Anand",
+    "Garry Kasparov",
+    "Boris Spassky"
+   ],
+   "corretta": 2
+  },
+  {
+   "domanda": "Nel 2022 Magnus Carlsen, cinque volte campione del mondo, annunciò che non avrebbe difeso il titolo. Quale motivo diede?",
+   "risposte": [
+    "La mancanza di motivazione",
+    "Un infortunio alla mano",
+    "Un contratto con una piattaforma online",
+    "Un disaccordo sulla sede del match"
+   ],
+   "corretta": 0
+  },
+  {
+   "domanda": "Nel 2023 Ding Liren batté Ian Nepomniachtchi ad Astana. Come si decise quella sfida?",
+   "risposte": [
+    "Alla quattordicesima partita classica",
+    "Per abbandono dell'avversario",
+    "Con una partita decisiva di Armageddon",
+    "Agli spareggi a tempo rapido"
+   ],
+   "corretta": 3
+  },
+  {
+   "domanda": "Nel 2024 un giocatore indiano batté Ding Liren a Singapore e divenne, a 18 anni, il più giovane campione del mondo indiscusso. Chi?",
+   "risposte": [
+    "Viswanathan Anand",
+    "Praggnanandhaa",
+    "Gukesh Dommaraju",
+    "Arjun Erigaisi"
+   ],
+   "corretta": 2
+  }
+ ],
+ "fasce": [
+  {
+   "da": 0,
+   "titolo": "Pedone alle prime armi ♟️",
+   "testo": "Hai appena mosso i primi passi sulla scacchiera! Non preoccuparti: ogni Grande Maestro ha iniziato da qui. Continua a esplorare il mondo degli scacchi e riprova!"
+  },
+  {
+   "da": 4,
+   "titolo": "Alfiere in crescita ♝",
+   "testo": "Buon risultato! Conosci le basi e hai una discreta cultura scacchistica. Con un altro po' di pratica sarai pronto per le sfide più impegnative."
+  },
+  {
+   "da": 7,
+   "titolo": "Torre d'assalto ♜",
+   "testo": "Ottimo lavoro! La tua visione di gioco e la conoscenza delle curiosità scacchistiche sono davvero solide. Ti manca solo un passo per la perfezione!"
+  },
+  {
+   "da": 10,
+   "titolo": "Gran Maestro Supremo ♚",
+   "testo": "Punteggio perfetto! Conosci la storia, le regole e gli aneddoti come un vero Campione del Mondo. La scacchiera per te non ha segreti!"
+  }
+ ]
+}
