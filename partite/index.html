@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partite di scacchi storiche: 200.000 partite da rivedere | Contromossa</title>
+  <meta name="description" content="Un archivio di partite storiche da rivedere mossa per mossa: cerca un giocatore, filtra per avversario, anno o apertura.">
+  <link rel="canonical" href="https://contromossascacchi.it/partite/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#0a101d">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Contromossascacchi.it">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="Partite di scacchi storiche: 200.000 partite da rivedere | Contromossa">
+  <meta property="og:description" content="Un archivio di partite storiche da rivedere mossa per mossa: cerca un giocatore, filtra per avversario, anno o apertura.">
+  <meta property="og:url" content="https://contromossascacchi.it/partite/">
+  <meta property="og:image" content="https://contromossascacchi.it/icone/anteprima.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/icone/favicon-16.png">
+  <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/portale.css?v=35b07458">
+</head>
+<body>
+  <header class="site-topbar" id="top">
+    <div class="topbar-inner">
+      <a href="/" class="brand-mark" aria-label="Contromossascacchi.it, pagina iniziale">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="4" fill="#111b2e" stroke="#dfaa5b" stroke-width="1.5"/>
+          <rect x="6" y="6" width="12" height="12" fill="#17243c"/>
+          <rect x="18" y="18" width="12" height="12" fill="#17243c"/>
+          <path d="M12 27H24V24.5H12V27ZM13.5 23H22.5L21 15.5L23.5 13.5L21.5 9.5L18 11.5L15 9.5L12.5 13.5L15.5 15.5L13.5 23Z" fill="#dfaa5b"/>
+        </svg>
+        <div class="brand-wordmark">
+          <span class="brand-name">Contromossascacchi<em>.it</em></span>
+          <span class="brand-tag">Osservatorio Scacchi Italia</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Sezioni del sito">
+        <a href="/dirette/" class="nav-link">Dirette</a><a href="/tornei/" class="nav-link">Tornei</a><a href="/giocatori/" class="nav-link active" aria-current="page">Giocatori</a><a href="/impara/" class="nav-link">Impara</a><a href="/podcast/" class="nav-link">Podcast e articoli</a><a href="/risorse/" class="nav-link">Risorse</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="live-pill" onclick="jumpToLiveFilter()">
+          <i data-lucide="radio" width="14" height="14"></i>
+          <span id="topbar-live-count">… In Onda</span>
+        </button>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Apri il menu" aria-expanded="false" onclick="toggleMobileMenu()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav-drawer" id="mobile-nav" aria-label="Menu sul telefono">
+      <a href="/dirette/" class="nav-link">Dirette</a><a href="/tornei/" class="nav-link">Tornei</a><a href="/giocatori/" class="nav-link active">Giocatori</a><a href="/impara/" class="nav-link">Impara</a><a href="/podcast/" class="nav-link">Podcast e articoli</a><a href="/risorse/" class="nav-link">Risorse</a>
+    </nav>
+  </header>
+
+  <main class="portal-shell">
+    <nav class="sottomenu" aria-label="In questa sezione"><a href="/giocatori/">Giocatori</a><a href="/classifiche/">Classifiche</a><a href="/partite/" class="attiva" aria-current="page">Partite storiche</a></nav>
+
+    <header class="pagina-testa">
+      <span class="coord-label">Archivio</span>
+      <h1 class="pagina-titolo">Partite storiche</h1>
+      <p class="hero-lede">Rivedi mossa per mossa le partite dei grandi giocatori, senza uscire dal sito.</p>
+    </header>
+
+    <section id="partite" class="portal-section" aria-labelledby="partite-title">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="coord-label">Partite storiche · Archivio</span>
+          <h2 class="section-title" id="partite-title">Partite <em>storiche</em></h2>
+          <p class="deck-brass">
+            Un archivio di partite storiche da rivedere mossa per mossa, senza uscire dal sito. Scrivi il cognome di un
+            giocatore, sceglilo dall'elenco e filtra per avversario, anno o apertura. Puoi usare le frecce della tastiera.
+          </p>
+        </div>
+      </div>
+      <div class="gv-layout">
+        <div class="gv-side">
+          <label for="gv-search" class="field-label">Cerca un giocatore</label>
+          <input type="search" id="gv-search" class="field-input" placeholder="Es. Capablanca, oppure Fischer Spassky" autocomplete="off">
+          <div id="gv-arch" class="gv-arch" hidden>
+            <div class="gv-arch-head">
+              <button type="button" class="btn btn-secondary btn-sm" id="gv-back">← Indietro</button>
+              <strong id="gv-player"></strong>
+            </div>
+            <div class="gv-filters">
+              <label>Avversario<input type="search" id="gv-f-opp" class="field-input" placeholder="Cognome" autocomplete="off"></label>
+              <label>Colore<select id="gv-f-col" class="field-input"><option value="">Tutti</option><option value="w">Con il Bianco</option><option value="b">Con il Nero</option></select></label>
+              <label>Dal<input type="number" id="gv-f-from" class="field-input" inputmode="numeric" placeholder="anno"></label>
+              <label>Al<input type="number" id="gv-f-to" class="field-input" inputmode="numeric" placeholder="anno"></label>
+              <label class="gv-f-wide">Apertura<select id="gv-f-eco" class="field-input"><option value="">Tutte</option></select></label>
+            </div>
+          </div>
+          <span class="coord-label" id="gv-count"></span>
+          <div id="gv-list" class="gv-list"></div>
+          <details class="gv-pgn-box">
+            <summary>Aggiungi una partita (incolla le mosse)</summary>
+            <p class="deck-brass" style="font-size:0.85rem;">Su <a href="https://www.365chess.com/" target="_blank" rel="noopener noreferrer">365Chess</a> e su Lichess puoi copiare la partita in formato PGN e incollarla qui.</p>
+            <textarea id="gv-pgn" class="field-input" rows="5" placeholder="[White &quot;Rossi&quot;] [Black &quot;Bianchi&quot;] 1. e4 e5 2. Nf3 ..."></textarea>
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-add">Aggiungi</button>
+            <span class="coord-label" id="gv-pgn-msg"></span>
+          </details>
+        </div>
+        <div class="gv-main">
+          <h3 id="gv-title" style="font-family: var(--font-headline); font-size: 1.35rem; font-weight: 500; margin: 0;"></h3>
+          <span class="coord-label" id="gv-sub" style="text-transform:none;"></span>
+          <div id="gv-board" class="gv-board" role="img" aria-label="Scacchiera della partita"></div>
+          <div class="gv-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-first" aria-label="Inizio">⏮</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-prev" aria-label="Mossa indietro">◀</button>
+            <button type="button" class="btn btn-primary btn-sm" id="gv-auto">▶ Riproduci</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-next" aria-label="Mossa avanti">▶</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-last" aria-label="Fine">⏭</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-flip">Ruota</button>
+          </div>
+          <p class="coord-label" id="gv-status" aria-live="polite" style="text-transform:none;"></p>
+          <div id="gv-moves" class="gv-moves"></div>
+        </div>
+      </div>
+      <p class="deck-brass" style="font-size:0.8rem; margin-top: var(--space-sm);">
+        <span id="gv-credit">Partite dall'archivio <a href="https://doi.org/10.6084/m9.figshare.4276523" target="_blank" rel="noopener noreferrer">Chess Database</a> di Ana Schaigorodsky (Figshare, 2016), licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>: selezionate, ripulite dai doppioni e con le mosse controllate.</span>
+        I classici in evidenza sono trascritti da noi: se trovi un errore, segnalalo.
+        Pezzi «cburnett» di Colin M. L. Burnett (licenza GPL/BSD/GFDL). Motore delle regole: chess.js (BSD-2).
+      </p>
+    </section>
+
+  </main>
+
+  <footer id="footer" class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="brand-mark" style="margin-bottom: var(--space-md);">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="4" fill="#111b2e" stroke="#dfaa5b" stroke-width="1.5"/>
+            <path d="M12 27H24V24.5H12V27ZM13.5 23H22.5L21 15.5L23.5 13.5L21.5 9.5L18 11.5L15 9.5L12.5 13.5L15.5 15.5L13.5 23Z" fill="#dfaa5b"/>
+          </svg>
+          <div class="brand-wordmark">
+            <span class="brand-name">Contromossascacchi<em>.it</em></span>
+            <span class="brand-tag">Community Scacchistica Italiana</span>
+          </div>
+        </div>
+        <p class="deck-brass" style="margin: 0 0 var(--space-md); max-width: 40ch;">
+          Hub indipendente dedicato a dirette streaming, tornei italiani e internazionali, classifiche FIDE,
+          formazione scacchistica e cultura delle 64 caselle.
+        </p>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('contromossa.it@gmail.com', 'Email copiata negli appunti')">
+          <i data-lucide="mail" width="15" height="15"></i>
+          contromossa.it@gmail.com
+        </button>
+      </div>
+
+      <nav aria-label="Fatto da noi">
+        <h3 class="footer-title">Fatto da noi</h3>
+        <ul class="footer-list footer-pages">
+          <li><a href="/podcast/">Podcast</a></li>
+          <li><a href="/articoli/">Articoli</a></li>
+          <li><a href="/quiz/">Quiz di scacchi</a></li>
+          <li><a href="/giocatori/">Grandi giocatori: partite e statistiche</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <h3 class="footer-title">Canali Social Ufficiali</h3>
+        <ul class="footer-list">
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openActionModal('Instagram Ufficiale', 'Contromossascacchi.it su Instagram', 'Segui reel tattici, recap dei tornei italiani e dietro le quinte della community.', 'instagram.com/contromossa.it', '@contromossa.it')">
+              <i data-lucide="instagram" width="16" height="16"></i>
+              <span>Instagram: <strong>@contromossa.it</strong></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openActionModal('YouTube Ufficiale', 'Contromossascacchi.it su YouTube', 'Analisi partite, interviste ai maestri e approfondimenti storici da Kempelen ad AlphaZero.', 'youtube.com/@contromossa.scacchi', '@contromossa.it')">
+              <i data-lucide="youtube" width="16" height="16"></i>
+              <span>YouTube: <strong>@contromossa.scacchi</strong></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openActionModal('TikTok Ufficiale', 'Contromossa su TikTok', 'Clip veloci, trappole in apertura e momenti cult dai tornei blitz.', 'tiktok.com/@contromossa', '@contromossa')">
+              <i data-lucide="smartphone" width="16" height="16"></i>
+              <span>TikTok: <strong>@contromossa</strong></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openActionModal('Twitch Ufficiale', 'Contromossascacchi.it su Twitch', 'Dirette tornei della community, watch party Titled Tuesday e sfide abbonati.', 'twitch.tv/contromossait', 'contromossait')">
+              <i data-lucide="tv" width="16" height="16"></i>
+              <span>Twitch: <strong>contromossait</strong></span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-title">Il sito</h3>
+        <ul class="footer-list"><li><a href="/dirette/" class="footer-link-btn">Dirette</a></li><li><a href="/tornei/" class="footer-link-btn">Tornei</a></li><li><a href="/giocatori/" class="footer-link-btn">Giocatori</a></li><li><a href="/impara/" class="footer-link-btn">Impara</a></li><li><a href="/podcast/" class="footer-link-btn">Podcast e articoli</a></li><li><a href="/risorse/" class="footer-link-btn">Risorse</a></li><li><a href="/classifiche/" class="footer-link-btn">Classifiche</a></li><li><a href="/partite/" class="footer-link-btn">Partite storiche</a></li></ul>
+      </div>
+
+      <div>
+        <h3 class="footer-title">Contatti &amp; Crediti Fonti</h3>
+        <ul class="footer-list" style="font-size: 0.85rem; color: var(--on-surface-variant);">
+          <li>Redazione &amp; Partnership: <strong style="color: var(--on-surface);">contromossa.it@gmail.com</strong></li>
+          <li>Fonti dati tornei: Lichess (tornei in diretta) e Chess.com (appuntamenti settimanali). Notizie: Chess.com, Lichess, The Week in Chess, Scacchierando.it, UnoScacchista.</li>
+          <li>Database &amp; piattaforme citate: 365Chess.com, World Chess (FIDE Online Arena), Chess.com, Lichess.org, Chessify.</li>
+          <li>Catalogo materiale tecnico: Le Due Torri Bologna (scacco.it).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Contromossascacchi.it — Portale Indipendente della Community Scacchistica Italiana.</span>
+      <span>Dati aggiornati in tempo reale · Tutti i diritti riservati.</span>
+    </div>
+  </footer>
+
+  <!-- Modale Interattivo Canali & Iscrizioni (Sandbox-safe) -->
+  <div id="action-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="handleBackdropClick(event)">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md);">
+        <div>
+          <span class="coord-label" id="modal-kicker">Destinazione Canale</span>
+          <h3 id="modal-title" style="font-family: var(--font-headline); font-size: 1.6rem; font-weight: 500; margin: var(--space-xs) 0 0;"></h3>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeActionModal()" aria-label="Chiudi finestra">
+          <i data-lucide="x" width="16" height="16"></i>
+        </button>
+      </div>
+
+      <p id="modal-description" class="deck-brass" style="margin: 0;"></p>
+
+      <div>
+        <span class="field-label" style="display: block; margin-bottom: var(--space-xs);">Indirizzo / Canale di riferimento</span>
+        <div class="modal-destination-box">
+          <span id="modal-address"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="modal-copy-btn" onclick="copyModalAddress()">
+            <i data-lucide="copy" width="14" height="14"></i>
+            Copia
+          </button>
+        </div>
+      </div>
+
+      <div id="modal-extra-note" style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);"></div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script src="/portale/js/chess.js?v=b0f19b0b"></script>
+  <script src="/portale/js/partite.js?v=2e9aab28"></script>
+  <script src="/portale/js/nucleo1.js?v=df787393"></script>
+  <script src="/portale/js/nucleo2.js?v=bdb5b89d"></script>
+</body>
+</html>

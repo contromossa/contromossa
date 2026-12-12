@@ -1,0 +1,28 @@
+    <section id="creator-hub" class="portal-section" aria-labelledby="creator-hub-title">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="coord-label"><span class="sec-num">04</span>Creator · Talenti &amp; Divulgatori</span>
+          <h2 class="section-title" id="creator-hub-title">Creator <em>Hub</em></h2>
+          <p class="deck-brass">
+            Chi sono e dove trovarli: una riga per ciascuno, con i collegamenti ai canali.
+          </p>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="filter-group" role="group" aria-label="Filtra creator">
+          <button type="button" class="chip-btn active" onclick="filterCreators('all', this)">Tutti</button>
+          <button type="button" class="chip-btn" onclick="filterCreators('it', this)">Scene Italiana</button>
+          <button type="button" class="chip-btn" onclick="filterCreators('intl', this)">Internazionali</button>
+          <button type="button" class="chip-btn" onclick="filterCreators('didattica', this)">Didattica &amp; Aperture</button>
+          <button type="button" class="chip-btn" onclick="filterCreators('tornei', this)">Tornei &amp; Show</button>
+        </div>
+
+        <div class="field-group">
+          <label for="creator-search" class="field-label">Cerca creator o format</label>
+          <input type="search" id="creator-search" class="field-input" placeholder="Es. Moroni, Alessia, Cobra, Gotham..." oninput="renderCreators()">
+        </div>
+      </div>
+
+      <div class="table-wrap"><table><thead><tr><th>Creator</th><th>Chi è</th><th>Canali</th></tr></thead><tbody id="creator-hub-grid"></tbody></table></div>
+    </section>

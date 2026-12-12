@@ -5,3 +5,8 @@
   X-Robots-Tag: noindex
 /archivio/*
   X-Robots-Tag: noindex
+# I pezzi con cui si costruiscono le pagine non sono pagine: Google non deve indicizzarli
+/portale/sezioni/*
+  X-Robots-Tag: noindex
+/portale/testa-originale.html
+  X-Robots-Tag: noindex

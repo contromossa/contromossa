@@ -1,0 +1,60 @@
+    <section id="partite" class="portal-section" aria-labelledby="partite-title">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="coord-label"><span class="sec-num">05</span>Partite storiche · Archivio</span>
+          <h2 class="section-title" id="partite-title">Partite <em>storiche</em></h2>
+          <p class="deck-brass">
+            Un archivio di partite storiche da rivedere mossa per mossa, senza uscire dal sito. Scrivi il cognome di un
+            giocatore, sceglilo dall'elenco e filtra per avversario, anno o apertura. Puoi usare le frecce della tastiera.
+          </p>
+        </div>
+      </div>
+      <div class="gv-layout">
+        <div class="gv-side">
+          <label for="gv-search" class="field-label">Cerca un giocatore</label>
+          <input type="search" id="gv-search" class="field-input" placeholder="Es. Capablanca, oppure Fischer Spassky" autocomplete="off">
+          <div id="gv-arch" class="gv-arch" hidden>
+            <div class="gv-arch-head">
+              <button type="button" class="btn btn-secondary btn-sm" id="gv-back">← Indietro</button>
+              <strong id="gv-player"></strong>
+            </div>
+            <div class="gv-filters">
+              <label>Avversario<input type="search" id="gv-f-opp" class="field-input" placeholder="Cognome" autocomplete="off"></label>
+              <label>Colore<select id="gv-f-col" class="field-input"><option value="">Tutti</option><option value="w">Con il Bianco</option><option value="b">Con il Nero</option></select></label>
+              <label>Dal<input type="number" id="gv-f-from" class="field-input" inputmode="numeric" placeholder="anno"></label>
+              <label>Al<input type="number" id="gv-f-to" class="field-input" inputmode="numeric" placeholder="anno"></label>
+              <label class="gv-f-wide">Apertura<select id="gv-f-eco" class="field-input"><option value="">Tutte</option></select></label>
+            </div>
+          </div>
+          <span class="coord-label" id="gv-count"></span>
+          <div id="gv-list" class="gv-list"></div>
+          <details class="gv-pgn-box">
+            <summary>Aggiungi una partita (incolla le mosse)</summary>
+            <p class="deck-brass" style="font-size:0.85rem;">Su <a href="https://www.365chess.com/" target="_blank" rel="noopener noreferrer">365Chess</a> e su Lichess puoi copiare la partita in formato PGN e incollarla qui.</p>
+            <textarea id="gv-pgn" class="field-input" rows="5" placeholder="[White &quot;Rossi&quot;] [Black &quot;Bianchi&quot;] 1. e4 e5 2. Nf3 ..."></textarea>
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-add">Aggiungi</button>
+            <span class="coord-label" id="gv-pgn-msg"></span>
+          </details>
+        </div>
+        <div class="gv-main">
+          <h3 id="gv-title" style="font-family: var(--font-headline); font-size: 1.35rem; font-weight: 500; margin: 0;"></h3>
+          <span class="coord-label" id="gv-sub" style="text-transform:none;"></span>
+          <div id="gv-board" class="gv-board" role="img" aria-label="Scacchiera della partita"></div>
+          <div class="gv-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-first" aria-label="Inizio">⏮</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-prev" aria-label="Mossa indietro">◀</button>
+            <button type="button" class="btn btn-primary btn-sm" id="gv-auto">▶ Riproduci</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-next" aria-label="Mossa avanti">▶</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-last" aria-label="Fine">⏭</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="gv-flip">Ruota</button>
+          </div>
+          <p class="coord-label" id="gv-status" aria-live="polite" style="text-transform:none;"></p>
+          <div id="gv-moves" class="gv-moves"></div>
+        </div>
+      </div>
+      <p class="deck-brass" style="font-size:0.8rem; margin-top: var(--space-sm);">
+        <span id="gv-credit">Partite dall'archivio <a href="https://doi.org/10.6084/m9.figshare.4276523" target="_blank" rel="noopener noreferrer">Chess Database</a> di Ana Schaigorodsky (Figshare, 2016), licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>: selezionate, ripulite dai doppioni e con le mosse controllate.</span>
+        I classici in evidenza sono trascritti da noi: se trovi un errore, segnalalo.
+        Pezzi «cburnett» di Colin M. L. Burnett (licenza GPL/BSD/GFDL). Motore delle regole: chess.js (BSD-2).
+      </p>
+    </section>

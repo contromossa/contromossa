@@ -191,12 +191,12 @@ ${dati ? ld(dati) : ''}${ld(briciole)}
     <span>Contromossascacchi<em>.it</em></span>
   </a>
   <nav class="menu" aria-label="Sezioni">
-    <a href="/#live-hub">Dirette</a>
-    <a href="/tornei/">Tornei</a>
+    <a href="/dirette/">Dirette</a>
+    <a href="/tornei/" class="attiva" aria-current="page">Tornei</a>
     <a href="/giocatori/">Giocatori</a>
-    <a href="/articoli/">Articoli</a>
-    <a href="/quiz/">Quiz</a>
-    <a href="/podcast/">Podcast</a>
+    <a href="/impara/">Impara</a>
+    <a href="/podcast/">Podcast e articoli</a>
+    <a href="/risorse/">Risorse</a>
   </nav>
 </header>
 <main class="contenuto">
@@ -214,7 +214,7 @@ ${corpo}
 
 const PIEDE_FONTE = '<div class="riquadro"><p class="fonte">Fonte: <a href="' + CAL_URL + '" target="_blank" rel="noopener noreferrer">Calendario nazionale della Federscacchi</a>. ' +
   'Sono esclusi i corsi per istruttori e dirigenti. Prima di partire controllate sempre il bando: date e orari li decide l\'organizzatore.</p>' +
-  '<p class="fonte">Gli appuntamenti settimanali di Chess.com e i tornei del mondo in diretta sono nella <a href="/#tornei">pagina iniziale</a>.</p></div>';
+  '<p class="fonte">Gli appuntamenti settimanali di Chess.com sono nella <a href="/#tornei">pagina iniziale</a>, i tornei del mondo in diretta nella pagina <a href="/dirette/">Dirette</a>.</p></div>';
 
 export function costruisciPagina(data) {
   const oggi = data.today;

@@ -1,0 +1,118 @@
+    <section id="didattica" class="portal-section" aria-labelledby="didattica-title">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="coord-label"><span class="sec-num">06</span>Didattica · Si aggiorna da sola</span>
+          <h2 class="section-title" id="didattica-title">Impara &amp; <em>Allenati</em></h2>
+          <p class="deck-brass">
+            Ogni giorno un nuovo problema di tattica da risolvere qui, le ultime lezioni e i video dei canali italiani
+            e i contenuti di Contromossa: podcast, video e approfondimenti.
+          </p>
+        </div>
+      </div>
+
+      <div class="didattica-layout">
+        <div class="dd-col">
+          <div class="dd-head">
+            <span class="coord-label">Ultime lezioni e video dai canali italiani</span>
+          </div>
+          <div id="dd-lessons" class="dd-videos"><p class="deck-brass">Carico le lezioni e i video…</p></div>
+        </div>
+
+        <aside class="puzzle-well" aria-label="Problema del giorno">
+          <span class="coord-label">Problema del giorno</span>
+          <h3 id="pz-title" style="font-family: var(--font-headline); font-size: 1.35rem; margin: var(--space-xs) 0 0; font-weight: 500;">Trova la mossa migliore</h3>
+          <p class="deck-brass" id="pz-info" style="margin:0;">Carico il problema…</p>
+          <div id="pz-board" class="gv-board pz-board" aria-label="Scacchiera del problema"></div>
+          <p id="pz-msg" class="pz-msg" role="status" aria-live="polite"></p>
+          <div class="pz-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="pz-hint">Suggerimento</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="pz-solve">Mostra soluzione</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="pz-reset">Ricomincia</button>
+          </div>
+          <p class="pz-credit">Problema del giorno di <a href="https://lichess.org/training/daily" target="_blank" rel="noopener noreferrer">Lichess</a>: cambia ogni giorno.</p>
+        </aside>
+      </div>
+
+      <!-- Quiz di cultura scacchistica -->
+      <div class="panel" id="quiz-panel">
+        <div class="dd-head">
+          <div>
+            <span class="coord-label">Mettiti alla prova</span>
+            <h3 id="quiz-title" style="font-family: var(--font-headline); font-size: 1.5rem; font-weight: 500; margin: var(--space-xs) 0 0;">Quiz</h3>
+          </div>
+          <label class="quiz-pick" id="quiz-pick" hidden>Tutti i quiz<select id="quiz-scelta" class="field-input" onchange="quizChoose(this.value)"></select></label>
+        </div>
+        <div id="quiz-box"><p class="deck-brass">Carico il quiz…</p></div>
+      </div>
+
+      <div class="dd-paths-block">
+        <div class="dd-head">
+          <div>
+            <span class="coord-label">Lezione del giorno · Cambia ogni giorno</span>
+            <h3 style="font-family: var(--font-headline); font-size: 1.5rem; font-weight: 500; margin: var(--space-xs) 0 0;">Una lezione <em>al giorno</em></h3>
+          </div>
+        </div>
+        <p class="deck-brass" style="margin: 0 0 var(--space-md);">Ogni giorno un corso diverso, scelto a mano tra quelli migliori. Quando un corso torna, passa alla lezione successiva. IT = in italiano, EN = in inglese.</p>
+        <div id="dd-daily" class="dd-daily"></div>
+
+        <div id="dd-archive-wrap" hidden>
+          <div class="dd-head" style="margin-top: var(--space-lg);">
+            <span class="coord-label">Le lezioni dei giorni scorsi</span>
+          </div>
+          <div id="dd-archive" class="dd-videos"></div>
+        </div>
+
+        <details class="dd-all" id="dd-all-paths">
+          <summary>Tutti i percorsi (<span id="dd-paths-count">0</span>)</summary>
+          <p class="deck-brass" style="margin: var(--space-sm) 0 var(--space-md);">I corsi completi, da guardare in ordine dall'inizio.</p>
+          <div id="dd-paths" class="dd-videos"></div>
+        </details>
+      </div>
+
+      <div class="panel dd-ours">
+        <div class="dd-head">
+          <div>
+            <span class="coord-label">Prodotti da noi</span>
+            <h3 style="font-family: var(--font-headline); font-size: 1.5rem; font-weight: 500; margin: var(--space-xs) 0 0;">I contenuti di <em>Contromossa</em></h3>
+          </div>
+        </div>
+        <div id="dd-podcasts" class="dd-podcasts"></div>
+        <div id="dd-ours" class="dd-videos"></div>
+      </div>
+
+      <div class="dd-head" style="margin-top: var(--space-lg);">
+        <span class="coord-label">Approfondimenti</span>
+        <div class="filter-group" role="group" aria-label="Filtra articoli">
+          <button type="button" class="chip-btn active" onclick="filterArticles('all', this)">Tutti</button>
+        </div>
+      </div>
+      <div id="articles-list" style="display: flex; flex-direction: column; gap: var(--space-md); margin-bottom: var(--space-lg);"></div>
+
+      <div id="dd-modal" class="dd-modal" hidden>
+        <div class="dd-modal-box" role="dialog" aria-modal="true" aria-labelledby="dd-modal-title">
+          <div class="dd-head">
+            <strong id="dd-modal-title"></strong>
+            <button type="button" class="btn btn-secondary btn-sm" id="dd-modal-close">Chiudi ✕</button>
+          </div>
+          <div class="dd-player" id="dd-player"></div>
+          <p class="pz-credit" id="dd-modal-note" hidden>Se la playlist non parte, <a id="dd-modal-link" href="#" target="_blank" rel="noopener noreferrer">aprila su YouTube</a>.</p>
+        </div>
+      </div>
+
+
+      <!-- Approfondimento Storico Interattivo: Da Kempelen a Stockfish / AlphaZero -->
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-md);">
+          <div>
+            <span class="coord-label">Dossier Storico · 1770 – 2026</span>
+            <h3 style="font-family: var(--font-headline); font-size: 1.5rem; font-weight: 500; margin: var(--space-xs) 0 0;">
+              Dalla Macchina di <em>Kempelen</em> a Stockfish e AlphaZero
+            </h3>
+          </div>
+          <span class="badge badge-sky">5 Tappe Chiave</span>
+        </div>
+
+        <div class="history-timeline" id="history-timeline"></div>
+        <div id="history-detail-box" class="panel-low" style="margin-top: var(--space-md);"></div>
+      </div>
+    </section>

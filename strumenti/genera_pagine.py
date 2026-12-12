@@ -10,6 +10,7 @@ Crea, partendo dai contenuti che già esistono:
   podcast/index.html           l'elenco dei podcast
   giocatori/<nome>/index.html  una pagina per ogni giocatore di strumenti/giocatori_famosi.txt
   giocatori/index.html         l'elenco dei giocatori
+  index.html, dirette/, classifiche/, partite/, impara/, risorse/   la pagina iniziale e le pagine «portale» (le scrive genera_portale.py)
   404.html                     la pagina «non trovata», mostrata per gli indirizzi che non esistono
   sitemap.xml                  la mappa del sito per Google (con /tornei/, che però non si genera qui:
                                la prepara Cloudflare a ogni visita, vedi functions/tornei/index.js)
@@ -26,6 +27,8 @@ import re
 import shutil
 import unicodedata
 from collections import Counter, defaultdict
+
+from menu_sito import MENU, sottomenu_html, voce_attiva
 
 SITO = 'https://contromossascacchi.it'
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -112,6 +115,11 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
         for i, (n, u) in enumerate(briciole):
             parti.append(f'<a href="/{e(u)}">{e(n)}</a>' if i < len(briciole) - 1 else f'<span aria-current="page">{e(n)}</span>')
         nav_briciole = '<nav class="briciole" aria-label="Percorso">' + ' <span aria-hidden="true">›</span> '.join(parti) + '</nav>'
+    chiave = percorso.split('/')[0] if percorso else ''
+    attiva = voce_attiva(chiave)
+    voci_menu = '\n    '.join(
+        f'<a href="{u}"' + (' class="attiva" aria-current="page"' if k == attiva else '') + f'>{t}</a>' for k, t, u in MENU)
+    sotto_menu = sottomenu_html(chiave)
     if file:
         robots = '<meta name="robots" content="noindex">'
     else:
@@ -150,15 +158,11 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
     <span>Contromossascacchi<em>.it</em></span>
   </a>
   <nav class="menu" aria-label="Sezioni">
-    <a href="/#live-hub">Dirette</a>
-    <a href="/tornei/">Tornei</a>
-    <a href="/giocatori/">Giocatori</a>
-    <a href="/articoli/">Articoli</a>
-    <a href="/quiz/">Quiz</a>
-    <a href="/podcast/">Podcast</a>
+    {voci_menu}
   </nav>
 </header>
 <main class="contenuto">
+{sotto_menu}
 {nav_briciole}
 {corpo}
 </main>
@@ -413,7 +417,7 @@ def genera_giocatori():
                 aperture[(n_ap, 'b' if bianco else 'n')] += 1
         tot = v + p + s_
         perc = round((v + p / 2) * 100 / tot) if tot else 0
-        url_arch = '/?giocatore=' + re.sub(r' ', '+', nome) + '#partite'
+        url_arch = '/partite/?giocatore=' + re.sub(r' ', '+', nome)
         # aperture più giocate, con il Bianco e con il Nero
         ap_b = [a for (a, c), _ in aperture.most_common() if c == 'b'][:3]
         ap_n = [a for (a, c), _ in aperture.most_common() if c == 'n'][:3]
@@ -423,7 +427,7 @@ def genera_giocatori():
         for a, (va, pa, sa) in top_avv:
             nome_a = nomi_scelti.get(a, a)
             link_a = f'<a href="/giocatori/{slugs[a]}/">{e(nome_a)}</a>' if a in slugs else e(nome_a)
-            link_p = '/?giocatore=' + nome.replace(' ', '+') + '&avversario=' + a.split(' ')[-1].replace(' ', '+') + '#partite'
+            link_p = '/partite/?giocatore=' + nome.replace(' ', '+') + '&avversario=' + a.split(' ')[-1].replace(' ', '+')
             righe_avv += (f'<tr><td>{link_a}</td><td>{va + pa + sa}</td><td>{va}</td><td>{pa}</td><td>{sa}</td>'
                           f'<td><a href="{e(link_p)}">Vedi le partite</a></td></tr>')
         # sfide con altri grandi presenti nel sito
@@ -489,13 +493,15 @@ def genera_404():
     corpo = ('<h1>Pagina non trovata</h1>'
              '<p class="sommario">L\'indirizzo che hai aperto non esiste, oppure la pagina è stata spostata.</p>'
              '<ul class="griglia">'
-             '<li><a href="/">Pagina iniziale</a><span>dirette, classifiche, notizie</span></li>'
+             '<li><a href="/">Pagina iniziale</a><span>il sito in breve</span></li>'
+             '<li><a href="/dirette/">Dirette</a><span>chi è in onda adesso</span></li>'
              '<li><a href="/tornei/">Tornei in Italia</a><span>i tornei della settimana</span></li>'
-             '<li><a href="/#partite">Partite storiche</a><span>200.000 partite</span></li>'
              '<li><a href="/giocatori/">Giocatori</a><span>i grandi campioni</span></li>'
-             '<li><a href="/articoli/">Articoli</a><span>storia degli scacchi</span></li>'
-             '<li><a href="/quiz/">Quiz</a><span>mettiti alla prova</span></li>'
+             '<li><a href="/partite/">Partite storiche</a><span>200.000 partite</span></li>'
+             '<li><a href="/impara/">Impara</a><span>tattica, lezioni, quiz</span></li>'
              '<li><a href="/podcast/">Podcast</a><span>da ascoltare</span></li>'
+             '<li><a href="/articoli/">Articoli</a><span>storia degli scacchi</span></li>'
+             '<li><a href="/risorse/">Risorse</a><span>notizie e siti utili</span></li>'
              '</ul>')
     pagina('', 'Pagina non trovata | Contromossa', 'La pagina cercata non esiste.', corpo, file='404.html')
 
@@ -527,5 +533,7 @@ if __name__ == '__main__':
     genera_podcast()
     n = genera_giocatori()
     genera_404()
+    import genera_portale  # pagina iniziale e pagine Dirette, Classifiche, Partite, Impara, Risorse
+    PAGINE.extend(genera_portale.genera())
     genera_sitemap()
     print(f'Pagine create: {len(PAGINE)} (di cui {n} giocatori). Mappa del sito: sitemap.xml')

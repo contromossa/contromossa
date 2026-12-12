@@ -1,0 +1,19 @@
+    <section id="breaking-news" class="portal-section" aria-labelledby="news-title">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="coord-label"><span class="sec-num">07</span>Notizie · Aggiornate automaticamente</span>
+          <h2 class="section-title" id="news-title">Notizie in <em>Evidenza</em> (Breaking News)</h2>
+          <p class="deck-brass">
+            Titoli e anteprime dalle principali fonti di scacchi, italiane e internazionali. Ogni notizia rimanda
+            all'articolo originale sul sito che l'ha pubblicata.
+          </p>
+        </div>
+        <div class="filter-group" role="group" aria-label="Filtra notizie">
+          <button type="button" class="chip-btn active" onclick="filterNews('all', this)">Tutte</button>
+          <button type="button" class="chip-btn" onclick="filterNews('int', this)">Internazionali</button>
+          <button type="button" class="chip-btn" onclick="filterNews('it', this)">Italia</button>
+        </div>
+      </div>
+
+      <div id="news-grid"></div>
+    </section>

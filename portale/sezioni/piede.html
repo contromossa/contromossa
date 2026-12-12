@@ -1,0 +1,124 @@
+  <footer id="footer" class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="brand-mark" style="margin-bottom: var(--space-md);">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="4" fill="#111b2e" stroke="#dfaa5b" stroke-width="1.5"/>
+            <path d="M12 27H24V24.5H12V27ZM13.5 23H22.5L21 15.5L23.5 13.5L21.5 9.5L18 11.5L15 9.5L12.5 13.5L15.5 15.5L13.5 23Z" fill="#dfaa5b"/>
+          </svg>
+          <div class="brand-wordmark">
+            <span class="brand-name">Contromossascacchi<em>.it</em></span>
+            <span class="brand-tag">Community Scacchistica Italiana</span>
+          </div>
+        </div>
+        <p class="deck-brass" style="margin: 0 0 var(--space-md); max-width: 40ch;">
+          Hub indipendente dedicato a dirette streaming, tornei italiani e internazionali, classifiche FIDE,
+          formazione scacchistica e cultura delle 64 caselle.
+        </p>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('contromossa.it@gmail.com', 'Email copiata negli appunti')">
+          <i data-lucide="mail" width="15" height="15"></i>
+          contromossa.it@gmail.com
+        </button>
+      </div>
+
+      <nav aria-label="Contenuti di Contromossa">
+        <h3 class="footer-title">Contenuti di Contromossa</h3>
+        <ul class="footer-list footer-pages">
+          <li><a href="/tornei/">Tornei di scacchi in Italia questa settimana</a></li>
+          <li><a href="/giocatori/">Grandi giocatori: partite e statistiche</a></li>
+          <li><a href="/articoli/">Articoli</a></li>
+          <li><a href="/quiz/">Quiz di scacchi</a></li>
+          <li><a href="/podcast/">Podcast</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <h3 class="footer-title">Canali Social Ufficiali</h3>
+        <ul class="footer-list">
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openActionModal('Instagram Ufficiale', 'Contromossascacchi.it su Instagram', 'Segui reel tattici, recap dei tornei italiani e dietro le quinte della community.', 'instagram.com/contromossa.it', '@contromossa.it')">
+              <i data-lucide="instagram" width="16" height="16"></i>
+              <span>Instagram: <strong>@contromossa.it</strong></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openActionModal('YouTube Ufficiale', 'Contromossascacchi.it su YouTube', 'Analisi partite, interviste ai maestri e approfondimenti storici da Kempelen ad AlphaZero.', 'youtube.com/@contromossa.scacchi', '@contromossa.it')">
+              <i data-lucide="youtube" width="16" height="16"></i>
+              <span>YouTube: <strong>@contromossa.scacchi</strong></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openActionModal('TikTok Ufficiale', 'Contromossa su TikTok', 'Clip veloci, trappole in apertura e momenti cult dai tornei blitz.', 'tiktok.com/@contromossa', '@contromossa')">
+              <i data-lucide="smartphone" width="16" height="16"></i>
+              <span>TikTok: <strong>@contromossa</strong></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="footer-link-btn" onclick="openActionModal('Twitch Ufficiale', 'Contromossascacchi.it su Twitch', 'Dirette tornei della community, watch party Titled Tuesday e sfide abbonati.', 'twitch.tv/contromossait', 'contromossait')">
+              <i data-lucide="tv" width="16" height="16"></i>
+              <span>Twitch: <strong>contromossait</strong></span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-title">Navigazione Rapida</h3>
+        <ul class="footer-list">
+          <li><a href="#live-hub" class="footer-link-btn">Streamer in Onda (Live Hub)</a></li>
+          <li><a href="#tornei" class="footer-link-btn">Calendario Tornei</a></li>
+          <li><a href="#classifiche" class="footer-link-btn">Classifiche FIDE &amp; Elo Creator</a></li>
+          <li><a href="#creator-hub" class="footer-link-btn">Creator Hub</a></li>
+          <li><a href="#didattica" class="footer-link-btn">Blog, Storia &amp; Tattica</a></li>
+          <li><a href="#breaking-news" class="footer-link-btn">Notizie in Evidenza</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-title">Contatti &amp; Crediti Fonti</h3>
+        <ul class="footer-list" style="font-size: 0.85rem; color: var(--on-surface-variant);">
+          <li>Redazione &amp; Partnership: <strong style="color: var(--on-surface);">contromossa.it@gmail.com</strong></li>
+          <li>Fonti dati tornei: Lichess (tornei in diretta) e Chess.com (appuntamenti settimanali). Notizie: Chess.com, Lichess, The Week in Chess, Scacchierando.it, UnoScacchista.</li>
+          <li>Database &amp; piattaforme citate: 365Chess.com, World Chess (FIDE Online Arena), Chess.com, Lichess.org, Chessify.</li>
+          <li>Catalogo materiale tecnico: Le Due Torri Bologna (scacco.it).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Contromossascacchi.it — Portale Indipendente della Community Scacchistica Italiana.</span>
+      <span>Dati aggiornati in tempo reale · Tutti i diritti riservati.</span>
+    </div>
+  </footer>
+
+  <!-- Modale Interattivo Canali & Iscrizioni (Sandbox-safe) -->
+  <div id="action-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="handleBackdropClick(event)">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md);">
+        <div>
+          <span class="coord-label" id="modal-kicker">Destinazione Canale</span>
+          <h3 id="modal-title" style="font-family: var(--font-headline); font-size: 1.6rem; font-weight: 500; margin: var(--space-xs) 0 0;"></h3>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeActionModal()" aria-label="Chiudi finestra">
+          <i data-lucide="x" width="16" height="16"></i>
+        </button>
+      </div>
+
+      <p id="modal-description" class="deck-brass" style="margin: 0;"></p>
+
+      <div>
+        <span class="field-label" style="display: block; margin-bottom: var(--space-xs);">Indirizzo / Canale di riferimento</span>
+        <div class="modal-destination-box">
+          <span id="modal-address"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="modal-copy-btn" onclick="copyModalAddress()">
+            <i data-lucide="copy" width="14" height="14"></i>
+            Copia
+          </button>
+        </div>
+      </div>
+
+      <div id="modal-extra-note" style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);"></div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>

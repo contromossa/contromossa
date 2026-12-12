@@ -1,0 +1,37 @@
+    <section id="classifiche" class="portal-section" aria-labelledby="classifiche-title">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="coord-label"><span class="sec-num">03</span>Classifiche</span>
+          <h2 class="section-title" id="classifiche-title">Classifiche <em>aggiornate</em></h2>
+          <p class="deck-brass">
+            Classifica ufficiale FIDE (la FIDE la aggiorna una volta al mese) e classifiche online di Chess.com e Lichess,
+            lette dai siti stessi ogni pochi minuti. Scegli il ritmo di gioco. Nelle liste mondiali di rapid e blitz la FIDE considera i giocatori uomini; l'elenco italiano comprende tutti.
+          </p>
+        </div>
+        <div class="filter-group" role="group" aria-label="Ritmo di gioco">
+          <button type="button" class="chip-btn active" onclick="setRankCadence('standard', this)">Classico</button>
+          <button type="button" class="chip-btn" onclick="setRankCadence('rapid', this)">Rapid</button>
+          <button type="button" class="chip-btn" onclick="setRankCadence('blitz', this)">Blitz</button>
+        </div>
+      </div>
+
+      <div class="leaderboard-layout">
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>FIDE mondiale (<span id="fide-cadence-label">Standard</span>)</th><th>Fed</th><th class="num-col">Elo</th></tr></thead>
+          <tbody id="fide-top10-body"><tr><td colspan="4">Caricamento…</td></tr></tbody>
+        </table></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>FIDE Italia (<span id="ita-cadence-label">Standard</span>)</th><th>Fed</th><th class="num-col">Elo</th></tr></thead>
+          <tbody id="ita-top10-body"><tr><td colspan="4">Caricamento…</td></tr></tbody>
+        </table></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Chess.com (<span id="cc-cadence-label">Daily</span>)</th><th>Paese</th><th class="num-col">Elo</th></tr></thead>
+          <tbody id="cc-top10-body"><tr><td colspan="4">Caricamento…</td></tr></tbody>
+        </table></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Lichess (<span id="li-cadence-label">Classical</span>)</th><th></th><th class="num-col">Elo</th></tr></thead>
+          <tbody id="li-top10-body"><tr><td colspan="4">Caricamento…</td></tr></tbody>
+        </table></div>
+      </div>
+      <p class="coord-label" id="rank-note" style="margin-top: var(--space-sm); text-transform:none;"></p>
+    </section>
