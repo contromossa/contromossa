@@ -391,8 +391,8 @@ def home_blocchi():
 '''
     testa = '''    <header class="home-testa">
       <p class="data-oggi"><span id="today-label"></span></p>
-      <h1>Gli scacchi di oggi</h1>
-      <p>Cosa si gioca, cosa imparare, cosa leggere. Si aggiorna ogni giorno.</p>
+      <h1>Tutti gli scacchi, in un posto solo</h1>
+      <p>Dirette, lezioni e notizie in italiano. Si aggiorna ogni giorno.</p>
     </header>
 '''
     return [testa, vivo, imparare, notizie]

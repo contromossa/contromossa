@@ -1405,3 +1405,7 @@
       .home-shell > .area::after { opacity: .22; }
       .portal-shell:not(.home-shell) > .pagina-testa { background-size: auto 70%; }
     }
+    /* niente linee di separazione: la testata della home non è una sezione, le aree si distinguono solo col colore di fondo */
+    .home-testa { border-bottom: 0; }
+    .home-shell > .area::before { display: none; }
+    .home-testa h1 { max-width: 14ch; }
