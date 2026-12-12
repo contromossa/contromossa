@@ -1348,3 +1348,60 @@
     @media (max-width: 760px) { .news-row { grid-template-columns: minmax(0, 1fr); gap: .1rem; } }
     .tournament-card .badge { white-space: normal; max-width: 100%; text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-size: .85rem; font-weight: 700; padding: .3rem .7rem; }
     .tournament-card .coord-label { text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-size: .85rem; }
+
+    /* =====================================================================
+       Atmosfera: illustrazione grande dietro i titoli, luce colorata, più presenza
+       ===================================================================== */
+    .home-shell { max-width: none; padding-left: 0; padding-right: 0; }
+    .home-testa, .area-testa-wrap { position: relative; }
+    .home-testa {
+      min-height: 470px; display: flex; flex-direction: column; justify-content: center;
+      padding: var(--space-xl) max(var(--space-lg), calc((100vw - 960px) / 2));
+      background: linear-gradient(90deg, #0a1020 0%, rgba(10,16,32,.78) 38%, rgba(10,16,32,0) 70%), url(/arte/home.svg) right bottom / auto 100% no-repeat, radial-gradient(120% 90% at 80% 30%, rgba(224,178,90,.16), transparent 60%);
+      border-bottom: 1px solid rgba(224,178,90,.25);
+    }
+    .home-testa h1 { font-size: clamp(3rem, 2rem + 4.2vw, 5.4rem); max-width: 12ch; text-shadow: 0 2px 30px rgba(0,0,0,.6); }
+    .home-testa p { max-width: 34ch; font-size: 1.25rem; color: #cdd5e6; }
+    .home-testa .data-oggi { color: #e0b25a; }
+    .home-shell > .area { max-width: none; margin: 0; border-top: 0; padding: var(--space-xl) max(var(--space-lg), calc((100vw - 960px) / 2)) var(--space-xl); position: relative; }
+    .home-shell > .area-vivo { background: linear-gradient(180deg, rgba(238,123,102,.14), rgba(238,123,102,0) 55%); }
+    .home-shell > .area-imparare { background: linear-gradient(180deg, rgba(124,196,232,.13), rgba(124,196,232,0) 55%); }
+    .home-shell > .area-notizie { background: linear-gradient(180deg, rgba(223,170,91,.14), rgba(223,170,91,0) 55%); }
+    .home-shell > .area::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--area), transparent 70%); }
+    .home-shell > .area::after {
+      content: ""; position: absolute; right: 0; top: 0; width: min(46vw, 640px); height: 250px; pointer-events: none; opacity: .75;
+      background-position: right top; background-size: auto 100%; background-repeat: no-repeat;
+      -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent); mask-image: linear-gradient(180deg, #000 30%, transparent);
+    }
+    .home-shell > .area-vivo::after { background-image: url(/arte/vivo.svg); }
+    .home-shell > .area-imparare::after { background-image: url(/arte/imparare.svg); }
+    .home-shell > .area-notizie::after { background-image: url(/arte/notizie.svg); }
+    .home-shell > .area > * { position: relative; z-index: 1; }
+    .area-testa h2 { font-size: clamp(2.6rem, 1.8rem + 3vw, 4rem); }
+    .carta { background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.01)); backdrop-filter: blur(2px); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    .carta:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(0,0,0,.35), 0 0 0 1px var(--area); }
+
+    /* pagine delle aree: banda illustrata in cima */
+    .portal-shell:not(.home-shell) > .pagina-testa {
+      position: relative; margin: 0 calc(50% - 50vw); padding: var(--space-xl) max(var(--space-lg), calc((100vw - 1040px) / 2)) var(--space-lg);
+      min-height: 330px; display: flex; flex-direction: column; justify-content: flex-end;
+      background: linear-gradient(90deg, #0a1020 0%, rgba(10,16,32,.8) 40%, rgba(10,16,32,0) 75%), var(--arte) right bottom / auto 100% no-repeat, linear-gradient(180deg, transparent 60%, rgba(10,16,32,.9));
+      border-bottom: 1px solid var(--area);
+    }
+    .area-vivo { --arte: url(/arte/vivo.svg); }
+    .area-imparare { --arte: url(/arte/imparare.svg); }
+    .area-notizie { --arte: url(/arte/notizie.svg); }
+    .pagina-testa .sottomenu { order: -1; margin-bottom: auto; }
+    .pagina-titolo { font-size: clamp(3rem, 2rem + 3.6vw, 4.6rem); text-shadow: 0 2px 24px rgba(0,0,0,.6); }
+    @media (max-width: 760px) {
+      .home-testa { min-height: 420px; background-size: auto 70%; background-position: right bottom; }
+      .home-testa h1 { max-width: 9ch; }
+      .home-shell > .area::after { width: 100%; height: 160px; opacity: .5; }
+      .portal-shell:not(.home-shell) > .pagina-testa { min-height: 280px; padding-left: var(--space-md); padding-right: var(--space-md); }
+    }
+    .home-testa h1 { margin-bottom: var(--space-md); }
+    @media (max-width: 760px) {
+      .home-testa { min-height: 520px; justify-content: flex-start; padding-top: var(--space-xl); background-size: auto 48%; }
+      .home-shell > .area::after { opacity: .22; }
+      .portal-shell:not(.home-shell) > .pagina-testa { background-size: auto 70%; }
+    }

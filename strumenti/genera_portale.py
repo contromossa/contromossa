@@ -262,7 +262,7 @@ def scrivi(percorso, chiave, titolo, descrizione, blocchi, js, dati_ld='', class
     ordine = [x for x in js if x in ('chess', 'partite')] + ['nucleo1', 'nucleo2'] + [x for x in js if x in ('didattica', 'home')]
     scripts = ''.join(f'  <script src="/portale/js/{n}.js?v={versione(f"portale/js/{n}.js")}"></script>\n' for n in ordine)
     sotto = sottomenu_html(chiave)
-    sotto = f'    {sotto}\n\n' if sotto else ''
+    sotto = f'    {sotto}\n\n' if sotto and not any('pagina-testa' in b for b in blocchi) else ''
     testo = (testa_html(titolo, descrizione, '/' + percorso, dati_ld)
              + f'<body class="{classe_area(chiave) if classe_corpo is None else classe_corpo}">\n' + testata(chiave) + f'\n  <main class="{principale}">\n' + sotto
              + '\n'.join(blocchi) + '\n  </main>\n\n  ' + piede().lstrip() + '\n'
@@ -279,6 +279,7 @@ def intestazione(pagina, titolo, testo):
     area = area_di(pagina)
     nome = next(t for k, t, u, c in MENU if k == area)
     return f'''    <header class="pagina-testa">
+      {sottomenu_html(pagina)}
       <span class="area-etichetta">{nome}</span>
       <h1 class="pagina-titolo">{titolo}</h1>
       <p class="pagina-testo">{testo}</p>
