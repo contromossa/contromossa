@@ -1,5 +1,10 @@
 [
  {
+  "file": "contenuti/quiz-campioni-del-mondo.json",
+  "titolo": "Campioni del mondo: quanto ne sai?",
+  "data": "2026-12-12"
+ },
+ {
   "file": "contenuti/quiz-trappole.json",
   "titolo": "Riconosci le trappole d'apertura e la tattica?",
   "data": "2026-11-21"
