@@ -109,11 +109,22 @@ section[aria-labelledby] { scroll-margin-top: 5rem; }
 .torneo .collegamenti { margin: .5rem 0 0; }
 
 /* Schede sotto la testata: servono a passare da una pagina all'altra della stessa voce di menu */
-@media (max-width: 480px) { .menu { gap: .15rem .85rem; font-size: .7rem; } }
+/* Tre aree, tre colori: Dal vivo = corallo, Imparare = azzurro, Notizie e storie = oro. Il colore dice dove si è. */
+body { --area: var(--oro); }
+.area-vivo { --area: #ee7b66; }
+.area-imparare { --area: #7cc4e8; }
+.area-notizie { --area: #dfaa5b; }
+.menu { gap: .25rem 1.6rem; font-family: var(--corpo); font-size: 1rem; letter-spacing: 0; text-transform: none; font-weight: 600; }
+.menu a { display: inline-flex; align-items: center; gap: .5rem; color: var(--testo); padding: .4rem .15rem; border-bottom: 3px solid transparent; }
+.menu a::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--area); }
+.menu a:hover { color: var(--area); }
+.menu a.attiva { color: var(--testo); border-bottom-color: var(--area); }
 .sottomenu { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
 .sottomenu a {
-  display: inline-flex; align-items: center; min-height: 40px; padding: .4rem .95rem; border: 1px solid var(--linea-forte); border-radius: 999px;
-  color: var(--testo-tenue); font-family: var(--etichette); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase;
+  display: inline-flex; align-items: center; min-height: 42px; padding: .45rem 1rem; border: 1px solid var(--linea-forte); border-radius: 999px;
+  color: var(--testo); font-size: .92rem; font-weight: 600;
 }
-.sottomenu a:hover { color: var(--oro); border-color: var(--oro); text-decoration: none; }
-.sottomenu a.attiva { background: var(--oro); border-color: var(--oro); color: #0a101d; font-weight: 500; }
+.sottomenu a:hover { color: var(--area); border-color: var(--area); text-decoration: none; }
+.sottomenu a.attiva { background: var(--area); border-color: var(--area); color: #0a101d; }
+body[class*="area-"] .etichetta { color: var(--area); }
+@media (max-width: 480px) { .menu { gap: .1rem 1rem; font-size: .92rem; } }

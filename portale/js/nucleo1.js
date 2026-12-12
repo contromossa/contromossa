@@ -875,7 +875,7 @@
       if (heroLiveKpi) heroLiveKpi.textContent = `${liveTotal} / ${STREAMS_DATA.length}`;
 
       if (!filtered.length) {
-        const msg = liveState === 'loading' ? 'Controllo chi è in onda…' : (liveState === 'fail' ? 'Non riesco a controllare le dirette in questo momento.' : 'Nessuno streamer è in onda in questo momento. Trovi tutti i creator nella sezione qui sotto.');
+        const msg = liveState === 'loading' ? 'Controllo chi è in onda…' : (liveState === 'fail' ? 'Non riesco a controllare le dirette in questo momento.' : 'Nessuno è in onda in questo momento.' + (document.getElementById('creator-hub') ? ' I creator da seguire sono qui sotto.' : ' <a href="/dirette/">Vedi i creator da seguire</a>.'));
         container.innerHTML = '<div class="panel"><p class="deck-brass">' + msg + '</p></div>';
         return;
       }
@@ -1398,7 +1398,7 @@
         return;
       }
 
-      container.innerHTML = `<ul class="news-list">` + filtered.slice(0, NEWS_MAX).map(function(n) {
+      container.innerHTML = `<ul class="news-list">` + filtered.slice(0, Number(container.dataset.max) || NEWS_MAX).map(function(n) {
         const catLabel = n.category === `it` ? `Italia` : `Internazionale`;
         const when = n.date ? new Date(n.date).toLocaleDateString(`it-IT`, { day: `numeric`, month: `short` }) : ``;
         const safeLink = /^https:\/\//.test(n.link || ``) ? escHtml(n.link) : ``;

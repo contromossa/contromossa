@@ -28,7 +28,7 @@ import shutil
 import unicodedata
 from collections import Counter, defaultdict
 
-from menu_sito import MENU, sottomenu_html, voce_attiva
+from menu_sito import MENU, sottomenu_html, area_di, classe_area
 
 SITO = 'https://contromossascacchi.it'
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -116,9 +116,10 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
             parti.append(f'<a href="/{e(u)}">{e(n)}</a>' if i < len(briciole) - 1 else f'<span aria-current="page">{e(n)}</span>')
         nav_briciole = '<nav class="briciole" aria-label="Percorso">' + ' <span aria-hidden="true">›</span> '.join(parti) + '</nav>'
     chiave = percorso.split('/')[0] if percorso else ''
-    attiva = voce_attiva(chiave)
+    attiva = area_di(chiave)
+    classe_corpo = classe_area(chiave)
     voci_menu = '\n    '.join(
-        f'<a href="{u}"' + (' class="attiva" aria-current="page"' if k == attiva else '') + f'>{t}</a>' for k, t, u in MENU)
+        f'<a href="{u}" class="{c}' + (' attiva" aria-current="page' if k == attiva else '') + f'">{t}</a>' for k, t, u, c in MENU)
     sotto_menu = sottomenu_html(chiave)
     if file:
         robots = '<meta name="robots" content="noindex">'
@@ -151,7 +152,7 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
 <link rel="stylesheet" href="/stile-pagine.css">
 {"".join(ld(s) for s in schema)}
 </head>
-<body>
+<body class="{classe_corpo}">
 <header class="testata">
   <a class="marchio" href="/" aria-label="Contromossascacchi.it, pagina iniziale">
     <img src="/icone/icon-192.png" alt="" width="36" height="36">
@@ -496,12 +497,14 @@ def genera_404():
              '<li><a href="/">Pagina iniziale</a><span>il sito in breve</span></li>'
              '<li><a href="/dirette/">Dirette</a><span>chi è in onda adesso</span></li>'
              '<li><a href="/tornei/">Tornei in Italia</a><span>i tornei della settimana</span></li>'
-             '<li><a href="/giocatori/">Giocatori</a><span>i grandi campioni</span></li>'
+             '<li><a href="/classifiche/">Classifiche</a><span>FIDE, Chess.com, Lichess</span></li>'
+             '<li><a href="/impara/">Tattica e lezioni</a><span>un problema al giorno</span></li>'
+             '<li><a href="/quiz/">Quiz</a><span>mettiti alla prova</span></li>'
              '<li><a href="/partite/">Partite storiche</a><span>200.000 partite</span></li>'
-             '<li><a href="/impara/">Impara</a><span>tattica, lezioni, quiz</span></li>'
+             '<li><a href="/notizie/">Notizie</a><span>e siti utili</span></li>'
              '<li><a href="/podcast/">Podcast</a><span>da ascoltare</span></li>'
              '<li><a href="/articoli/">Articoli</a><span>storia degli scacchi</span></li>'
-             '<li><a href="/risorse/">Risorse</a><span>notizie e siti utili</span></li>'
+             '<li><a href="/giocatori/">Giocatori</a><span>i grandi campioni</span></li>'
              '</ul>')
     pagina('', 'Pagina non trovata | Contromossa', 'La pagina cercata non esiste.', corpo, file='404.html')
 

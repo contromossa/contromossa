@@ -184,22 +184,20 @@ function paginaCompleta({ titolo, descrizione, corpo, dati }) {
 <link rel="stylesheet" href="/stile-pagine.css">
 ${dati ? ld(dati) : ''}${ld(briciole)}
 </head>
-<body>
+<body class="area-vivo">
 <header class="testata">
   <a class="marchio" href="/" aria-label="Contromossascacchi.it, pagina iniziale">
     <img src="/icone/icon-192.png" alt="" width="36" height="36">
     <span>Contromossascacchi<em>.it</em></span>
   </a>
   <nav class="menu" aria-label="Sezioni">
-    <a href="/dirette/">Dirette</a>
-    <a href="/tornei/" class="attiva" aria-current="page">Tornei</a>
-    <a href="/giocatori/">Giocatori</a>
-    <a href="/impara/">Impara</a>
-    <a href="/podcast/">Podcast e articoli</a>
-    <a href="/risorse/">Risorse</a>
+    <a href="/dirette/" class="area-vivo attiva">Dal vivo</a>
+    <a href="/impara/" class="area-imparare">Imparare</a>
+    <a href="/notizie/" class="area-notizie">Notizie e storie</a>
   </nav>
 </header>
 <main class="contenuto">
+<nav class="sottomenu" aria-label="Dal vivo"><a href="/dirette/">Dirette</a><a href="/tornei/" class="attiva" aria-current="page">Tornei</a><a href="/classifiche/">Classifiche</a></nav>
 <nav class="briciole" aria-label="Percorso"><a href="/">Contromossa</a> <span aria-hidden="true">›</span> <span aria-current="page">Tornei in Italia</span></nav>
 ${corpo}
 </main>
