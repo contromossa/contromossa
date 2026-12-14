@@ -173,9 +173,18 @@ function dataDelGiorno(n) {
 }
 
 // Tutti i video di una playlist, nell'ordine in cui li ha messi l'autore (50 per pagina).
-async function videoDellaPlaylist(id) {
+// L'archivio chiede la stessa playlist per molti giorni nello stesso momento: la si scarica una volta
+// sola e le altre richieste aspettano quella (Cloudflare gratuito permette 50 richieste per visita).
+const plInCorso = {};
+function videoDellaPlaylist(id) {
   const c = plCache[id];
-  if (c && Date.now() - c.at < PL_CACHE_MS) return c.video;
+  if (c && Date.now() - c.at < PL_CACHE_MS) return Promise.resolve(c.video);
+  if (!plInCorso[id]) {
+    plInCorso[id] = scaricaPlaylist(id).finally(() => { delete plInCorso[id]; });
+  }
+  return plInCorso[id];
+}
+async function scaricaPlaylist(id) {
   const video = [];
   let token = '';
   for (let pagina = 0; pagina < 12; pagina++) {
