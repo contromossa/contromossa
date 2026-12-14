@@ -118,16 +118,6 @@ section[aria-labelledby] { scroll-margin-top: 2rem; }
 .torneo .quando.in-corso { color: var(--vivo); }
 .torneo .collegamenti { margin: .5rem 0 0; }
 
-/* Vecchia testata e vecchio piede: li usa ancora solo /tornei/ finché non passa alla grafica nuova */
-header.testata:not(.compatta) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding: .9rem clamp(1rem, 4vw, 2.5rem); border-bottom: 1px solid var(--inchiostro); }
-header.testata:not(.compatta) .marchio { display: inline-flex; align-items: center; gap: .6rem; color: var(--testo); font-family: var(--titoli); font-size: 1.35rem; }
-header.testata:not(.compatta) .marchio img { display: none; }
-header.testata:not(.compatta) .marchio em { color: var(--oro); }
-header.testata:not(.compatta) .menu { display: flex; flex-wrap: wrap; gap: .25rem 1.6rem; font-size: .95rem; font-weight: 600; }
-header.testata:not(.compatta) .menu a { color: var(--testo); padding: .4rem .15rem; border-bottom: 2px solid transparent; }
-header.testata:not(.compatta) .menu a.attiva { border-bottom-color: var(--area); }
-footer.piede:not(:has(.wrap)) { border-top: 1px solid var(--linea); padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 2.5rem; color: var(--testo-tenue); font-size: .9rem; text-align: center; }
-
 @media (max-width: 640px) {
   .contenuto { padding-top: 1.4rem; }
   .numeri div + div { border-left: 0; padding-left: 0; }

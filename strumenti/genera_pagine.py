@@ -498,6 +498,24 @@ def genera_404():
 
 # ---------------------------------------------------------------- mappa del sito
 
+def genera_testata_tornei():
+    """La pagina /tornei/ la prepara Cloudflare a ogni visita (functions/tornei/index.js).
+    Testata, piede e fogli di stile li prende da qui, così restano uguali al resto del sito."""
+    import genera_portale as P
+    parti = {
+        'TESTA': (P.FONT_RIVISTA + '\n'
+                  f'<link rel="stylesheet" href="/rivista-base.css?v={P.versione("rivista-base.css")}">\n'
+                  f'<link rel="stylesheet" href="/stile-pagine.css?v={P.versione("stile-pagine.css")}">'),
+        'TESTATA': P.testata_rivista('tornei'),
+        'PIEDE': P.piede_rivista() + f'<script src="/portale/js/rivista.js?v={P.versione("portale/js/rivista.js")}"></script>',
+    }
+    testo = ('// File scritto da strumenti/genera_pagine.py: non modificarlo a mano.\n'
+             '// Testata, piede e fogli di stile della pagina /tornei/ (functions/tornei/index.js).\n'
+             + ''.join(f'export const {k} = {json.dumps(v, ensure_ascii=False)};\n' for k, v in parti.items()))
+    with open(os.path.join(RADICE, 'cloudflare', 'testata-rivista.js'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(testo)
+
+
 def genera_sitemap():
     righe = [f'<url><loc>{SITO}/</loc><lastmod>{OGGI}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>']
     # pagina dei tornei italiani: la prepara Cloudflare a ogni visita (functions/tornei/index.js), cambia ogni giorno
@@ -525,5 +543,6 @@ if __name__ == '__main__':
     genera_404()
     import genera_portale  # pagina iniziale e pagine Dirette, Classifiche, Partite, Impara, Risorse
     PAGINE.extend(genera_portale.genera())
+    genera_testata_tornei()
     genera_sitemap()
     print(f'Pagine create: {len(PAGINE)} (di cui {n} giocatori). Mappa del sito: sitemap.xml')

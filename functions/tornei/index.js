@@ -6,8 +6,9 @@
 // I dati sono gli stessi della sezione 02: il codice che legge il Calendario della Federscacchi
 // è uno solo, in netlify/functions/tornei-italia.js, e tiene il risultato per un'ora.
 //
-// Testata e piede sono gli stessi delle pagine fatte da strumenti/genera_pagine.py:
-// se si cambiano là, vanno cambiati anche qui.
+// Testata, piede e fogli di stile sono gli stessi delle pagine fatte da strumenti/genera_pagine.py,
+// che li scrive in cloudflare/testata-rivista.js: si cambiano là, non qui.
+import { TESTA, TESTATA, PIEDE } from '../../cloudflare/testata-rivista.js';
 
 const SITO = 'https://contromossascacchi.it';
 const PERCORSO = '/tornei/';
@@ -165,7 +166,7 @@ function paginaCompleta({ titolo, descrizione, corpo, dati }) {
 <meta name="description" content="${e(descrizione)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#0a101d">
+<meta name="theme-color" content="#17140f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Contromossascacchi.it">
 <meta property="og:locale" content="it_IT">
@@ -179,32 +180,17 @@ function paginaCompleta({ titolo, descrizione, corpo, dati }) {
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
 <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/stile-pagine.css">
+${TESTA}
 ${dati ? ld(dati) : ''}${ld(briciole)}
 </head>
 <body class="area-vivo">
-<header class="testata">
-  <a class="marchio" href="/" aria-label="Contromossascacchi.it, pagina iniziale">
-    <img src="/icone/icon-192.png" alt="" width="36" height="36">
-    <span>Contromossascacchi<em>.it</em></span>
-  </a>
-  <nav class="menu" aria-label="Sezioni">
-    <a href="/dirette/" class="area-vivo attiva">Dal vivo</a>
-    <a href="/impara/" class="area-imparare">Imparare</a>
-    <a href="/notizie/" class="area-notizie">Notizie e storie</a>
-  </nav>
-</header>
+${TESTATA}
 <main class="contenuto">
 <nav class="sottomenu" aria-label="Dal vivo"><a href="/dirette/">Dirette</a><a href="/tornei/" class="attiva" aria-current="page">Tornei</a><a href="/classifiche/">Classifiche</a></nav>
 <nav class="briciole" aria-label="Percorso"><a href="/">Contromossa</a> <span aria-hidden="true">›</span> <span aria-current="page">Tornei in Italia</span></nav>
 ${corpo}
 </main>
-<footer class="piede">
-  <p><a href="/">Contromossascacchi.it</a>: gli scacchi italiani in un posto solo. Dirette, tornei, classifiche, 200.000 partite storiche, quiz e podcast.</p>
-  <p class="social"><a href="https://www.youtube.com/@contromossa.scacchi" rel="me">YouTube</a> · <a href="https://www.instagram.com/contromossa.it" rel="me">Instagram</a> · <a href="https://www.tiktok.com/@contromossa" rel="me">TikTok</a> · <a href="https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG" rel="me">Spotify</a> · <a href="mailto:contromossa.it@gmail.com">contromossa.it@gmail.com</a></p>
-</footer>
+${PIEDE}
 </body>
 </html>
 `;
