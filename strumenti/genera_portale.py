@@ -224,8 +224,6 @@ def piede():
 
 def testa_html(titolo, descrizione, percorso, dati_ld=''):
     url = SITO + percorso
-    testa_orig = leggi('portale/testa-originale.html')
-    fonts = re.search(r'<link href="https://fonts\.googleapis\.com[^>]*>', testa_orig).group(0)
     return f'''<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -235,7 +233,7 @@ def testa_html(titolo, descrizione, percorso, dati_ld=''):
   <meta name="description" content="{e(descrizione)}">
   <link rel="canonical" href="{url}">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0a101d">
+  <meta name="theme-color" content="#17140f">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Contromossascacchi.it">
   <meta property="og:locale" content="it_IT">
@@ -250,22 +248,26 @@ def testa_html(titolo, descrizione, percorso, dati_ld=''):
   <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/icone/favicon-16.png">
   <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
-  {fonts}
+  {FONT_RIVISTA}
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="/portale.css?v={versione('portale.css')}">
+  <link rel="stylesheet" href="/rivista-base.css?v={versione('rivista-base.css')}">
+  <link rel="stylesheet" href="/rivista-pagine.css?v={versione('rivista-pagine.css')}">
 {dati_ld}</head>
 '''
 
 
 def scrivi(percorso, chiave, titolo, descrizione, blocchi, js, dati_ld='', classe_corpo=None, principale='portal-shell'):
     """percorso: '' per la pagina iniziale, altrimenti 'dirette/'."""
-    ordine = [x for x in js if x in ('chess', 'partite')] + ['nucleo1', 'nucleo2'] + [x for x in js if x in ('didattica', 'home')]
+    ordine = [x for x in js if x in ('chess', 'partite')] + ['nucleo1', 'nucleo2', 'rivista'] + [x for x in js if x in ('didattica', 'home')]
     scripts = ''.join(f'  <script src="/portale/js/{n}.js?v={versione(f"portale/js/{n}.js")}"></script>\n' for n in ordine)
     sotto = sottomenu_html(chiave)
     sotto = f'    {sotto}\n\n' if sotto and not any('pagina-testa' in b for b in blocchi) else ''
+    classe = classe_area(chiave) if classe_corpo is None else classe_corpo
     testo = (testa_html(titolo, descrizione, '/' + percorso, dati_ld)
-             + f'<body class="{classe_area(chiave) if classe_corpo is None else classe_corpo}">\n' + testata(chiave) + f'\n  <main class="{principale}">\n' + sotto
-             + '\n'.join(blocchi) + '\n  </main>\n\n  ' + piede().lstrip() + '\n'
+             + f'<body class="{classe} rivista-pagine">\n' + testata_rivista(chiave) + f'\n  <main class="{principale}">\n' + sotto
+             + '\n'.join(blocchi) + '\n  </main>\n\n' + piede_rivista()
+             + '  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>\n\n'
              + scripts + '</body>\n</html>\n')
     cartella = os.path.join(RADICE, percorso)
     os.makedirs(cartella, exist_ok=True)
@@ -436,15 +438,49 @@ def nostri_contenuti():
     return pods, arts, q
 
 
-def menu_rivista():
+FONT_RIVISTA = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+                '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+                '  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400'
+                '&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">')
+
+PULSANTE_MENU = '''<button type="button" class="menu-btn" id="menu-btn" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>'''
+
+
+def menu_rivista(attiva=None):
     voci = ''
     for k, t, u, c in MENU:
         sotto = ', '.join(st.lower() for st, su, _ in SOTTOMENU[k])
         link = ''.join(f'<a href="{su}">{st}</a>' for st, su, _ in SOTTOMENU[k])
         colore = {'vivo': 'var(--vivo)', 'imparare': 'var(--imparare)', 'notizie': 'var(--notizie)'}[k]
-        voci += (f'<li style="--c:{colore}"><a href="{u}"><span></span>{t} <small>{sotto}</small></a>'
+        cls = ' class="attiva"' if k == attiva else ''
+        cur = ' aria-current="true"' if k == attiva else ''
+        voci += (f'<li style="--c:{colore}"{cls}><a href="{u}"{cur}><span></span>{t} <small>{sotto}</small></a>'
                  f'<div class="sottovoci">{link}</div></li>')
     return voci
+
+
+def barra_alta(nastro=False):
+    mezzo = ('<div class="nastro-box" aria-label="In breve"><div class="nastro" id="nastro"><span>Dirette, tornei, lezioni e notizie: si aggiorna da solo, ogni giorno.</span></div></div>'
+             if nastro else '<span class="spazio"></span>')
+    return f'''  <div class="topbar"><div class="wrap">
+    <span class="data" id="oggi-data"></span>
+    {mezzo}
+    <a class="in-onda" href="/dirette/"><span class="pallino"></span><span id="topbar-live-count">… in onda</span></a>
+  </div></div>
+'''
+
+
+def testata_rivista(pagina):
+    """Testata compatta delle pagine interne: marchio a sinistra, le tre aree a destra."""
+    return barra_alta() + f'''
+  <header class="wrap testata compatta" id="top">
+    <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossa<em>scacchi</em><small>.it</small></a>
+    {PULSANTE_MENU}
+    <nav class="menu" id="menu" aria-label="Le tre aree del sito"><ul>{menu_rivista(area_di(pagina))}</ul></nav>
+  </header>
+'''
 
 
 def piede_rivista():
@@ -492,7 +528,7 @@ def scrivi_home(ld):
         f'<p>{e(G.corto(a["testo"], 150))}</p><span class="vai">Leggi l\'articolo →</span></a>'
         for a in arts[:3])
     scripts = ''.join(f'  <script src="/portale/js/{n}.js?v={versione(f"portale/js/{n}.js")}"></script>\n'
-                      for n in ('chess', 'nucleo1', 'nucleo2', 'home'))
+                      for n in ('chess', 'nucleo1', 'nucleo2', 'rivista', 'home'))
     testo = f'''<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -517,25 +553,17 @@ def scrivi_home(ld):
   <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/icone/favicon-16.png">
   <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  {FONT_RIVISTA}
+  <link rel="stylesheet" href="/rivista-base.css?v={versione('rivista-base.css')}">
   <link rel="stylesheet" href="/rivista.css?v={versione('rivista.css')}">
 {ld}</head>
 <body class="home rivista">
-  <div class="topbar"><div class="wrap">
-    <span class="data" id="oggi-data"></span>
-    <div class="nastro-box" aria-label="In breve"><div class="nastro" id="nastro"><span>Dirette, tornei, lezioni e notizie: si aggiorna da solo, ogni giorno.</span></div></div>
-    <a class="in-onda" href="/dirette/"><span class="pallino"></span><span id="topbar-live-count">… in onda</span></a>
-  </div></div>
-
+{barra_alta(nastro=True)}
   <header class="wrap testata" id="top">
     <div class="sopra">Il portale italiano degli scacchi</div>
     <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossa<em>scacchi</em><small>.it</small></a>
     <h1>Tutti gli scacchi, in un posto solo.</h1>
-    <button type="button" class="menu-btn" id="menu-btn" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
+    {PULSANTE_MENU}
     <nav class="menu" id="menu" aria-label="Le tre aree del sito"><ul>{menu_rivista()}</ul></nav>
   </header>
 

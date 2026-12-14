@@ -263,22 +263,7 @@
     } catch (err) { /* restano i testi di base */ }
   }
 
-  // ------------------------------------------------ data, menu sul telefono
-  function data() {
-    var t = $('oggi-data');
-    if (!t) return;
-    var s = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' });
-    t.textContent = s.charAt(0).toUpperCase() + s.slice(1);
-  }
-
-  function menu() {
-    var b = $('menu-btn'), m = $('menu');
-    if (!b || !m) return;
-    b.addEventListener('click', function () {
-      var aperto = m.classList.toggle('open');
-      b.setAttribute('aria-expanded', aperto ? 'true' : 'false');
-    });
-  }
+  // (data nella barra alta e menu sul telefono: rivista.js)
 
   // vuota la scacchiera finché non arriva il problema (64 case)
   function scacchieraVuota() {
@@ -289,6 +274,6 @@
     box.innerHTML = h;
   }
 
-  function avvia() { menu(); scacchieraVuota(); appuntamenti(); mondo(); fide(); oggiDidattica(); setTimeout(data, 0); }
+  function avvia() { scacchieraVuota(); appuntamenti(); mondo(); fide(); oggiDidattica(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
 })();

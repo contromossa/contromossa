@@ -1,11 +1,5 @@
-/* Contromossascacchi.it: grafica «rivista» (bozza A, scelta da Emi il 14 dicembre 2026).
-   Per ora la usa solo la pagina iniziale; le altre pagine usano ancora portale.css. */
-:root {
-  --carta: #f5efe3; --carta2: #efe7d6; --inchiostro: #17140f; --tenue: #6d6557; --filo: #d9ceb8;
-  --vivo: #c2492f; --imparare: #245d86; --notizie: #a8781f; --oro: #b88a2e; --oro-chiaro: #e0b35c;
-  --serif: 'Fraunces', Georgia, 'Times New Roman', serif; --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --pezzi: 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'DejaVu Sans', 'Apple Symbols', serif;
-}
+/* Contromossascacchi.it, grafica «rivista» (bozza A, scelta da Emi il 14 dicembre 2026): la pagina iniziale.
+   Colori, caratteri, testata e piede stanno in rivista-base.css, che va caricato prima di questo. */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -16,43 +10,8 @@ h1, h2, h3, h4, h5, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--oro); outline-offset: 3px; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .etichetta { font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
 
-/* ------------------------------------------------ barra alta con il nastro */
-.topbar { background: var(--inchiostro); color: #e9e2d2; font-size: 12.5px; }
-.topbar .wrap { display: flex; align-items: center; gap: 24px; height: 38px; }
-.topbar .data { color: #bfb39a; white-space: nowrap; }
-.nastro-box { flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.nastro { display: inline-flex; gap: 32px; white-space: nowrap; }
-.nastro.scorre { animation: scorri 50s linear infinite; }
-.nastro-box:hover .nastro { animation-play-state: paused; }
-.nastro b { color: #fff; font-weight: 500; }
-.nastro a:hover b { color: var(--oro-chiaro); }
-.pallino { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff5a3c; margin-right: 7px; vertical-align: 1px; animation: pulsa 1.8s infinite; }
-@keyframes pulsa { 0% { box-shadow: 0 0 0 0 rgba(255, 90, 60, .6); } 70% { box-shadow: 0 0 0 7px rgba(255, 90, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 90, 60, 0); } }
-@keyframes scorri { to { transform: translateX(-50%); } }
-.in-onda { white-space: nowrap; color: #ffb7a5; font-weight: 600; }
-.in-onda:hover { color: #fff; }
-
-/* ------------------------------------------------ testata */
-.testata { text-align: center; padding: 34px 0 0; position: relative; }
-.testata .sopra { font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--tenue); }
-.testata .logo { display: inline-block; font-family: var(--serif); font-weight: 300; font-size: 74px; letter-spacing: -.025em; line-height: 1; margin: 10px 0 6px; font-variation-settings: 'opsz' 144; }
-.testata .logo em { font-style: italic; font-weight: 400; color: var(--oro); }
-.testata .logo small { font-size: .32em; letter-spacing: 0; color: var(--tenue); font-weight: 400; }
-.testata h1 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 18px; color: var(--tenue); }
-.menu-btn { display: none; position: absolute; right: 0; top: 30px; background: none; border: 1px solid var(--filo); border-radius: 4px; width: 42px; height: 42px; color: var(--inchiostro); cursor: pointer; }
-nav.menu { margin-top: 26px; border-top: 1px solid var(--inchiostro); border-bottom: 1px solid var(--filo); position: relative; }
-nav.menu::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; border-top: 1px solid var(--inchiostro); }
-nav.menu ul { display: flex; justify-content: center; gap: 56px; padding: 16px 0 13px; }
-nav.menu li { position: relative; }
-nav.menu li > a { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
-nav.menu li > a span { width: 9px; height: 9px; transform: rotate(45deg); background: var(--c); flex: none; }
-nav.menu li > a small { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--tenue); font-size: 12.5px; }
-nav.menu li > a:hover { color: var(--c); }
-.sottovoci { display: none; }
 
 /* ------------------------------------------------ apertura: articolo in copertina e dirette */
 .apertura { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 40px; padding: 40px 0 48px; border-bottom: 1px solid var(--filo); }
@@ -188,16 +147,6 @@ nav.menu li > a:hover { color: var(--c); }
 .vid-nota { color: #a99c80; font-family: var(--serif); font-style: italic; }
 .vid-nota a { color: var(--oro-chiaro); font-style: normal; font-family: var(--sans); font-weight: 600; font-size: 13px; }
 
-/* ------------------------------------------------ piede */
-.piede { background: var(--inchiostro); color: #bfb39a; padding: 52px 0 28px; font-size: 13.5px; }
-.piede-g { display: grid; grid-template-columns: 1.3fr repeat(3, 1fr) 1fr; gap: 32px; }
-.piede .marchio { font-family: var(--serif); font-size: 28px; color: #f1e9d8; font-weight: 300; line-height: 1.1; }
-.piede .marchio em { color: var(--oro-chiaro); }
-.piede p { margin-top: 12px; max-width: 34ch; }
-.piede h2 { font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--c, #f1e9d8); margin-bottom: 12px; }
-.piede li { margin: 6px 0; }
-.piede a:hover { color: #fff; text-decoration: underline; }
-.piede .fonti { margin-top: 36px; padding-top: 20px; border-top: 1px solid #2f2a21; font-size: 12px; color: #8f8470; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 
 /* ------------------------------------------------ schermi medi */
 @media (max-width: 1080px) {
@@ -205,33 +154,15 @@ nav.menu li > a:hover { color: var(--c); }
   .imparare-g .problema { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; }
   .problema-sotto { flex-direction: column; }
   .vid-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .piede-g { grid-template-columns: 1fr 1fr 1fr; }
-  .piede-g > div:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 900px) {
   .apertura, .pod-g { grid-template-columns: minmax(0, 1fr); }
   .griglia3, .notizie-g, .art-g { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .griglia3 > div { padding: 0; border-left: 0; }
-  nav.menu ul { gap: 28px; }
-  nav.menu li > a small { display: none; }
 }
 
 /* ------------------------------------------------ telefono */
 @media (max-width: 640px) {
-  .wrap { padding: 0 18px; }
-  .topbar .data { display: none; }
-  .testata { padding-top: 22px; text-align: left; }
-  .testata .sopra { font-size: 9.5px; letter-spacing: .22em; padding-right: 54px; }
-  .testata .logo { font-size: 40px; margin: 8px 0 4px; }
-  .testata h1 { font-size: 15px; }
-  .menu-btn { display: grid; place-items: center; top: 18px; }
-  nav.menu { margin-top: 18px; display: none; }
-  nav.menu.open { display: block; }
-  nav.menu ul { flex-direction: column; gap: 0; padding: 6px 0; }
-  nav.menu li { padding: 12px 0; border-bottom: 1px dotted var(--filo); }
-  nav.menu li:last-child { border-bottom: 0; }
-  nav.menu li > a small { display: inline; }
-  .sottovoci { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0 19px; font-size: 14px; color: var(--tenue); }
   .apertura { padding: 24px 0 36px; gap: 32px; }
   .copertina { min-height: 380px; padding: 28px 24px; }
   .copertina::before { font-size: 300px; bottom: -40px; }

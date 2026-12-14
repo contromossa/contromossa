@@ -1,0 +1,137 @@
+/* Grafica «rivista» per le pagine delle aree (Dirette, Classifiche, Partite storiche, Tattica e lezioni, Notizie).
+   Va caricato dopo portale.css e rivista-base.css: rimette i colori di portale.css su carta e inchiostro
+   e toglie le illustrazioni scure in cima alle pagine. */
+:root {
+  color-scheme: light;
+  --background: var(--carta);
+  --surface-container-low: #f1eadb;
+  --surface-container: #ece3d1;
+  --surface-container-high: #e3d8c2;
+  --on-surface: var(--inchiostro);
+  --on-surface-variant: var(--tenue);
+  --outline: #c9bb9f;
+  --outline-variant: #ddd2bd;
+  --primary: #a8781f;
+  --on-primary: #ffffff;
+  --primary-container: #efe2c4;
+  --on-primary-container: #5a3f0c;
+  --secondary: #8a8171;
+  --tertiary: var(--imparare);
+  --error: #b3261e;
+  --on-error: #ffffff;
+  --positive: #2e7d55;
+  --warning: #a8781f;
+  --live-red: var(--vivo);
+  --live-red-bg: color-mix(in srgb, #c2492f 10%, transparent);
+  --live-red-border: color-mix(in srgb, #c2492f 40%, transparent);
+  --focus: var(--oro);
+  --data-1: #a8781f; --data-2: #245d86; --data-3: #2e7d55; --data-4: #c2492f; --data-context: #b9ab90;
+  --board-light: #efe2c4; --board-dark: #a9875a;
+  --board-highlight: color-mix(in srgb, #e0b35c 60%, transparent);
+  --board-valid: color-mix(in srgb, #2e7d55 45%, transparent);
+  --board-piece-white: #ffffff; --board-piece-black: #1b150d;
+  --font-headline: var(--serif);
+  --font-body: var(--sans);
+  --font-label: var(--sans);
+  --panel-highlight: none;
+  --brass-glow: none;
+  --sky-glow: none;
+  --backdrop-blur: rgba(245, 239, 227, .96);
+}
+body.rivista-pagine {
+  background-color: var(--carta); background-image: var(--grana);
+  color: var(--inchiostro); font-family: var(--sans); -webkit-font-smoothing: auto;
+}
+body.rivista-pagine a { color: var(--imparare); }
+.area-vivo { --area: var(--vivo); }
+.area-imparare { --area: var(--imparare); }
+.area-notizie { --area: var(--notizie); }
+
+/* larghezza come la testata */
+.rivista-pagine .portal-shell { max-width: 1200px; padding-left: 32px; padding-right: 32px; padding-top: 0; }
+
+/* ------------------------------------------------ intestazione di pagina: niente illustrazione, stile da rivista */
+.rivista-pagine .portal-shell:not(.home-shell) > .pagina-testa {
+  margin: 0; padding: 36px 0 30px; min-height: 0; background: none; border-bottom: 1px solid var(--filo);
+  display: flex; flex-direction: column; justify-content: flex-start;
+}
+.rivista-pagine .pagina-testa .sottomenu { order: 3; margin: 22px 0 0; }
+.rivista-pagine .area-etichetta {
+  border-left: 0; padding-left: 0; display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: .2em; color: var(--area);
+}
+.rivista-pagine .area-etichetta::before { content: ""; width: 9px; height: 9px; background: var(--area); transform: rotate(45deg); }
+.rivista-pagine .pagina-titolo {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 1.8rem + 2.6vw, 4rem); letter-spacing: -.02em;
+  line-height: 1.02; color: var(--inchiostro); text-shadow: none; margin: 12px 0 10px;
+}
+.rivista-pagine .pagina-testo { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--tenue); max-width: 60ch; }
+.rivista-pagine .sottomenu a {
+  min-height: 38px; padding: .4rem 1rem; border-radius: 0; border: 1px solid var(--filo); background: transparent;
+  color: var(--inchiostro); font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: .04em;
+}
+.rivista-pagine .sottomenu a:hover { border-color: var(--area); color: var(--area); text-decoration: none; }
+.rivista-pagine .sottomenu a.attiva { background: var(--area); border-color: var(--area); color: #fff; }
+
+/* ------------------------------------------------ sezioni */
+.rivista-pagine .portal-shell .portal-section { padding: 44px 0; }
+.rivista-pagine .portal-shell .portal-section + .portal-section { border-top: 1px solid var(--filo); }
+.rivista-pagine .section-title, .rivista-pagine .portal-shell .section-title {
+  font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; color: var(--inchiostro);
+}
+.rivista-pagine .section-title em { font-style: italic; color: var(--area); }
+.rivista-pagine .deck-brass { color: var(--tenue); }
+.rivista-pagine .coord-label { font-family: var(--sans); letter-spacing: .14em; }
+
+/* schede e riquadri: carta un po' più scura, filo sottile, niente ombre scure */
+.rivista-pagine .panel, .rivista-pagine .stream-card, .rivista-pagine .tournament-card, .rivista-pagine .bc-item,
+.rivista-pagine .creator-card, .rivista-pagine .carta {
+  background: var(--carta2); border-color: var(--filo); box-shadow: none; backdrop-filter: none;
+}
+.rivista-pagine .stream-card.is-live { border-color: color-mix(in srgb, var(--vivo) 45%, transparent); }
+
+/* pulsanti */
+.rivista-pagine .btn { border-radius: 0; font-family: var(--sans); }
+.rivista-pagine .btn-primary { background: var(--inchiostro); color: #fff; border-color: var(--inchiostro); }
+.rivista-pagine .btn-primary:hover { background: var(--area, var(--oro)); border-color: var(--area, var(--oro)); }
+.rivista-pagine .btn-secondary { background: transparent; color: var(--inchiostro); border-color: var(--outline); }
+.rivista-pagine .btn-secondary:hover { border-color: var(--area, var(--oro)); color: var(--area, var(--oro)); }
+.rivista-pagine .btn-sky { background: transparent; color: var(--imparare); border-color: color-mix(in srgb, var(--imparare) 40%, transparent); }
+.rivista-pagine .btn-area { color: #fff; border-radius: 0; }
+.rivista-pagine .chip-btn { border-radius: 0; }
+.rivista-pagine .chip-btn.active { background: var(--inchiostro); color: #fff; border-color: var(--inchiostro); }
+
+/* notizie: titoli in inchiostro, colore dell'area solo al passaggio del mouse */
+.rivista-pagine .news-title, .rivista-pagine .news-title a { color: var(--inchiostro); font-family: var(--serif); font-weight: 500; font-size: 1.08rem; }
+.rivista-pagine .news-title a:hover { color: var(--area); }
+
+/* tabelle delle classifiche */
+.rivista-pagine table th { font-family: var(--sans); color: var(--tenue); }
+.rivista-pagine table td { border-color: var(--filo); }
+
+/* scacchiere: legno chiaro come nella pagina iniziale */
+.rivista-pagine .sq.light { background-color: #efe2c4; }
+.rivista-pagine .sq.dark { background-color: #a9875a; }
+.rivista-pagine .sq.light .sq-coord { color: #a9875a; }
+.rivista-pagine .sq.dark .sq-coord { color: #efe2c4; }
+.rivista-pagine .gv-board { border-color: #2b2419; }
+.rivista-pagine .gv-l { background: #efe2c4; } .rivista-pagine .gv-d { background: #a9875a; }
+.rivista-pagine .gv-l .gv-rank, .rivista-pagine .gv-l .gv-file { color: #a9875a; }
+.rivista-pagine .gv-d .gv-rank, .rivista-pagine .gv-d .gv-file { color: #efe2c4; }
+.rivista-pagine .gv-item, .rivista-pagine .gv-moves, .rivista-pagine .gv-arch, .rivista-pagine .gv-pgn-box { border-color: var(--filo); }
+.rivista-pagine .gv-mv:hover { background: rgba(23, 20, 15, .07); }
+.rivista-pagine .gv-mv.gv-cur { background: var(--inchiostro); color: #fff; }
+.rivista-pagine .pz-msg.ko { color: var(--error); }
+
+/* campi dei moduli (ricerca partite, filtri) */
+.rivista-pagine input, .rivista-pagine select, .rivista-pagine textarea {
+  background: #fffdf8; color: var(--inchiostro); border-color: var(--outline); border-radius: 0;
+}
+
+/* avviso in basso */
+.rivista-pagine .toast-banner { background: var(--inchiostro); color: #f1e9d8; border-color: var(--inchiostro); }
+
+@media (max-width: 640px) {
+  .rivista-pagine .portal-shell { padding-left: 18px; padding-right: 18px; }
+  .rivista-pagine .portal-shell:not(.home-shell) > .pagina-testa { padding: 26px 0 22px; }
+}

@@ -7,7 +7,7 @@
   <meta name="description" content="Il problema di tattica del giorno, una lezione video al giorno dai canali italiani, quiz e un dossier sulla storia dei computer che giocano a scacchi.">
   <link rel="canonical" href="https://contromossascacchi.it/impara/">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0a101d">
+  <meta name="theme-color" content="#17140f">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Contromossascacchi.it">
   <meta property="og:locale" content="it_IT">
@@ -22,43 +22,27 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/icone/favicon-16.png">
   <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="/portale.css?v=2eec1088">
+  <link rel="stylesheet" href="/rivista-base.css?v=9a64e173">
+  <link rel="stylesheet" href="/rivista-pagine.css?v=2aa82c73">
 </head>
-<body class="area-imparare">
-  <header class="site-topbar" id="top">
-    <div class="topbar-inner">
-      <a href="/" class="brand-mark" aria-label="Contromossascacchi.it, pagina iniziale">
-        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="2" y="2" width="32" height="32" rx="4" fill="#111b2e" stroke="#dfaa5b" stroke-width="1.5"/>
-          <rect x="6" y="6" width="12" height="12" fill="#17243c"/>
-          <rect x="18" y="18" width="12" height="12" fill="#17243c"/>
-          <path d="M12 27H24V24.5H12V27ZM13.5 23H22.5L21 15.5L23.5 13.5L21.5 9.5L18 11.5L15 9.5L12.5 13.5L15.5 15.5L13.5 23Z" fill="#dfaa5b"/>
-        </svg>
-        <div class="brand-wordmark">
-          <span class="brand-name">Contromossascacchi<em>.it</em></span>
-        </div>
-      </a>
+<body class="area-imparare rivista-pagine">
+  <div class="topbar"><div class="wrap">
+    <span class="data" id="oggi-data"></span>
+    <span class="spazio"></span>
+    <a class="in-onda" href="/dirette/"><span class="pallino"></span><span id="topbar-live-count">… in onda</span></a>
+  </div></div>
 
-      <nav class="nav-links" aria-label="Le tre aree del sito">
-        <a href="/dirette/" class="nav-link area-vivo">Dal vivo</a><a href="/impara/" class="nav-link area-imparare active" aria-current="page">Imparare</a><a href="/notizie/" class="nav-link area-notizie">Notizie e storie</a>
-      </nav>
-
-      <div class="topbar-actions">
-        <button type="button" class="live-pill" onclick="jumpToLiveFilter()">
-          <i data-lucide="radio" width="14" height="14"></i>
-          <span id="topbar-live-count">… In Onda</span>
-        </button>
-        <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Apri il menu" aria-expanded="false" onclick="toggleMobileMenu()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <nav class="mobile-nav-drawer" id="mobile-nav" aria-label="Menu sul telefono">
-      <div class="drawer-area area-vivo"><a href="/dirette/" class="nav-link">Dal vivo</a><span class="drawer-sotto"><a href="/dirette/">Dirette</a><a href="/tornei/">Tornei</a><a href="/classifiche/">Classifiche</a></span></div><div class="drawer-area area-imparare"><a href="/impara/" class="nav-link active">Imparare</a><span class="drawer-sotto"><a href="/impara/">Tattica e lezioni</a><a href="/quiz/">Quiz</a><a href="/partite/">Partite storiche</a></span></div><div class="drawer-area area-notizie"><a href="/notizie/" class="nav-link">Notizie e storie</a><span class="drawer-sotto"><a href="/notizie/">Notizie</a><a href="/podcast/">Podcast</a><a href="/articoli/">Articoli</a><a href="/giocatori/">Giocatori</a></span></div>
-    </nav>
+  <header class="wrap testata compatta" id="top">
+    <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossa<em>scacchi</em><small>.it</small></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <nav class="menu" id="menu" aria-label="Le tre aree del sito"><ul><li style="--c:var(--vivo)"><a href="/dirette/"><span></span>Dal vivo <small>dirette, tornei, classifiche</small></a><div class="sottovoci"><a href="/dirette/">Dirette</a><a href="/tornei/">Tornei</a><a href="/classifiche/">Classifiche</a></div></li><li style="--c:var(--imparare)" class="attiva"><a href="/impara/" aria-current="true"><span></span>Imparare <small>tattica e lezioni, quiz, partite storiche</small></a><div class="sottovoci"><a href="/impara/">Tattica e lezioni</a><a href="/quiz/">Quiz</a><a href="/partite/">Partite storiche</a></div></li><li style="--c:var(--notizie)"><a href="/notizie/"><span></span>Notizie e storie <small>notizie, podcast, articoli, giocatori</small></a><div class="sottovoci"><a href="/notizie/">Notizie</a><a href="/podcast/">Podcast</a><a href="/articoli/">Articoli</a><a href="/giocatori/">Giocatori</a></div></li></ul></nav>
   </header>
 
   <main class="portal-shell">
@@ -181,114 +165,36 @@
 
   </main>
 
-  <footer id="footer" class="site-footer">
-    <div class="footer-inner">
-      <div>
-        <div class="brand-mark" style="margin-bottom: var(--space-md);">
-          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="2" y="2" width="32" height="32" rx="4" fill="#111b2e" stroke="#dfaa5b" stroke-width="1.5"/>
-            <path d="M12 27H24V24.5H12V27ZM13.5 23H22.5L21 15.5L23.5 13.5L21.5 9.5L18 11.5L15 9.5L12.5 13.5L15.5 15.5L13.5 23Z" fill="#dfaa5b"/>
-          </svg>
-          <div class="brand-wordmark">
-            <span class="brand-name">Contromossascacchi<em>.it</em></span>
-            <span class="brand-tag">Community Scacchistica Italiana</span>
-          </div>
+  <footer class="piede">
+    <div class="wrap">
+      <div class="piede-g">
+        <div>
+          <div class="marchio">Contromossa<em>scacchi</em>.it</div>
+          <p>Gli scacchi in italiano, in un posto solo: dirette, tornei, lezioni, notizie e le storie che raccontiamo noi.</p>
+          <p><a href="mailto:contromossa.it@gmail.com">contromossa.it@gmail.com</a></p>
         </div>
-        <p class="deck-brass" style="margin: 0 0 var(--space-md); max-width: 40ch;">
-          Hub indipendente dedicato a dirette streaming, tornei italiani e internazionali, classifiche FIDE,
-          formazione scacchistica e cultura delle 64 caselle.
-        </p>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('contromossa.it@gmail.com', 'Email copiata negli appunti')">
-          <i data-lucide="mail" width="15" height="15"></i>
-          contromossa.it@gmail.com
-        </button>
+        <div style="--c:#e58a73"><h2><a href="/dirette/">Dal vivo</a></h2><ul><li><a href="/dirette/">Dirette</a></li><li><a href="/tornei/">Tornei</a></li><li><a href="/classifiche/">Classifiche</a></li></ul></div><div style="--c:#7cb4dc"><h2><a href="/impara/">Imparare</a></h2><ul><li><a href="/impara/">Tattica e lezioni</a></li><li><a href="/quiz/">Quiz</a></li><li><a href="/partite/">Partite storiche</a></li></ul></div><div style="--c:#e0b35c"><h2><a href="/notizie/">Notizie e storie</a></h2><ul><li><a href="/notizie/">Notizie</a></li><li><a href="/podcast/">Podcast</a></li><li><a href="/articoli/">Articoli</a></li><li><a href="/giocatori/">Giocatori</a></li></ul></div>
+        <div><h2>Seguici</h2><ul>
+          <li><a href="https://www.youtube.com/@contromossa.scacchi" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://www.instagram.com/contromossa.it" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@contromossa" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.twitch.tv/contromossait" target="_blank" rel="noopener">Twitch</a></li>
+          <li><a href="https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG" target="_blank" rel="noopener">Spotify</a></li>
+        </ul></div>
       </div>
-
-      <nav aria-label="Il sito" class="footer-aree"><h3 class="footer-title">Il sito</h3><h4 class="footer-area area-vivo"><a href="/dirette/">Dal vivo</a></h4><ul class="footer-list footer-pages"><li><a href="/dirette/">Dirette</a></li><li><a href="/tornei/">Tornei</a></li><li><a href="/classifiche/">Classifiche</a></li></ul><h4 class="footer-area area-imparare"><a href="/impara/">Imparare</a></h4><ul class="footer-list footer-pages"><li><a href="/impara/">Tattica e lezioni</a></li><li><a href="/quiz/">Quiz</a></li><li><a href="/partite/">Partite storiche</a></li></ul><h4 class="footer-area area-notizie"><a href="/notizie/">Notizie e storie</a></h4><ul class="footer-list footer-pages"><li><a href="/notizie/">Notizie</a></li><li><a href="/podcast/">Podcast</a></li><li><a href="/articoli/">Articoli</a></li><li><a href="/giocatori/">Giocatori</a></li></ul></nav>
-
-      <div>
-        <h3 class="footer-title">Canali Social Ufficiali</h3>
-        <ul class="footer-list">
-          <li>
-            <button type="button" class="footer-link-btn" onclick="openActionModal('Instagram Ufficiale', 'Contromossascacchi.it su Instagram', 'Segui reel tattici, recap dei tornei italiani e dietro le quinte della community.', 'instagram.com/contromossa.it', '@contromossa.it')">
-              <i data-lucide="instagram" width="16" height="16"></i>
-              <span>Instagram: <strong>@contromossa.it</strong></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="footer-link-btn" onclick="openActionModal('YouTube Ufficiale', 'Contromossascacchi.it su YouTube', 'Analisi partite, interviste ai maestri e approfondimenti storici da Kempelen ad AlphaZero.', 'youtube.com/@contromossa.scacchi', '@contromossa.it')">
-              <i data-lucide="youtube" width="16" height="16"></i>
-              <span>YouTube: <strong>@contromossa.scacchi</strong></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="footer-link-btn" onclick="openActionModal('TikTok Ufficiale', 'Contromossa su TikTok', 'Clip veloci, trappole in apertura e momenti cult dai tornei blitz.', 'tiktok.com/@contromossa', '@contromossa')">
-              <i data-lucide="smartphone" width="16" height="16"></i>
-              <span>TikTok: <strong>@contromossa</strong></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="footer-link-btn" onclick="openActionModal('Twitch Ufficiale', 'Contromossascacchi.it su Twitch', 'Dirette tornei della community, watch party Titled Tuesday e sfide abbonati.', 'twitch.tv/contromossait', 'contromossait')">
-              <i data-lucide="tv" width="16" height="16"></i>
-              <span>Twitch: <strong>contromossait</strong></span>
-            </button>
-          </li>
-        </ul>
+      <div class="fonti">
+        <span>Fonti: Twitch, YouTube, Lichess, Chess.com, FIDE, Federscacchi, The Week in Chess, Scacchierando, UnoScacchista. Partite storiche: «Chess Database» di Ana Schaigorodsky (Figshare, CC BY 4.0).</span>
+        <span>© 2026 Contromossascacchi.it</span>
       </div>
-
-      <div>
-        <h3 class="footer-title">Contatti &amp; Crediti Fonti</h3>
-        <ul class="footer-list" style="font-size: 0.85rem; color: var(--on-surface-variant);">
-          <li>Redazione &amp; Partnership: <strong style="color: var(--on-surface);">contromossa.it@gmail.com</strong></li>
-          <li>Fonti dati tornei: Lichess (tornei in diretta) e Chess.com (appuntamenti settimanali). Notizie: Chess.com, Lichess, The Week in Chess, Scacchierando.it, UnoScacchista.</li>
-          <li>Database &amp; piattaforme citate: 365Chess.com, World Chess (FIDE Online Arena), Chess.com, Lichess.org, Chessify.</li>
-          <li>Catalogo materiale tecnico: Le Due Torri Bologna (scacco.it).</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <span>© 2026 Contromossascacchi.it — Portale Indipendente della Community Scacchistica Italiana.</span>
-      <span>Dati aggiornati in tempo reale · Tutti i diritti riservati.</span>
     </div>
   </footer>
-
-  <!-- Modale Interattivo Canali & Iscrizioni (Sandbox-safe) -->
-  <div id="action-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="handleBackdropClick(event)">
-    <div class="modal-card">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md);">
-        <div>
-          <span class="coord-label" id="modal-kicker">Destinazione Canale</span>
-          <h3 id="modal-title" style="font-family: var(--font-headline); font-size: 1.6rem; font-weight: 500; margin: var(--space-xs) 0 0;"></h3>
-        </div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeActionModal()" aria-label="Chiudi finestra">
-          <i data-lucide="x" width="16" height="16"></i>
-        </button>
-      </div>
-
-      <p id="modal-description" class="deck-brass" style="margin: 0;"></p>
-
-      <div>
-        <span class="field-label" style="display: block; margin-bottom: var(--space-xs);">Indirizzo / Canale di riferimento</span>
-        <div class="modal-destination-box">
-          <span id="modal-address"></span>
-          <button type="button" class="btn btn-primary btn-sm" id="modal-copy-btn" onclick="copyModalAddress()">
-            <i data-lucide="copy" width="14" height="14"></i>
-            Copia
-          </button>
-        </div>
-      </div>
-
-      <div id="modal-extra-note" style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);"></div>
-    </div>
-  </div>
-
   <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
   <script src="/portale/js/chess.js?v=b0f19b0b"></script>
   <script src="/portale/js/partite.js?v=2e9aab28"></script>
   <script src="/portale/js/nucleo1.js?v=2afb74d1"></script>
   <script src="/portale/js/nucleo2.js?v=bdb5b89d"></script>
+  <script src="/portale/js/rivista.js?v=fbe45d9a"></script>
   <script src="/portale/js/didattica.js?v=2e3d2aa6"></script>
 </body>
 </html>
