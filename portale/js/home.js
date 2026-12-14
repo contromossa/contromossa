@@ -211,7 +211,11 @@
 
   function videoNostri(lista) {
     var box = $('video-nostri');
-    if (!box || !lista || !lista.length) return;
+    if (!box) return;
+    if (!lista || !lista.length) {
+      box.innerHTML = '<p class="vid-nota">I nostri video sono sul canale YouTube. <a href="https://www.youtube.com/@contromossa.scacchi" target="_blank" rel="noopener">Apri il canale →</a></p>';
+      return;
+    }
     box.innerHTML = lista.slice(0, 4).map(function (v) {
       var img = /^https:\/\//.test(v.immagine || '') ? ' style="background-image:url(\'' + esc(v.immagine).replace(/'/g, '') + '\')"' : '';
       return '<a class="vid" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener noreferrer">' +
