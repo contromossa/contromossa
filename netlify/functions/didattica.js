@@ -59,6 +59,25 @@ async function problemaDelGiorno() {
   };
 }
 
+// Titoli come arrivano da YouTube, ripuliti per il sito (stessa funzione in news.js):
+// lettere «decorative» rese normali, niente emoji, niente sigle tra quadre in testa come «[R]»,
+// «#GukeshSindarov» diventa «Gukesh Sindarov», niente «!!!», e i titoli tutti in maiuscolo passano in minuscolo.
+function pulisciTitolo(t) {
+  let s = String(t || '').normalize('NFKC')
+    .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍⃣]/gu, '')
+    .replace(/^\s*\[[^\]]{1,6}\]\s*/, '')
+    .replace(/#([\p{L}\d]+)/gu, (_, w) => w.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2'))
+    .replace(/([!?])\1+/g, '$1')
+    .replace(/\s+/g, ' ').trim()
+    .replace(/^[\s|·•–-]+|[\s|·•–-]+$/g, '');
+  const lettere = s.match(/\p{L}/gu) || [];
+  const maiuscole = s.match(/\p{Lu}/gu) || [];
+  if (lettere.length >= 8 && maiuscole.length / lettere.length > 0.7) {
+    s = s.toLowerCase().replace(/(^|[.!?]\s+)(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase());
+  }
+  return s || String(t || '').trim();
+}
+
 // 'PT1H2M3S' -> 3723
 function secondi(iso) {
   const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || '');
@@ -83,7 +102,7 @@ async function ultimiVideo(handles, perCanale, errori) {
         '&playlistId=' + c.playlist + '&key=' + YT_KEY);
       return (pl.items || []).map((it) => ({
         id: it.snippet.resourceId && it.snippet.resourceId.videoId,
-        titolo: it.snippet.title,
+        titolo: pulisciTitolo(it.snippet.title),
         canale: c.nome,
         data: it.snippet.publishedAt,
         immagine: (it.snippet.thumbnails && (it.snippet.thumbnails.medium || it.snippet.thumbnails.default) || {}).url || '',
@@ -166,7 +185,7 @@ async function videoDellaPlaylist(id) {
       const s = it.snippet || {};
       const vid = s.resourceId && s.resourceId.videoId;
       if (!vid || s.title === 'Private video' || s.title === 'Deleted video') return;
-      video.push({ id: vid, titolo: s.title, immagine: ((s.thumbnails && (s.thumbnails.medium || s.thumbnails.default)) || {}).url || '' });
+      video.push({ id: vid, titolo: pulisciTitolo(s.title), immagine: ((s.thumbnails && (s.thumbnails.medium || s.thumbnails.default)) || {}).url || '' });
     });
     token = d.nextPageToken;
     if (!token) break;

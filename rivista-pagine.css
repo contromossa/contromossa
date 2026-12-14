@@ -90,6 +90,27 @@ body.rivista-pagine a { color: var(--imparare); }
 }
 .rivista-pagine .stream-card.is-live { border-color: color-mix(in srgb, var(--vivo) 45%, transparent); }
 
+/* dirette in corso (pagina Dirette): righe basse come nella pagina iniziale, non schede alte */
+.rivista-pagine #live-hub-grid { grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); gap: 0 40px; border-top: 2px solid var(--inchiostro); }
+.rivista-pagine #live-hub-grid > .panel { grid-column: 1 / -1; background: none; border: 0; padding: 18px 0; }
+.rivista-pagine #live-hub-grid .stream-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  padding: 14px 0; background: none; border: 0; border-bottom: 1px solid var(--filo); border-radius: 0;
+}
+.rivista-pagine #live-hub-grid .stream-card > div:first-child { gap: 3px !important; min-width: 0; }
+.rivista-pagine #live-hub-grid .stream-top { flex-wrap: nowrap; }
+.rivista-pagine #live-hub-grid .stream-top .badge, .rivista-pagine #live-hub-grid .spec-line, .rivista-pagine #live-hub-grid .btn-sky { display: none; }
+.rivista-pagine #live-hub-grid .avatar-monogram { width: 40px; height: 40px; border-radius: 50%; background: var(--carta2); border: 2px solid var(--vivo); color: var(--inchiostro); font-size: 1rem; }
+.rivista-pagine #live-hub-grid .stream-name { font-size: 1.05rem; }
+.rivista-pagine #live-hub-grid .stream-handle { font-size: .78rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rivista-pagine #live-hub-grid .stream-title { padding-left: 52px; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rivista-pagine #live-hub-grid .stream-meta { padding-left: 52px; font-size: .78rem; color: var(--vivo); font-weight: 600; }
+.rivista-pagine #live-hub-grid .stream-actions { border-top: 0; padding-top: 0; }
+@media (max-width: 640px) {
+  .rivista-pagine #live-hub-grid .stream-card { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .rivista-pagine #live-hub-grid .stream-actions { padding-left: 52px; }
+}
+
 /* pulsanti */
 .rivista-pagine .btn { border-radius: 0; font-family: var(--sans); }
 .rivista-pagine .btn-primary { background: var(--inchiostro); color: #fff; border-color: var(--inchiostro); }

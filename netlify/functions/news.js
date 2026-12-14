@@ -22,6 +22,24 @@ function decode(t) {
     .replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
     .replace(/&amp;/g, '&');
 }
+// Titoli come arrivano dalle fonti, ripuliti per il sito (stessa funzione in didattica.js):
+// lettere «decorative» rese normali, niente emoji, niente sigle tra quadre in testa come «[R]»,
+// «#GukeshSindarov» diventa «Gukesh Sindarov», niente «!!!», e i titoli tutti in maiuscolo passano in minuscolo.
+function pulisciTitolo(t) {
+  let s = String(t || '').normalize('NFKC')
+    .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍⃣]/gu, '')
+    .replace(/^\s*\[[^\]]{1,6}\]\s*/, '')
+    .replace(/#([\p{L}\d]+)/gu, (_, w) => w.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2'))
+    .replace(/([!?])\1+/g, '$1')
+    .replace(/\s+/g, ' ').trim()
+    .replace(/^[\s|·•–-]+|[\s|·•–-]+$/g, '');
+  const lettere = s.match(/\p{L}/gu) || [];
+  const maiuscole = s.match(/\p{Lu}/gu) || [];
+  if (lettere.length >= 8 && maiuscole.length / lettere.length > 0.7) {
+    s = s.toLowerCase().replace(/(^|[.!?]\s+)(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase());
+  }
+  return s || String(t || '').trim();
+}
 function plain(t) { return decode(decode(t || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim(); }
 function tag(block, name) {
   const m = block.match(new RegExp('<' + name + '[^>]*>([\\s\\S]*?)</' + name + '>', 'i'));
@@ -41,7 +59,7 @@ function parseFeed(xml, feed) {
     let summary = plain(tag(b, 'description') || tag(b, 'summary') || tag(b, 'content'));
     if (summary.length > 220) summary = summary.slice(0, 217).replace(/\s+\S*$/, '') + '…';
     return {
-      title: plain(tag(b, 'title')),
+      title: pulisciTitolo(plain(tag(b, 'title'))),
       link: linkOf(b),
       date: isNaN(d) ? null : d.toISOString(),
       summary,

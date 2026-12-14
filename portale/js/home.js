@@ -94,7 +94,7 @@
       var titolo = '<h3>' + esc(n.title) + '</h3>';
       return '<article class="notizia"><span class="fonte">' + esc(n.source) + '</span>' +
         (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + titolo + '</a>' : titolo) +
-        '<small>' + (n.category === 'it' ? 'Italia' : 'Dal mondo') + (quando ? ' · ' + esc(quando) : '') + '</small></article>';
+        '<small>' + (n.category === 'it' ? 'Italia' : 'Dal mondo, in inglese') + (quando ? ' · ' + esc(quando) : '') + '</small></article>';
     }).join('');
     nastro.notizie = items.slice(0, 2).map(function (n) { return '<b>' + esc(n.source) + '</b> · ' + esc(n.title); });
     aggiornaNastro();
@@ -256,7 +256,8 @@
         if (img && /^https:\/\//.test(l.immagine || '')) { img.style.backgroundImage = 'url("' + l.immagine.replace(/"/g, '') + '")'; img.hidden = false; }
         $('lezione-titolo').textContent = l.titolo;
         var c = l.corso || {};
-        $('lezione-corso').textContent = [c.autore, c.titolo, l.numero ? 'lezione ' + l.numero + ' di ' + l.totale : ''].filter(Boolean).join(' · ');
+        var lingua = { EN: 'In inglese', ES: 'In spagnolo', FR: 'In francese', DE: 'In tedesco' }[String(c.lingua || '').toUpperCase()] || '';
+        $('lezione-corso').textContent = [lingua, c.autore, c.titolo, l.numero ? 'lezione ' + l.numero + ' di ' + l.totale : ''].filter(Boolean).join(' · ');
       }
       try { disegnaScacchiera(d.problema); } catch (e) { /* resta la scacchiera vuota */ }
       videoNostri(d.nostri);
