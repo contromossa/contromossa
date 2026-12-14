@@ -82,6 +82,14 @@ nav.menu li > a:hover { color: var(--c); }
 .streamer b { display: block; font-weight: 600; font-size: 14.5px; }
 .streamer small { color: var(--tenue); font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spettatori { font-size: 12px; color: var(--vivo); font-weight: 600; white-space: nowrap; }
+.streamer.spento .avatar { filter: saturate(.55); }
+.streamer.spento .avatar::after { border-color: var(--filo); }
+.streamer[hidden] { display: none; }
+.piattaforma { font-size: 12px; color: var(--tenue); font-weight: 600; white-space: nowrap; }
+.streamer.spento:hover .piattaforma { color: var(--vivo); }
+.altri-creator { margin-top: 12px; align-self: flex-start; background: none; border: 1px solid var(--filo); padding: 8px 14px; font: 600 13px var(--sans); color: var(--inchiostro); cursor: pointer; }
+.altri-creator:hover { border-color: var(--vivo); color: var(--vivo); }
+#live-hub-grid { display: flex; flex-direction: column; }
 .diretta .vuoto { padding: 18px 0; color: var(--tenue); font-family: var(--serif); font-style: italic; font-size: 16px; border-bottom: 1px solid var(--filo); }
 .diretta .vuoto a { color: var(--vivo); font-style: normal; font-family: var(--sans); font-size: 13px; font-weight: 600; }
 .tutte { margin-top: 16px; font-size: 13px; font-weight: 600; color: var(--vivo); letter-spacing: .04em; }

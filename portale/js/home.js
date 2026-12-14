@@ -26,6 +26,22 @@
   var COLORI = [['#7a2d1c', '#c2492f'], ['#3b2a5c', '#8a5bb5'], ['#1d4d43', '#2f8f7a'], ['#1f3550', '#245d86'], ['#5a4312', '#b88a2e'], ['#4a1f33', '#a8456e']];
   function spettatori(s) { var m = /^([\d.]+) spettatori/.exec(s.scheduleOrViewers || ''); return m ? m[1] : ''; }
 
+  var CREATOR_SUBITO = 4, CREATOR_IN_PIU = 4;
+  function creatorDaSeguire() {
+    var tutti = STREAMS_DATA.filter(function (s) { return s.region === 'it'; })
+      .concat(STREAMS_DATA.filter(function (s) { return s.region !== 'it'; }))
+      .slice(0, CREATOR_SUBITO + CREATOR_IN_PIU);
+    return tutti.map(function (s, i) {
+      var url = https(s.channelDomain);
+      var col = COLORI[i % COLORI.length];
+      var iniz = s.name.replace(/^(GM|IM|FM|WGM|WIM|WFM) /, '').slice(0, 1).toUpperCase();
+      return '<a class="streamer spento" href="' + esc(url || '/dirette/') + '"' + (url ? ' target="_blank" rel="noopener noreferrer"' : '') + (i >= CREATOR_SUBITO ? ' hidden' : '') + '>' +
+        '<span class="avatar" style="background:linear-gradient(135deg,' + col[0] + ',' + col[1] + ')" aria-hidden="true">' + esc(iniz) + '</span>' +
+        '<span><b>' + esc(s.name) + '</b><small>' + esc(s.titleBadge) + '</small></span>' +
+        '<span class="piattaforma">' + (s.platform === 'youtube' ? 'YouTube' : 'Twitch') + '</span></a>';
+    }).join('') + (tutti.length > CREATOR_SUBITO ? '<button type="button" class="altri-creator" id="altri-creator">Mostra altri creator ↓</button>' : '');
+  }
+
   window.renderStreams = function () {
     var box = $('live-hub-grid');
     if (!box) return;
@@ -34,11 +50,17 @@
     if ($('topbar-live-count')) $('topbar-live-count').textContent = (liveState === 'loading' ? '…' : n) + ' in onda';
     if ($('diretta-conta')) $('diretta-conta').innerHTML = n ? '<span class="pallino"></span>' + n + (n === 1 ? ' diretta' : ' dirette') : '';
     if (!n) {
-      box.innerHTML = '<p class="vuoto">' + (liveState === 'loading' ? 'Controllo chi è in onda…'
-        : liveState === 'fail' ? 'In questo momento non riesco a controllare le dirette.'
-        : 'Nessuno è in onda in questo momento.') + ' <a href="/dirette/">Vedi i creator da seguire →</a></p>';
       nastro.dirette = [];
       aggiornaNastro();
+      if (liveState === 'loading') { box.innerHTML = '<p class="vuoto">Controllo chi è in onda…</p>'; return; }
+      // nessuno in diretta: al posto dello spazio vuoto, alcuni creator da seguire (prima gli italiani)
+      box.innerHTML = '<p class="vuoto">' + (liveState === 'fail' ? 'In questo momento non riesco a controllare le dirette.' : 'Nessuno è in onda in questo momento.') +
+        ' Ecco alcuni creator da seguire:</p>' + creatorDaSeguire();
+      var altri = $('altri-creator');
+      if (altri) altri.addEventListener('click', function () {
+        box.querySelectorAll('.streamer[hidden]').forEach(function (el) { el.hidden = false; });
+        altri.remove();
+      });
       return;
     }
     box.innerHTML = live.slice(0, 5).map(function (s, i) {
