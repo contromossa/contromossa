@@ -7,7 +7,7 @@
 <meta name="description" content="Il podcast di Contromossa: storie, manie e curiosità degli scacchi, da Fischer a Karpov, dai caffè storici alle dirette su Twitch.">
 <link rel="canonical" href="https://contromossascacchi.it/podcast/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#0a101d">
+<meta name="theme-color" content="#17140f">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Contromossascacchi.it">
 <meta property="og:locale" content="it_IT">
@@ -22,30 +22,55 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
 <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/stile-pagine.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/rivista-base.css?v=4caf444a">
+<link rel="stylesheet" href="/stile-pagine.css?v=f35ea391">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Contromossa", "item": "https://contromossascacchi.it/"}, {"@type": "ListItem", "position": 2, "name": "Podcast", "item": "https://contromossascacchi.it/podcast/"}]}</script>
 </head>
 <body class="area-notizie">
-<header class="testata">
-  <a class="marchio" href="/" aria-label="Contromossascacchi.it, pagina iniziale">
-    <img src="/icone/icon-192.png" alt="" width="36" height="36">
-    <span>Contromossascacchi<em>.it</em></span>
-  </a>
-  <nav class="menu" aria-label="Sezioni">
-    <a href="/dirette/" class="area-vivo">Dal vivo</a>
-    <a href="/impara/" class="area-imparare">Imparare</a>
-    <a href="/notizie/" class="area-notizie attiva" aria-current="page">Notizie e storie</a>
-  </nav>
-</header>
+  <div class="topbar"><div class="wrap">
+    <span class="data" id="oggi-data"></span>
+    <span class="spazio"></span>
+    <a class="in-onda" href="/dirette/"><span class="pallino"></span><span id="topbar-live-count">… in onda</span></a>
+  </div></div>
+
+  <header class="wrap testata compatta" id="top">
+    <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossa<em>scacchi</em><small>.it</small></a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <nav class="menu" id="menu" aria-label="Le tre aree del sito"><ul><li style="--c:var(--vivo)"><a href="/dirette/"><span></span>Dal vivo <small>dirette, tornei, classifiche</small></a><div class="sottovoci"><a href="/dirette/">Dirette</a><a href="/tornei/">Tornei</a><a href="/classifiche/">Classifiche</a></div></li><li style="--c:var(--imparare)"><a href="/impara/"><span></span>Imparare <small>tattica e lezioni, quiz, partite storiche</small></a><div class="sottovoci"><a href="/impara/">Tattica e lezioni</a><a href="/quiz/">Quiz</a><a href="/partite/">Partite storiche</a></div></li><li style="--c:var(--notizie)" class="attiva"><a href="/notizie/" aria-current="true"><span></span>Notizie e storie <small>notizie, podcast, articoli, giocatori</small></a><div class="sottovoci"><a href="/notizie/">Notizie</a><a href="/podcast/">Podcast</a><a href="/articoli/">Articoli</a><a href="/giocatori/">Giocatori</a></div></li></ul></nav>
+  </header>
+
 <main class="contenuto">
 <nav class="sottomenu" aria-label="In questa area"><a href="/notizie/">Notizie</a><a href="/podcast/" class="attiva" aria-current="page">Podcast</a><a href="/articoli/">Articoli</a><a href="/giocatori/">Giocatori</a></nav>
 <nav class="briciole" aria-label="Percorso"><a href="/">Contromossa</a> <span aria-hidden="true">›</span> <span aria-current="page">Podcast</span></nav>
 <h1>Podcast di scacchi</h1><p class="sommario">«Contromossa – Scacchi &amp; Curiosità»: storie e curiosità degli scacchi, in italiano. Si ascolta qui o su <a href="https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG">Spotify</a>.</p><ul class="elenco"><li class="scheda"><h2><a href="/podcast/da-consigliere-a-regina-degli-scacchi/">Da consigliere a regina degli scacchi</a></h2><p>Come il pezzo più potente della scacchiera, nato come consigliere del re, è diventato la regina.</p><p class="meta-riga">26 min · 12 dicembre 2026</p></li><li class="scheda"><h2><a href="/podcast/una-serie-tv-un-video-e-un-milione-di-visualizzazioni-gothamchess/">Una serie TV, un video e un milione di visualizzazioni: la storia di GothamChess</a></h2><p>La storia di Levy Rozman, GothamChess, dagli anni prima di YouTube fino al canale di scacchi più seguito della piattaforma. Al centro, la svolta del 2020: una serie TV, un video sul Gambetto di Donna e un pubblico nuovo da conquistare.</p><p class="meta-riga">21 min · 8 dicembre 2026</p></li><li class="scheda"><h2><a href="/podcast/gli-scacchi-come-specchio-dellumanita/">Gli scacchi come specchio dell&#x27;umanità</a></h2><p>La storia degli scacchi letta come uno specchio dell&#x27;umanità: che cosa il gioco ha raccontato, nel corso dei secoli, di chi lo ha giocato.</p><p class="meta-riga">16 min · 2 dicembre 2026</p></li><li class="scheda"><h2><a href="/podcast/un-viaggio-umoristico-nella-storia-degli-scacchi/">Un viaggio umoristico e curioso nella storia degli scacchi</a></h2><p>Un viaggio nella storia degli scacchi, dalle origini tra India e Persia fino all&#x27;arrivo nell&#x27;Europa medievale. Poi i primi campioni del mondo, da Steinitz, primo campione ufficiale nel 1886, ai 27 anni di Lasker e a Capablanca, che si racconta imparò a giocare a quattro anni, tra rivalità e manie dei grandi.</p><p class="meta-riga">14 min · 21 novembre 2026</p></li><li class="scheda"><h2><a href="/podcast/bobby-fischer-contro-la-macchina-sovietica/">Bobby Fischer contro la macchina sovietica</a></h2><p>Nel 1972 a Reykjavík Bobby Fischer rischiò di far saltare il «Match del Secolo» con le proteste sul montepremi, e a convincerlo a giocare contribuirono l&#x27;offerta di 50.000 sterline di Jim Slater e la telefonata di Henry Kissinger. Tra i sospetti sovietici, che portarono a far controllare perfino la sedia da gioco, Fischer vinse il match e pose fine a oltre vent&#x27;anni di dominio sovietico.</p><p class="meta-riga">22 min · 21 novembre 2026</p></li><li class="scheda"><h2><a href="/podcast/la-follia-come-arma-sulla-scacchiera/">La follia come arma sulla scacchiera</a></h2><p>Scaramanzie bizzarre e manie dei grandi campioni degli scacchi: gatti portafortuna, lettini da fisioterapia portati sul palco, perfino uno yogurt accusato di trasmettere messaggi segreti. Un viaggio tra le stranezze che, a volte, sono diventate un&#x27;arma per vincere.</p><p class="meta-riga">22 min · 17 novembre 2026</p></li><li class="scheda"><h2><a href="/podcast/dalle-scacchiere-storiche-ai-rave-su-twitch/">Dalle scacchiere storiche ai rave su Twitch</a></h2><p>Come gli scacchi sono passati dai salotti e dai caffè storici alle dirette su Twitch e YouTube. Una nuova generazione di creator ha trasformato un gioco antico in un fenomeno pop.</p><p class="meta-riga">19 min · 17 novembre 2026</p></li><li class="scheda"><h2><a href="/podcast/come-ia-insegna-a-pensare/">Come l&#x27;IA insegna agli scacchisti a pensare</a></h2><p>Come i motori di calcolo e le reti neurali hanno cambiato il modo in cui gli scacchisti studiano e pensano. Dalle aperture alla strategia, l&#x27;intelligenza artificiale è diventata l&#x27;allenatore di tutti, dai principianti ai campioni del mondo.</p><p class="meta-riga">11 min · 17 novembre 2026</p></li></ul>
 </main>
-<footer class="piede">
-  <p><a href="/">Contromossascacchi.it</a>: gli scacchi italiani in un posto solo. Dirette, tornei, classifiche, 200.000 partite storiche, quiz e podcast.</p>
-  <p class="social"><a href="https://www.youtube.com/@contromossa.scacchi" rel="me">YouTube</a> · <a href="https://www.instagram.com/contromossa.it" rel="me">Instagram</a> · <a href="https://www.tiktok.com/@contromossa" rel="me">TikTok</a> · <a href="https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG" rel="me">Spotify</a> · <a href="mailto:contromossa.it@gmail.com">contromossa.it@gmail.com</a></p>
-</footer>
+  <footer class="piede">
+    <div class="wrap">
+      <div class="piede-g">
+        <div>
+          <div class="marchio">Contromossa<em>scacchi</em>.it</div>
+          <p>Gli scacchi in italiano, in un posto solo: dirette, tornei, lezioni, notizie e le storie che raccontiamo noi.</p>
+          <p><a href="mailto:contromossa.it@gmail.com">contromossa.it@gmail.com</a></p>
+        </div>
+        <div style="--c:#e58a73"><h2><a href="/dirette/">Dal vivo</a></h2><ul><li><a href="/dirette/">Dirette</a></li><li><a href="/tornei/">Tornei</a></li><li><a href="/classifiche/">Classifiche</a></li></ul></div><div style="--c:#7cb4dc"><h2><a href="/impara/">Imparare</a></h2><ul><li><a href="/impara/">Tattica e lezioni</a></li><li><a href="/quiz/">Quiz</a></li><li><a href="/partite/">Partite storiche</a></li></ul></div><div style="--c:#e0b35c"><h2><a href="/notizie/">Notizie e storie</a></h2><ul><li><a href="/notizie/">Notizie</a></li><li><a href="/podcast/">Podcast</a></li><li><a href="/articoli/">Articoli</a></li><li><a href="/giocatori/">Giocatori</a></li></ul></div>
+        <div><h2>Seguici</h2><ul>
+          <li><a href="https://www.youtube.com/@contromossa.scacchi" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://www.instagram.com/contromossa.it" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@contromossa" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.twitch.tv/contromossait" target="_blank" rel="noopener">Twitch</a></li>
+          <li><a href="https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG" target="_blank" rel="noopener">Spotify</a></li>
+        </ul></div>
+      </div>
+      <div class="fonti">
+        <span>Fonti: Twitch, YouTube, Lichess, Chess.com, FIDE, Federscacchi, The Week in Chess, Scacchierando, UnoScacchista. Partite storiche: «Chess Database» di Ana Schaigorodsky (Figshare, CC BY 4.0).</span>
+        <span>© 2026 Contromossascacchi.it</span>
+      </div>
+    </div>
+  </footer>
+<script src="/portale/js/rivista.js?v=dc464d06"></script>
 </body>
 </html>

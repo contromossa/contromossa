@@ -22,7 +22,16 @@
   // quanti sono in onda, nella barra alta: si aggiorna ogni volta che nucleo2.js ricontrolla le dirette
   function contaDirette() {
     var el = $('topbar-live-count');
-    if (!el || typeof STREAMS_DATA === 'undefined') return;
+    if (!el) return;
+    if (typeof STREAMS_DATA === 'undefined') {
+      // pagine senza nucleo1.js (articoli, quiz, podcast, giocatori): chiedo direttamente chi è in onda
+      fetch('/api/check-live').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d) { el.textContent = 'Dirette'; return; }
+        var n = Object.keys(d).filter(function (k) { return d[k] && d[k].isLive; }).length;
+        el.textContent = n + ' in onda';
+      }).catch(function () { el.textContent = 'Dirette'; });
+      return;
+    }
     if (typeof liveState !== 'undefined' && liveState === 'loading') { el.textContent = '… in onda'; return; }
     el.textContent = STREAMS_DATA.filter(function (s) { return s.isLive; }).length + ' in onda';
   }

@@ -15,6 +15,8 @@
 .topbar a, .testata a, .piede a { color: inherit; text-decoration: none; }
 .topbar ul, .testata ul, .piede ul { list-style: none; margin: 0; padding: 0; }
 .testata h1, .piede h2, .piede p { margin: 0; }
+.testata li { margin: 0; }
+.testata a:hover, .topbar a:hover { text-decoration: none; }
 
 /* ------------------------------------------------ barra alta */
 .topbar { background: var(--inchiostro); color: #e9e2d2; font-size: 12.5px; line-height: 1.4; }

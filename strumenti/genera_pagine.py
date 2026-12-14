@@ -115,11 +115,9 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
         for i, (n, u) in enumerate(briciole):
             parti.append(f'<a href="/{e(u)}">{e(n)}</a>' if i < len(briciole) - 1 else f'<span aria-current="page">{e(n)}</span>')
         nav_briciole = '<nav class="briciole" aria-label="Percorso">' + ' <span aria-hidden="true">›</span> '.join(parti) + '</nav>'
+    import genera_portale as P  # testata, piede e caratteri della grafica «rivista», uguali per tutto il sito
     chiave = percorso.split('/')[0] if percorso else ''
-    attiva = area_di(chiave)
     classe_corpo = classe_area(chiave)
-    voci_menu = '\n    '.join(
-        f'<a href="{u}" class="{c}' + (' attiva" aria-current="page' if k == attiva else '') + f'">{t}</a>' for k, t, u, c in MENU)
     sotto_menu = sottomenu_html(chiave)
     if file:
         robots = '<meta name="robots" content="noindex">'
@@ -133,7 +131,7 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
 <title>{e(titolo)}</title>
 <meta name="description" content="{e(corto(descrizione))}">
 {robots}
-<meta name="theme-color" content="#0a101d">
+<meta name="theme-color" content="#17140f">
 <meta property="og:type" content="{e(tipo)}">
 <meta property="og:site_name" content="Contromossascacchi.it">
 <meta property="og:locale" content="it_IT">
@@ -147,30 +145,19 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
 <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/stile-pagine.css">
+{P.FONT_RIVISTA}
+<link rel="stylesheet" href="/rivista-base.css?v={P.versione('rivista-base.css')}">
+<link rel="stylesheet" href="/stile-pagine.css?v={P.versione('stile-pagine.css')}">
 {"".join(ld(s) for s in schema)}
 </head>
 <body class="{classe_corpo}">
-<header class="testata">
-  <a class="marchio" href="/" aria-label="Contromossascacchi.it, pagina iniziale">
-    <img src="/icone/icon-192.png" alt="" width="36" height="36">
-    <span>Contromossascacchi<em>.it</em></span>
-  </a>
-  <nav class="menu" aria-label="Sezioni">
-    {voci_menu}
-  </nav>
-</header>
+{P.testata_rivista(chiave)}
 <main class="contenuto">
 {sotto_menu}
 {nav_briciole}
 {corpo}
 </main>
-<footer class="piede">
-  <p><a href="/">Contromossascacchi.it</a>: gli scacchi italiani in un posto solo. Dirette, tornei, classifiche, 200.000 partite storiche, quiz e podcast.</p>
-  <p class="social"><a href="{YOUTUBE}" rel="me">YouTube</a> · <a href="{INSTAGRAM}" rel="me">Instagram</a> · <a href="{TIKTOK}" rel="me">TikTok</a> · <a href="{SPOTIFY}" rel="me">Spotify</a> · <a href="mailto:contromossa.it@gmail.com">contromossa.it@gmail.com</a></p>
-</footer>
+{P.piede_rivista()}<script src="/portale/js/rivista.js?v={P.versione('portale/js/rivista.js')}"></script>
 </body>
 </html>
 '''
