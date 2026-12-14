@@ -175,12 +175,12 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
 </html>
 '''
     if file:
-        with open(os.path.join(RADICE, file), 'w', encoding='utf-8') as f:
+        with open(os.path.join(RADICE, file), 'w', encoding='utf-8', newline='\n') as f:
             f.write(testo)
         return
     cartella = os.path.join(RADICE, percorso)
     os.makedirs(cartella, exist_ok=True)
-    with open(os.path.join(cartella, 'index.html'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(cartella, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(testo)
     PAGINE.append((url, data or OGGI))
 
@@ -517,7 +517,7 @@ def genera_sitemap():
     righe.append(f'<url><loc>{SITO}/tornei/</loc><lastmod>{OGGI}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>')
     for url, d in PAGINE:
         righe.append(f'<url><loc>{e(url)}</loc><lastmod>{d}</lastmod></url>')
-    with open(os.path.join(RADICE, 'sitemap.xml'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(RADICE, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 + '\n'.join(righe) + '\n</urlset>\n')
 

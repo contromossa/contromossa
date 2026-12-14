@@ -7,7 +7,7 @@
   <meta name="description" content="Gli scacchi italiani in un posto solo: streamer in diretta, tornei della settimana, classifiche FIDE, 200.000 partite storiche, quiz e podcast.">
   <link rel="canonical" href="https://contromossascacchi.it/">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0a101d">
+  <meta name="theme-color" content="#17140f">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Contromossascacchi.it">
   <meta property="og:locale" content="it_IT">
@@ -22,9 +22,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/icone/favicon-16.png">
   <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="/portale.css?v=2eec1088">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/rivista.css?v=3740c4df">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://contromossascacchi.it/#sito", "url": "https://contromossascacchi.it/", "name": "Contromossascacchi.it", "alternateName": "Contromossa", "inLanguage": "it", "publisher": {"@id": "https://contromossascacchi.it/#organizzazione"}}, {"@type": "Organization", "@id": "https://contromossascacchi.it/#organizzazione", "name": "Contromossascacchi.it", "url": "https://contromossascacchi.it/", "logo": "https://contromossascacchi.it/icone/icon-512.png", "email": "contromossa.it@gmail.com", "sameAs": ["https://www.youtube.com/@contromossa.scacchi", "https://www.instagram.com/contromossa.it", "https://www.tiktok.com/@contromossa", "https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG"]}]}</script>
   <script>
     (function () {
@@ -36,230 +37,140 @@
     })();
   </script>
 </head>
-<body class="home">
-  <header class="site-topbar" id="top">
-    <div class="topbar-inner">
-      <a href="/" class="brand-mark" aria-label="Contromossascacchi.it, pagina iniziale">
-        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="2" y="2" width="32" height="32" rx="4" fill="#111b2e" stroke="#dfaa5b" stroke-width="1.5"/>
-          <rect x="6" y="6" width="12" height="12" fill="#17243c"/>
-          <rect x="18" y="18" width="12" height="12" fill="#17243c"/>
-          <path d="M12 27H24V24.5H12V27ZM13.5 23H22.5L21 15.5L23.5 13.5L21.5 9.5L18 11.5L15 9.5L12.5 13.5L15.5 15.5L13.5 23Z" fill="#dfaa5b"/>
-        </svg>
-        <div class="brand-wordmark">
-          <span class="brand-name">Contromossascacchi<em>.it</em></span>
-        </div>
-      </a>
+<body class="home rivista">
+  <div class="topbar"><div class="wrap">
+    <span class="data" id="oggi-data"></span>
+    <div class="nastro-box" aria-label="In breve"><div class="nastro" id="nastro"><span>Dirette, tornei, lezioni e notizie: si aggiorna da solo, ogni giorno.</span></div></div>
+    <a class="in-onda" href="/dirette/"><span class="pallino"></span><span id="topbar-live-count">… in onda</span></a>
+  </div></div>
 
-      <nav class="nav-links" aria-label="Le tre aree del sito">
-        <a href="/dirette/" class="nav-link area-vivo">Dal vivo</a><a href="/impara/" class="nav-link area-imparare">Imparare</a><a href="/notizie/" class="nav-link area-notizie">Notizie e storie</a>
-      </nav>
-
-      <div class="topbar-actions">
-        <button type="button" class="live-pill" onclick="jumpToLiveFilter()">
-          <i data-lucide="radio" width="14" height="14"></i>
-          <span id="topbar-live-count">… In Onda</span>
-        </button>
-        <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Apri il menu" aria-expanded="false" onclick="toggleMobileMenu()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <nav class="mobile-nav-drawer" id="mobile-nav" aria-label="Menu sul telefono">
-      <div class="drawer-area area-vivo"><a href="/dirette/" class="nav-link">Dal vivo</a><span class="drawer-sotto"><a href="/dirette/">Dirette</a><a href="/tornei/">Tornei</a><a href="/classifiche/">Classifiche</a></span></div><div class="drawer-area area-imparare"><a href="/impara/" class="nav-link">Imparare</a><span class="drawer-sotto"><a href="/impara/">Tattica e lezioni</a><a href="/quiz/">Quiz</a><a href="/partite/">Partite storiche</a></span></div><div class="drawer-area area-notizie"><a href="/notizie/" class="nav-link">Notizie e storie</a><span class="drawer-sotto"><a href="/notizie/">Notizie</a><a href="/podcast/">Podcast</a><a href="/articoli/">Articoli</a><a href="/giocatori/">Giocatori</a></span></div>
-    </nav>
+  <header class="wrap testata" id="top">
+    <div class="sopra">Il portale italiano degli scacchi</div>
+    <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossa<em>scacchi</em><small>.it</small></a>
+    <h1>Tutti gli scacchi, in un posto solo.</h1>
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <nav class="menu" id="menu" aria-label="Le tre aree del sito"><ul><li style="--c:var(--vivo)"><a href="/dirette/"><span></span>Dal vivo <small>dirette, tornei, classifiche</small></a><div class="sottovoci"><a href="/dirette/">Dirette</a><a href="/tornei/">Tornei</a><a href="/classifiche/">Classifiche</a></div></li><li style="--c:var(--imparare)"><a href="/impara/"><span></span>Imparare <small>tattica e lezioni, quiz, partite storiche</small></a><div class="sottovoci"><a href="/impara/">Tattica e lezioni</a><a href="/quiz/">Quiz</a><a href="/partite/">Partite storiche</a></div></li><li style="--c:var(--notizie)"><a href="/notizie/"><span></span>Notizie e storie <small>notizie, podcast, articoli, giocatori</small></a><div class="sottovoci"><a href="/notizie/">Notizie</a><a href="/podcast/">Podcast</a><a href="/articoli/">Articoli</a><a href="/giocatori/">Giocatori</a></div></li></ul></nav>
   </header>
 
-  <main class="portal-shell home-shell">
-    <header class="home-testa">
-      <p class="data-oggi"><span id="today-label"></span></p>
-      <h1>Tutti gli scacchi, in un posto solo</h1>
-      <p>Dirette, lezioni e notizie in italiano. Si aggiorna ogni giorno.</p>
-    </header>
-
-    <section id="vivo" class="area area-vivo" aria-labelledby="vivo-titolo">
-      <div class="area-testa">
-        <h2 id="vivo-titolo"><a href="/dirette/">Dal vivo</a></h2>
-        <p>Chi gioca e commenta adesso, e cosa si gioca nei prossimi giorni.</p>
-      </div>
-
-      <h3 class="sotto">In onda adesso</h3>
-      <div id="live-hub-grid" class="card-grid"></div>
-
-      <h3 class="sotto">Prossimi appuntamenti</h3>
-      <ol id="appuntamenti" class="righe"><li class="riga riga-nota">Carico gli appuntamenti…</li></ol>
-
-      <p class="azioni">
-        <a class="btn-area" href="/dirette/">Tutte le dirette</a>
-        <a class="link-area" href="/tornei/">Tornei in Italia</a>
-        <a class="link-area" href="/classifiche/">Classifiche</a>
-      </p>
+  <main class="wrap">
+    <section class="apertura" aria-label="In primo piano">
+      <a class="copertina" href="/articoli/mondiale-scacchi-2026-gukesh-sindarov/">
+        <span class="occhiello">Storia · Mondiale 2026</span>
+        <h2>Ginevra, Javokhir Sindarov è campione del mondo: la corona arriva a 21 anni, con una partita di anticipo</h2>
+        <p>Sindarov batte Gukesh 7,5-5,5 al Mondiale di Ginevra e diventa il 19° campione del mondo indiscusso. Il racconto del match, dalle due storie opposte dei protagonisti alla vittoria di Gara…</p>
+        <span class="firma">Articolo di Contromossa · 12 dicembre 2026</span>
+        <span class="bottone">Leggi l'articolo →</span>
+      </a>
+      <aside class="diretta" aria-labelledby="diretta-titolo">
+        <div class="testa"><h2 id="diretta-titolo">In onda adesso</h2><span class="etichetta conta" id="diretta-conta"></span></div>
+        <div id="live-hub-grid"><p class="vuoto">Controllo chi è in onda…</p></div>
+        <a class="tutte" href="/dirette/">Tutte le dirette e i creator da seguire →</a>
+      </aside>
     </section>
 
-    <section id="imparare" class="area area-imparare" aria-labelledby="imparare-titolo">
-      <div class="area-testa">
-        <h2 id="imparare-titolo"><a href="/impara/">Imparare</a></h2>
-        <p>Un problema di tattica e una lezione nuovi ogni giorno, e quiz per mettersi alla prova.</p>
+    <section class="sezione" id="vivo" style="--c:var(--vivo)" aria-labelledby="vivo-titolo">
+      <div class="titolo-sez"><span class="num" aria-hidden="true">I</span><div><h2 id="vivo-titolo">Dal vivo</h2><p>Chi gioca e commenta adesso, e cosa si gioca nei prossimi giorni.</p></div><a href="/dirette/">Apri la sezione</a></div>
+      <div class="griglia3">
+        <div><span class="etichetta col-titolo">Prossimi appuntamenti</span>
+          <ol id="appuntamenti"><li class="riga riga-nota">Carico gli appuntamenti…</li></ol>
+          <a class="altri" href="/tornei/">Tutti i tornei in Italia →</a></div>
+        <div><span class="etichetta col-titolo">In diretta dal mondo</span>
+          <ol id="mondo"><li class="riga riga-nota">Carico i tornei…</li></ol>
+          <a class="altri" href="/dirette/#diretta-mondo">Segui i tornei su Lichess →</a></div>
+        <div><span class="etichetta col-titolo">Classifica FIDE</span>
+          <ol id="fide"><li class="riga riga-nota">Carico la classifica…</li></ol>
+          <a class="altri" href="/classifiche/">Tutte le classifiche →</a></div>
       </div>
-
-      <div class="tre-carte">
-        <a class="carta" href="/impara/">
-          <span class="carta-tipo">Lezione del giorno</span>
-          <span class="carta-immagine" id="lezione-immagine" hidden></span>
-          <strong id="lezione-titolo">Una lezione nuova ogni giorno</strong>
-          <span class="carta-testo" id="lezione-corso">Scelta a mano tra i corsi migliori, in italiano e in inglese.</span>
-        </a>
-        <a class="carta" href="/impara/">
-          <span class="carta-tipo">Problema del giorno</span>
-          <strong>Trova la mossa migliore</strong>
-          <span class="carta-testo" id="problema-info">Un problema di tattica nuovo ogni giorno, da risolvere sulla scacchiera.</span>
-        </a>
-        <a class="carta" href="/quiz/campioni-del-mondo-quanto-ne-sai/">
-          <span class="carta-tipo">Ultimo quiz · 10 domande</span>
-          <strong>Campioni del mondo: quanto ne sai?</strong>
-          <span class="carta-testo">Dieci domande sui campioni del mondo di scacchi, da Steinitz ai giorni nostri. Una sola risposta è giusta.</span>
-        </a>
-      </div>
-
-      <p class="azioni">
-        <a class="btn-area" href="/impara/">Tattica e lezioni</a>
-        <a class="link-area" href="/quiz/">Tutti i quiz</a>
-        <a class="link-area" href="/partite/">Partite storiche (200.000)</a>
-      </p>
     </section>
 
-    <section id="notizie" class="area area-notizie" aria-labelledby="notizie-titolo">
-      <div class="area-testa">
-        <h2 id="notizie-titolo"><a href="/notizie/">Notizie e storie</a></h2>
-        <p>Cosa succede negli scacchi, e le storie che raccontiamo noi.</p>
+    <section class="sezione" id="imparare" style="--c:var(--imparare)" aria-labelledby="imparare-titolo">
+      <div class="titolo-sez"><span class="num" aria-hidden="true">II</span><div><h2 id="imparare-titolo">Imparare</h2><p>Un problema e una lezione nuovi ogni giorno, e i quiz per mettersi alla prova.</p></div><a href="/impara/">Apri la sezione</a></div>
+      <div class="imparare-g">
+        <a class="problema" href="/impara/" aria-label="Problema del giorno: risolvilo">
+          <div class="scacchiera" id="scacchiera" aria-hidden="true"></div>
+          <div class="problema-sotto"><b>Problema del giorno</b><span id="problema-chi">Trova la mossa migliore →</span></div>
+        </a>
+        <a class="scheda" href="/impara/" style="--c:var(--imparare)">
+          <span class="etichetta" style="color:var(--c)">Lezione del giorno</span>
+          <span class="foto" id="lezione-immagine" hidden></span>
+          <h3 id="lezione-titolo">Una lezione nuova ogni giorno</h3>
+          <p id="lezione-corso">Scelta a mano tra i corsi migliori, in italiano e in inglese.</p>
+          <span class="vai">Guarda la lezione →</span>
+        </a>
+        <a class="scheda" href="/quiz/campioni-del-mondo-quanto-ne-sai/" style="--c:var(--imparare)">
+          <span class="etichetta" style="color:var(--c)">Ultimo quiz · 10 domande</span>
+          <h3>Campioni del mondo: quanto ne sai?</h3>
+          <p>Dieci domande sui campioni del mondo di scacchi, da Steinitz ai giorni nostri. Una sola risposta è giusta.</p>
+          <span class="vai">Inizia il quiz →</span>
+        </a>
       </div>
-
-      <h3 class="sotto">Ultime notizie</h3>
-      <div id="news-grid" data-max="4"></div>
-
-      <h3 class="sotto">Da Contromossa</h3>
-      <ul class="righe">
-        <li class="riga"><span class="quando">Podcast<small>26 min</small></span><span class="cosa"><a href="/podcast/da-consigliere-a-regina-degli-scacchi/"><strong>Da consigliere a regina degli scacchi</strong></a><em>Come il pezzo più potente della scacchiera, nato come consigliere del re, è diventato la regina.</em></span></li>
-        <li class="riga"><span class="quando">Articolo<small>12 dicembre 2026</small></span><span class="cosa"><a href="/articoli/mondiale-scacchi-2026-gukesh-sindarov/"><strong>Ginevra, Javokhir Sindarov è campione del mondo: la corona arriva a 21 anni, con una partita di anticipo</strong></a><em>Sindarov batte Gukesh 7,5-5,5 al Mondiale di Ginevra e diventa il 19° campione del mondo indiscusso. Il racconto del match, dalle…</em></span></li>
-      </ul>
-
-      <p class="azioni">
-        <a class="btn-area" href="/notizie/">Tutte le notizie</a>
-        <a class="link-area" href="/podcast/">Podcast</a>
-        <a class="link-area" href="/articoli/">Articoli</a>
-        <a class="link-area" href="/giocatori/">Giocatori</a>
-      </p>
+      <div class="collegamenti"><a href="/impara/">Tattica e lezioni</a><a href="/quiz/">Tutti i quiz</a><a href="/partite/">Partite storiche (200.000)</a></div>
     </section>
 
+    <section class="sezione" id="notizie" style="--c:var(--notizie);border-bottom:0" aria-labelledby="notizie-titolo">
+      <div class="titolo-sez"><span class="num" aria-hidden="true">III</span><div><h2 id="notizie-titolo">Notizie e storie</h2><p>Cosa succede negli scacchi, e le storie che raccontiamo noi.</p></div><a href="#storie">Le nostre storie ↓</a></div>
+      <span class="etichetta col-titolo">Dal mondo degli scacchi</span>
+      <div class="notizie-g" id="news-grid" data-max="6"><p class="riga-nota">Carico le notizie…</p></div>
+      <div class="collegamenti"><a href="/notizie/">Tutte le notizie</a><a href="/giocatori/">I grandi giocatori</a></div>
+    </section>
   </main>
 
-  <footer id="footer" class="site-footer">
-    <div class="footer-inner">
-      <div>
-        <div class="brand-mark" style="margin-bottom: var(--space-md);">
-          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="2" y="2" width="32" height="32" rx="4" fill="#111b2e" stroke="#dfaa5b" stroke-width="1.5"/>
-            <path d="M12 27H24V24.5H12V27ZM13.5 23H22.5L21 15.5L23.5 13.5L21.5 9.5L18 11.5L15 9.5L12.5 13.5L15.5 15.5L13.5 23Z" fill="#dfaa5b"/>
-          </svg>
-          <div class="brand-wordmark">
-            <span class="brand-name">Contromossascacchi<em>.it</em></span>
-            <span class="brand-tag">Community Scacchistica Italiana</span>
-          </div>
+  <section class="storie" id="storie" aria-labelledby="storie-titolo"><div class="wrap">
+    <div class="titolo-sez"><span class="num" aria-hidden="true">✦</span><div><h2 id="storie-titolo">Le storie di Contromossa</h2><p>Podcast, articoli e video: tutto il materiale fatto da noi.</p></div><a href="/podcast/">Tutti i podcast</a></div>
+
+    <span class="etichetta st-lab">Podcast</span>
+    <div class="pod-g">
+      <div class="pod-big">
+        <a class="cover" href="/podcast/da-consigliere-a-regina-degli-scacchi/" aria-hidden="true" tabindex="-1">♛</a>
+        <div><span class="etichetta">Ultimo episodio · 26 min</span>
+          <h3><a href="/podcast/da-consigliere-a-regina-degli-scacchi/">Da consigliere a regina degli scacchi</a></h3>
+          <p>Come il pezzo più potente della scacchiera, nato come consigliere del re, è diventato la regina.</p>
+          <audio controls preload="none" src="/contenuti/audio/da-consigliere-a-regina-degli-scacchi.m4a"></audio>
+          <a class="pagina" href="/podcast/da-consigliere-a-regina-degli-scacchi/">Pagina dell'episodio →</a>
         </div>
-        <p class="deck-brass" style="margin: 0 0 var(--space-md); max-width: 40ch;">
-          Hub indipendente dedicato a dirette streaming, tornei italiani e internazionali, classifiche FIDE,
-          formazione scacchistica e cultura delle 64 caselle.
-        </p>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('contromossa.it@gmail.com', 'Email copiata negli appunti')">
-          <i data-lucide="mail" width="15" height="15"></i>
-          contromossa.it@gmail.com
-        </button>
       </div>
-
-      <nav aria-label="Il sito" class="footer-aree"><h3 class="footer-title">Il sito</h3><h4 class="footer-area area-vivo"><a href="/dirette/">Dal vivo</a></h4><ul class="footer-list footer-pages"><li><a href="/dirette/">Dirette</a></li><li><a href="/tornei/">Tornei</a></li><li><a href="/classifiche/">Classifiche</a></li></ul><h4 class="footer-area area-imparare"><a href="/impara/">Imparare</a></h4><ul class="footer-list footer-pages"><li><a href="/impara/">Tattica e lezioni</a></li><li><a href="/quiz/">Quiz</a></li><li><a href="/partite/">Partite storiche</a></li></ul><h4 class="footer-area area-notizie"><a href="/notizie/">Notizie e storie</a></h4><ul class="footer-list footer-pages"><li><a href="/notizie/">Notizie</a></li><li><a href="/podcast/">Podcast</a></li><li><a href="/articoli/">Articoli</a></li><li><a href="/giocatori/">Giocatori</a></li></ul></nav>
-
       <div>
-        <h3 class="footer-title">Canali Social Ufficiali</h3>
-        <ul class="footer-list">
-          <li>
-            <button type="button" class="footer-link-btn" onclick="openActionModal('Instagram Ufficiale', 'Contromossascacchi.it su Instagram', 'Segui reel tattici, recap dei tornei italiani e dietro le quinte della community.', 'instagram.com/contromossa.it', '@contromossa.it')">
-              <i data-lucide="instagram" width="16" height="16"></i>
-              <span>Instagram: <strong>@contromossa.it</strong></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="footer-link-btn" onclick="openActionModal('YouTube Ufficiale', 'Contromossascacchi.it su YouTube', 'Analisi partite, interviste ai maestri e approfondimenti storici da Kempelen ad AlphaZero.', 'youtube.com/@contromossa.scacchi', '@contromossa.it')">
-              <i data-lucide="youtube" width="16" height="16"></i>
-              <span>YouTube: <strong>@contromossa.scacchi</strong></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="footer-link-btn" onclick="openActionModal('TikTok Ufficiale', 'Contromossa su TikTok', 'Clip veloci, trappole in apertura e momenti cult dai tornei blitz.', 'tiktok.com/@contromossa', '@contromossa')">
-              <i data-lucide="smartphone" width="16" height="16"></i>
-              <span>TikTok: <strong>@contromossa</strong></span>
-            </button>
-          </li>
-          <li>
-            <button type="button" class="footer-link-btn" onclick="openActionModal('Twitch Ufficiale', 'Contromossascacchi.it su Twitch', 'Dirette tornei della community, watch party Titled Tuesday e sfide abbonati.', 'twitch.tv/contromossait', 'contromossait')">
-              <i data-lucide="tv" width="16" height="16"></i>
-              <span>Twitch: <strong>contromossait</strong></span>
-            </button>
-          </li>
-        </ul>
-      </div>
-
-      <div>
-        <h3 class="footer-title">Contatti &amp; Crediti Fonti</h3>
-        <ul class="footer-list" style="font-size: 0.85rem; color: var(--on-surface-variant);">
-          <li>Redazione &amp; Partnership: <strong style="color: var(--on-surface);">contromossa.it@gmail.com</strong></li>
-          <li>Fonti dati tornei: Lichess (tornei in diretta) e Chess.com (appuntamenti settimanali). Notizie: Chess.com, Lichess, The Week in Chess, Scacchierando.it, UnoScacchista.</li>
-          <li>Database &amp; piattaforme citate: 365Chess.com, World Chess (FIDE Online Arena), Chess.com, Lichess.org, Chessify.</li>
-          <li>Catalogo materiale tecnico: Le Due Torri Bologna (scacco.it).</li>
-        </ul>
+        <a class="ep" href="/podcast/una-serie-tv-un-video-e-un-milione-di-visualizzazioni-gothamchess/"><span>02</span>Una serie TV, un video e un milione di visualizzazioni: la storia di GothamChess<em>21 min</em></a><a class="ep" href="/podcast/gli-scacchi-come-specchio-dellumanita/"><span>03</span>Gli scacchi come specchio dell&#x27;umanità<em>16 min</em></a><a class="ep" href="/podcast/un-viaggio-umoristico-nella-storia-degli-scacchi/"><span>04</span>Un viaggio umoristico e curioso nella storia degli scacchi<em>14 min</em></a><a class="ep" href="/podcast/bobby-fischer-contro-la-macchina-sovietica/"><span>05</span>Bobby Fischer contro la macchina sovietica<em>22 min</em></a>
+        <a class="tutti-ep" href="/podcast/">Tutti gli episodi →</a> &nbsp; <a class="tutti-ep" href="https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG" target="_blank" rel="noopener">Ascolta su Spotify →</a>
       </div>
     </div>
 
-    <div class="footer-bottom">
-      <span>© 2026 Contromossascacchi.it — Portale Indipendente della Community Scacchistica Italiana.</span>
-      <span>Dati aggiornati in tempo reale · Tutti i diritti riservati.</span>
+    <span class="etichetta st-lab">Articoli</span>
+    <div class="art-g"><a class="art" href="/articoli/mondiale-scacchi-2026-gukesh-sindarov/"><span class="etichetta">12 dicembre 2026</span><h3>Ginevra, Javokhir Sindarov è campione del mondo: la corona arriva a 21 anni, con una partita di anticipo</h3><p>Sindarov batte Gukesh 7,5-5,5 al Mondiale di Ginevra e diventa il 19° campione del mondo indiscusso. Il racconto del match, dalle due storie opposte…</p><span class="vai">Leggi l'articolo →</span></a><a class="art" href="/articoli/paul-morphy-primo-genio-moderno/"><span class="etichetta">2 dicembre 2026</span><h3>Paul Morphy: il primo genio moderno e la nascita del gioco d&#x27;attacco</h3><p>Nel 1858 un giovane americano di New Orleans batte con facilità i migliori maestri d&#x27;Europa e mostra che l&#x27;attacco nasce dallo sviluppo dei pezzi. La…</p><span class="vai">Leggi l'articolo →</span></a><a class="art" href="/articoli/storia-da-kempelen-a-stockfish/"><span class="etichetta">17 novembre 2026</span><h3>Dalla Macchina di Kempelen a Stockfish e AlphaZero: La Storia della Sfida tra Uomo, Computer e Scacchiere Elettroniche</h3><p>Dal Turco di Kempelen alle scacchiere elettroniche, dalla sfida Kasparov–Deep Blue alle reti neurali di AlphaZero e Stockfish: due secoli e mezzo di…</p><span class="vai">Leggi l'articolo →</span></a></div>
+
+    <span class="etichetta st-lab">Video</span>
+    <div class="vid-g" id="video-nostri"><p class="vid-nota">Carico i video… <a href="https://www.youtube.com/@contromossa.scacchi" target="_blank" rel="noopener">Apri il canale YouTube →</a></p></div>
+  </div></section>
+
+  <footer class="piede">
+    <div class="wrap">
+      <div class="piede-g">
+        <div>
+          <div class="marchio">Contromossa<em>scacchi</em>.it</div>
+          <p>Gli scacchi in italiano, in un posto solo: dirette, tornei, lezioni, notizie e le storie che raccontiamo noi.</p>
+          <p><a href="mailto:contromossa.it@gmail.com">contromossa.it@gmail.com</a></p>
+        </div>
+        <div style="--c:#e58a73"><h2><a href="/dirette/">Dal vivo</a></h2><ul><li><a href="/dirette/">Dirette</a></li><li><a href="/tornei/">Tornei</a></li><li><a href="/classifiche/">Classifiche</a></li></ul></div><div style="--c:#7cb4dc"><h2><a href="/impara/">Imparare</a></h2><ul><li><a href="/impara/">Tattica e lezioni</a></li><li><a href="/quiz/">Quiz</a></li><li><a href="/partite/">Partite storiche</a></li></ul></div><div style="--c:#e0b35c"><h2><a href="/notizie/">Notizie e storie</a></h2><ul><li><a href="/notizie/">Notizie</a></li><li><a href="/podcast/">Podcast</a></li><li><a href="/articoli/">Articoli</a></li><li><a href="/giocatori/">Giocatori</a></li></ul></div>
+        <div><h2>Seguici</h2><ul>
+          <li><a href="https://www.youtube.com/@contromossa.scacchi" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://www.instagram.com/contromossa.it" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@contromossa" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.twitch.tv/contromossait" target="_blank" rel="noopener">Twitch</a></li>
+          <li><a href="https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG" target="_blank" rel="noopener">Spotify</a></li>
+        </ul></div>
+      </div>
+      <div class="fonti">
+        <span>Fonti: Twitch, YouTube, Lichess, Chess.com, FIDE, Federscacchi, The Week in Chess, Scacchierando, UnoScacchista. Partite storiche: «Chess Database» di Ana Schaigorodsky (Figshare, CC BY 4.0).</span>
+        <span>© 2026 Contromossascacchi.it</span>
+      </div>
     </div>
   </footer>
 
-  <!-- Modale Interattivo Canali & Iscrizioni (Sandbox-safe) -->
-  <div id="action-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="handleBackdropClick(event)">
-    <div class="modal-card">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md);">
-        <div>
-          <span class="coord-label" id="modal-kicker">Destinazione Canale</span>
-          <h3 id="modal-title" style="font-family: var(--font-headline); font-size: 1.6rem; font-weight: 500; margin: var(--space-xs) 0 0;"></h3>
-        </div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeActionModal()" aria-label="Chiudi finestra">
-          <i data-lucide="x" width="16" height="16"></i>
-        </button>
-      </div>
-
-      <p id="modal-description" class="deck-brass" style="margin: 0;"></p>
-
-      <div>
-        <span class="field-label" style="display: block; margin-bottom: var(--space-xs);">Indirizzo / Canale di riferimento</span>
-        <div class="modal-destination-box">
-          <span id="modal-address"></span>
-          <button type="button" class="btn btn-primary btn-sm" id="modal-copy-btn" onclick="copyModalAddress()">
-            <i data-lucide="copy" width="14" height="14"></i>
-            Copia
-          </button>
-        </div>
-      </div>
-
-      <div id="modal-extra-note" style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);"></div>
-    </div>
-  </div>
-
-  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
-
+  <script src="/portale/js/chess.js?v=b0f19b0b"></script>
   <script src="/portale/js/nucleo1.js?v=2afb74d1"></script>
   <script src="/portale/js/nucleo2.js?v=bdb5b89d"></script>
-  <script src="/portale/js/home.js?v=c9fc3e39"></script>
+  <script src="/portale/js/home.js?v=69104f6e"></script>
 </body>
 </html>

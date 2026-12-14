@@ -269,7 +269,7 @@ def scrivi(percorso, chiave, titolo, descrizione, blocchi, js, dati_ld='', class
              + scripts + '</body>\n</html>\n')
     cartella = os.path.join(RADICE, percorso)
     os.makedirs(cartella, exist_ok=True)
-    with open(os.path.join(cartella, 'index.html'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(cartella, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(testo)
     if percorso:
         NUOVE.append((SITO + '/' + percorso, G.OGGI))
@@ -390,7 +390,7 @@ def home_blocchi():
     </section>
 '''
     testa = '''    <header class="home-testa">
-      <p class="data-oggi"><span id="today-label"></span></p>
+      <p class="data-oggi"><span id="oggi-data"></span></p>
       <h1>Tutti gli scacchi, in un posto solo</h1>
       <p>Dirette, lezioni e notizie in italiano. Si aggiorna ogni giorno.</p>
     </header>
@@ -411,15 +411,239 @@ VECCHI_INDIRIZZI = '''  <script>
 '''
 
 
+# ---------------------------------------------------------------- la pagina iniziale «rivista» (grafica scelta il 14 dicembre 2026)
+# Stile in rivista.css. Le parti che cambiano ogni giorno (dirette, appuntamenti, classifica, problema, lezione,
+# notizie, video) le riempie portale/js/home.js; quello che è nostro (articoli, podcast, quiz) è scritto qui,
+# così lo legge anche Google.
+
+SPOTIFY_SHOW = 'https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG'
+YOUTUBE_NOSTRO = 'https://www.youtube.com/@contromossa.scacchi'
+
+
+def nostri_contenuti():
+    podcast = sorted(json.loads(leggi('contenuti/podcast.json')), key=lambda p: p['data'], reverse=True)
+    pods = [{'titolo': p['titolo'], 'testo': p.get('descrizione', ''), 'durata': p.get('durata', ''),
+             'url': '/podcast/' + os.path.splitext(os.path.basename(p['file']))[0] + '/', 'audio': '/' + p['file']} for p in podcast]
+    date = json.loads(leggi('articoli/date.json'))
+    arts = []
+    for nome in sorted(json.loads(leggi('articoli/indice.json')), key=lambda n: date.get(n, ''), reverse=True):
+        meta, _ = G.leggi_articolo(nome)
+        arts.append({'titolo': meta['titolo'], 'testo': meta.get('riassunto', ''), 'etichetta': meta.get('etichetta', 'Articolo'),
+                     'url': f'/articoli/{nome[:-3]}/', 'data': G.data_it(date.get(nome, G.OGGI))})
+    quiz = sorted(json.loads(leggi('contenuti/quiz-elenco.json')), key=lambda q: q['data'], reverse=True)[0]
+    dq = json.loads(leggi(quiz['file']))
+    q = {'titolo': dq['titolo'], 'testo': G.corto(dq.get('introduzione', ''), 130), 'url': f'/quiz/{G.slug(dq["titolo"])}/'}
+    return pods, arts, q
+
+
+def menu_rivista():
+    voci = ''
+    for k, t, u, c in MENU:
+        sotto = ', '.join(st.lower() for st, su, _ in SOTTOMENU[k])
+        link = ''.join(f'<a href="{su}">{st}</a>' for st, su, _ in SOTTOMENU[k])
+        colore = {'vivo': 'var(--vivo)', 'imparare': 'var(--imparare)', 'notizie': 'var(--notizie)'}[k]
+        voci += (f'<li style="--c:{colore}"><a href="{u}"><span></span>{t} <small>{sotto}</small></a>'
+                 f'<div class="sottovoci">{link}</div></li>')
+    return voci
+
+
+def piede_rivista():
+    colonne = ''
+    for k, t, u, c in MENU:
+        colore = {'vivo': '#e58a73', 'imparare': '#7cb4dc', 'notizie': '#e0b35c'}[k]
+        voci = ''.join(f'<li><a href="{su}">{st}</a></li>' for st, su, _ in SOTTOMENU[k])
+        colonne += f'<div style="--c:{colore}"><h2><a href="{u}">{t}</a></h2><ul>{voci}</ul></div>'
+    return f'''  <footer class="piede">
+    <div class="wrap">
+      <div class="piede-g">
+        <div>
+          <div class="marchio">Contromossa<em>scacchi</em>.it</div>
+          <p>Gli scacchi in italiano, in un posto solo: dirette, tornei, lezioni, notizie e le storie che raccontiamo noi.</p>
+          <p><a href="mailto:contromossa.it@gmail.com">contromossa.it@gmail.com</a></p>
+        </div>
+        {colonne}
+        <div><h2>Seguici</h2><ul>
+          <li><a href="{YOUTUBE_NOSTRO}" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://www.instagram.com/contromossa.it" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@contromossa" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.twitch.tv/contromossait" target="_blank" rel="noopener">Twitch</a></li>
+          <li><a href="{SPOTIFY_SHOW}" target="_blank" rel="noopener">Spotify</a></li>
+        </ul></div>
+      </div>
+      <div class="fonti">
+        <span>Fonti: Twitch, YouTube, Lichess, Chess.com, FIDE, Federscacchi, The Week in Chess, Scacchierando, UnoScacchista. Partite storiche: «Chess Database» di Ana Schaigorodsky (Figshare, CC BY 4.0).</span>
+        <span>© 2026 Contromossascacchi.it</span>
+      </div>
+    </div>
+  </footer>
+'''
+
+
+def scrivi_home(ld):
+    pods, arts, q = nostri_contenuti()
+    n_partite = f"{json.loads(leggi('archivio/info.json'))['partite']:,}".replace(',', '.')
+    a0 = arts[0]
+    p0 = pods[0]
+    episodi = ''.join(
+        f'<a class="ep" href="{p["url"]}"><span>{i:02d}</span>{e(p["titolo"])}<em>{e(p["durata"]) or "Ascolta"}</em></a>'
+        for i, p in enumerate(pods[1:5], start=2))
+    articoli = ''.join(
+        f'<a class="art" href="{a["url"]}"><span class="etichetta">{e(a["data"])}</span><h3>{e(a["titolo"])}</h3>'
+        f'<p>{e(G.corto(a["testo"], 150))}</p><span class="vai">Leggi l\'articolo →</span></a>'
+        for a in arts[:3])
+    scripts = ''.join(f'  <script src="/portale/js/{n}.js?v={versione(f"portale/js/{n}.js")}"></script>\n'
+                      for n in ('chess', 'nucleo1', 'nucleo2', 'home'))
+    testo = f'''<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scacchi in Italia: tornei, dirette e 200.000 partite | Contromossa</title>
+  <meta name="description" content="Gli scacchi italiani in un posto solo: streamer in diretta, tornei della settimana, classifiche FIDE, 200.000 partite storiche, quiz e podcast.">
+  <link rel="canonical" href="{SITO}/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#17140f">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Contromossascacchi.it">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="Scacchi in Italia: tornei, dirette e 200.000 partite | Contromossa">
+  <meta property="og:description" content="Gli scacchi italiani in un posto solo: streamer in diretta, tornei della settimana, classifiche FIDE, 200.000 partite storiche, quiz e podcast.">
+  <meta property="og:url" content="{SITO}/">
+  <meta property="og:image" content="{G.IMMAGINE}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/icone/favicon-16.png">
+  <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/rivista.css?v={versione('rivista.css')}">
+{ld}</head>
+<body class="home rivista">
+  <div class="topbar"><div class="wrap">
+    <span class="data" id="oggi-data"></span>
+    <div class="nastro-box" aria-label="In breve"><div class="nastro" id="nastro"><span>Dirette, tornei, lezioni e notizie: si aggiorna da solo, ogni giorno.</span></div></div>
+    <a class="in-onda" href="/dirette/"><span class="pallino"></span><span id="topbar-live-count">… in onda</span></a>
+  </div></div>
+
+  <header class="wrap testata" id="top">
+    <div class="sopra">Il portale italiano degli scacchi</div>
+    <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossa<em>scacchi</em><small>.it</small></a>
+    <h1>Tutti gli scacchi, in un posto solo.</h1>
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <nav class="menu" id="menu" aria-label="Le tre aree del sito"><ul>{menu_rivista()}</ul></nav>
+  </header>
+
+  <main class="wrap">
+    <section class="apertura" aria-label="In primo piano">
+      <a class="copertina" href="{a0['url']}">
+        <span class="occhiello">{e(a0['etichetta'])}</span>
+        <h2>{e(a0['titolo'])}</h2>
+        <p>{e(G.corto(a0['testo'], 190))}</p>
+        <span class="firma">Articolo di Contromossa · {e(a0['data'])}</span>
+        <span class="bottone">Leggi l'articolo →</span>
+      </a>
+      <aside class="diretta" aria-labelledby="diretta-titolo">
+        <div class="testa"><h2 id="diretta-titolo">In onda adesso</h2><span class="etichetta conta" id="diretta-conta"></span></div>
+        <div id="live-hub-grid"><p class="vuoto">Controllo chi è in onda…</p></div>
+        <a class="tutte" href="/dirette/">Tutte le dirette e i creator da seguire →</a>
+      </aside>
+    </section>
+
+    <section class="sezione" id="vivo" style="--c:var(--vivo)" aria-labelledby="vivo-titolo">
+      <div class="titolo-sez"><span class="num" aria-hidden="true">I</span><div><h2 id="vivo-titolo">Dal vivo</h2><p>Chi gioca e commenta adesso, e cosa si gioca nei prossimi giorni.</p></div><a href="/dirette/">Apri la sezione</a></div>
+      <div class="griglia3">
+        <div><span class="etichetta col-titolo">Prossimi appuntamenti</span>
+          <ol id="appuntamenti"><li class="riga riga-nota">Carico gli appuntamenti…</li></ol>
+          <a class="altri" href="/tornei/">Tutti i tornei in Italia →</a></div>
+        <div><span class="etichetta col-titolo">In diretta dal mondo</span>
+          <ol id="mondo"><li class="riga riga-nota">Carico i tornei…</li></ol>
+          <a class="altri" href="/dirette/#diretta-mondo">Segui i tornei su Lichess →</a></div>
+        <div><span class="etichetta col-titolo">Classifica FIDE</span>
+          <ol id="fide"><li class="riga riga-nota">Carico la classifica…</li></ol>
+          <a class="altri" href="/classifiche/">Tutte le classifiche →</a></div>
+      </div>
+    </section>
+
+    <section class="sezione" id="imparare" style="--c:var(--imparare)" aria-labelledby="imparare-titolo">
+      <div class="titolo-sez"><span class="num" aria-hidden="true">II</span><div><h2 id="imparare-titolo">Imparare</h2><p>Un problema e una lezione nuovi ogni giorno, e i quiz per mettersi alla prova.</p></div><a href="/impara/">Apri la sezione</a></div>
+      <div class="imparare-g">
+        <a class="problema" href="/impara/" aria-label="Problema del giorno: risolvilo">
+          <div class="scacchiera" id="scacchiera" aria-hidden="true"></div>
+          <div class="problema-sotto"><b>Problema del giorno</b><span id="problema-chi">Trova la mossa migliore →</span></div>
+        </a>
+        <a class="scheda" href="/impara/" style="--c:var(--imparare)">
+          <span class="etichetta" style="color:var(--c)">Lezione del giorno</span>
+          <span class="foto" id="lezione-immagine" hidden></span>
+          <h3 id="lezione-titolo">Una lezione nuova ogni giorno</h3>
+          <p id="lezione-corso">Scelta a mano tra i corsi migliori, in italiano e in inglese.</p>
+          <span class="vai">Guarda la lezione →</span>
+        </a>
+        <a class="scheda" href="{q['url']}" style="--c:var(--imparare)">
+          <span class="etichetta" style="color:var(--c)">Ultimo quiz · 10 domande</span>
+          <h3>{e(q['titolo'])}</h3>
+          <p>{e(q['testo'])}</p>
+          <span class="vai">Inizia il quiz →</span>
+        </a>
+      </div>
+      <div class="collegamenti"><a href="/impara/">Tattica e lezioni</a><a href="/quiz/">Tutti i quiz</a><a href="/partite/">Partite storiche ({n_partite})</a></div>
+    </section>
+
+    <section class="sezione" id="notizie" style="--c:var(--notizie);border-bottom:0" aria-labelledby="notizie-titolo">
+      <div class="titolo-sez"><span class="num" aria-hidden="true">III</span><div><h2 id="notizie-titolo">Notizie e storie</h2><p>Cosa succede negli scacchi, e le storie che raccontiamo noi.</p></div><a href="#storie">Le nostre storie ↓</a></div>
+      <span class="etichetta col-titolo">Dal mondo degli scacchi</span>
+      <div class="notizie-g" id="news-grid" data-max="6"><p class="riga-nota">Carico le notizie…</p></div>
+      <div class="collegamenti"><a href="/notizie/">Tutte le notizie</a><a href="/giocatori/">I grandi giocatori</a></div>
+    </section>
+  </main>
+
+  <section class="storie" id="storie" aria-labelledby="storie-titolo"><div class="wrap">
+    <div class="titolo-sez"><span class="num" aria-hidden="true">✦</span><div><h2 id="storie-titolo">Le storie di Contromossa</h2><p>Podcast, articoli e video: tutto il materiale fatto da noi.</p></div><a href="/podcast/">Tutti i podcast</a></div>
+
+    <span class="etichetta st-lab">Podcast</span>
+    <div class="pod-g">
+      <div class="pod-big">
+        <a class="cover" href="{p0['url']}" aria-hidden="true" tabindex="-1">♛</a>
+        <div><span class="etichetta">Ultimo episodio{(' · ' + e(p0['durata'])) if p0['durata'] else ''}</span>
+          <h3><a href="{p0['url']}">{e(p0['titolo'])}</a></h3>
+          <p>{e(G.corto(p0['testo'], 160))}</p>
+          <audio controls preload="none" src="{p0['audio']}"></audio>
+          <a class="pagina" href="{p0['url']}">Pagina dell'episodio →</a>
+        </div>
+      </div>
+      <div>
+        {episodi}
+        <a class="tutti-ep" href="/podcast/">Tutti gli episodi →</a> &nbsp; <a class="tutti-ep" href="{SPOTIFY_SHOW}" target="_blank" rel="noopener">Ascolta su Spotify →</a>
+      </div>
+    </div>
+
+    <span class="etichetta st-lab">Articoli</span>
+    <div class="art-g">{articoli}</div>
+
+    <span class="etichetta st-lab">Video</span>
+    <div class="vid-g" id="video-nostri"><p class="vid-nota">Carico i video… <a href="{YOUTUBE_NOSTRO}" target="_blank" rel="noopener">Apri il canale YouTube →</a></p></div>
+  </div></section>
+
+{piede_rivista()}
+{scripts}</body>
+</html>
+'''
+    with open(os.path.join(RADICE, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(testo)
+
+
 def genera():
     """Scrive le pagine e restituisce l'elenco (indirizzo, data) di quelle da mettere nella mappa del sito."""
     del NUOVE[:]
     testa_orig = leggi('portale/testa-originale.html')
     ld = re.search(r'  <script type="application/ld\+json">.*?</script>\n', testa_orig, re.S).group(0)
     ld += VECCHI_INDIRIZZI
-    scrivi('', 'home', 'Scacchi in Italia: tornei, dirette e 200.000 partite | Contromossa',
-           'Gli scacchi italiani in un posto solo: streamer in diretta, tornei della settimana, classifiche FIDE, 200.000 partite storiche, quiz e podcast.',
-           home_blocchi(), ['home'], ld, classe_corpo='home', principale='portal-shell home-shell')
+    scrivi_home(ld)
     scrivi('dirette/', 'dirette', 'Dirette di scacchi: chi è in onda su Twitch e YouTube | Contromossa',
            'Chi gioca e commenta scacchi in diretta adesso su Twitch e YouTube, i tornei trasmessi su Lichess e i creator italiani e internazionali da seguire.',
            [intestazione('dirette', 'Dirette',
