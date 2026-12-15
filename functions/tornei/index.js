@@ -34,7 +34,13 @@ function nomeRegione(r) {
 }
 
 function linkSicuro(u) {
-  return /^https?:\/\/[^\s"'<>]+$/i.test(u || '') ? u : '';
+  if (!/^https?:\/\/[^\s"'<>]+$/i.test(u || '')) return '';
+  try {
+    // il nome del sito deve finire con un'estensione vera (.it, .com…): Google scarta gli altri
+    return /^([a-z0-9-]+\.)+[a-z]{2,}$/.test(new URL(u).hostname) ? u : '';
+  } catch (err) {
+    return '';
+  }
 }
 
 function slug(t) {

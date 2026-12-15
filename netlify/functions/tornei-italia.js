@@ -58,10 +58,20 @@ function maiuscolaIniziale(t) {
   return t.toLowerCase().replace(/(^|[\s'(-])(\p{L})/gu, (s, a, b) => a + b.toUpperCase());
 }
 
+// Tiene solo indirizzi veri: l'organizzatore a volte li scrive male
+// (per esempio "www.siciliascacchi.t"), e Google segnala l'errore nei dati Eventi.
 function link(u) {
   u = (u || '').trim();
   if (/^www\./i.test(u)) u = 'http://' + u;
-  return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : '';
+  if (!/^https?:\/\/[^\s"'<>]+$/i.test(u)) return '';
+  try {
+    const x = new URL(u);
+    // il nome del sito deve finire con un'estensione di almeno due lettere (.it, .com, .org…)
+    if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(x.hostname)) return '';
+    return x.href;
+  } catch (err) {
+    return '';
+  }
 }
 
 function campo(blocco, etichetta) {
