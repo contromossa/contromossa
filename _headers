@@ -3,6 +3,8 @@
   X-Robots-Tag: noindex
 /contenuti/*.json
   X-Robots-Tag: noindex
+/contenuti/biografie/*
+  X-Robots-Tag: noindex
 /archivio/*
   X-Robots-Tag: noindex
 # I pezzi con cui si costruiscono le pagine non sono pagine: Google non deve indicizzarli

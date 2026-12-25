@@ -44,3 +44,5 @@ Per i podcast, nel blocco di contenuti/podcast.json si può aggiungere
 "spotify": "<codice dell'episodio>" (la parte finale dell'indirizzo open.spotify.com/episode/...):
 la pagina del podcast userà il lettore di Spotify, che non consuma il traffico del nostro sito.
 Per gli articoli, la data di pubblicazione va in articoli/date.json.
+Per la biografia di un giocatore, crea contenuti/biografie/<nome>.md copiando la struttura di
+sergio-mariotti.md: il testo compare in cima alla sua scheda.

@@ -9,6 +9,7 @@ Crea, partendo dai contenuti che già esistono:
   podcast/<nome>/index.html    una pagina per ogni podcast (da contenuti/podcast.json)
   podcast/index.html           l'elenco dei podcast
   giocatori/<nome>/index.html  una pagina per ogni giocatore di strumenti/giocatori_famosi.txt
+                               (con la biografia, se c'è contenuti/biografie/<nome>.md)
   giocatori/index.html         l'elenco dei giocatori
   index.html, dirette/, classifiche/, partite/, impara/, risorse/   la pagina iniziale e le pagine «portale» (le scrive genera_portale.py)
   404.html                     la pagina «non trovata», mostrata per gli indirizzi che non esistono
@@ -175,8 +176,8 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
 
 # ---------------------------------------------------------------- articoli
 
-def leggi_articolo(nome_file):
-    testo = open(os.path.join(RADICE, 'articoli', nome_file), encoding='utf-8').read().replace('\r\n', '\n')
+def leggi_articolo(nome_file, cartella='articoli'):
+    testo = open(os.path.join(RADICE, cartella, nome_file), encoding='utf-8').read().replace('\r\n', '\n')
     m = re.match(r'^---\n(.*?)\n---\n?(.*)$', testo, re.S)
     meta = {}
     for riga in m.group(1).split('\n'):
@@ -237,6 +238,21 @@ def collega_giocatori(blocchi, giocatori):
                 trovati.append(mostra)
                 break
     return blocchi, trovati
+
+
+def collegamenti(testo_html):
+    """[parole](indirizzo) diventa un collegamento. Vale solo per le biografie."""
+    return re.sub(r'\[([^\]]+)\]\(((?:/|https://)[^)\s]+)\)', r'<a href="\2">\1</a>', testo_html)
+
+
+def leggi_biografia(s, mostra, giocatori):
+    """La biografia in contenuti/biografie/<nome>.md, oppure None se non c'è."""
+    if not os.path.exists(os.path.join(RADICE, 'contenuti', 'biografie', s + '.md')):
+        return None
+    meta, blocchi = leggi_articolo(s + '.md', os.path.join('contenuti', 'biografie'))
+    testo, _ = collega_giocatori([blocco_html(b) for b in blocchi], [g for g in giocatori if g != mostra])
+    meta['testo'] = collegamenti('\n'.join(testo))
+    return meta
 
 
 def genera_articoli():
@@ -460,9 +476,17 @@ def genera_giocatori():
         # (le migliaia si scrivono con il punto, all'italiana)
         def n_it(x):
             return f'{x:,}'.replace(',', '.')
-        corpo = (f'<p class="etichetta">Giocatori · partite storiche</p><h1>{e(mostra)}: partite e statistiche</h1>{nota_html}'
-                 f'<p class="sommario">Nell\'archivio di Contromossa ci sono <strong>{n_it(n_partite)}</strong> partite di {e(mostra)}, '
-                 f'giocate {periodo}. Si possono rivedere una per una, mossa dopo mossa, sulla scacchiera del sito.</p>'
+        bio = leggi_biografia(slugs[nome], mostra, nomi_scelti.values())
+        if bio:
+            apertura = (f'<p class="etichetta">Giocatori · la storia e le partite</p>'
+                        f'<article class="articolo"><h1>{e(bio["titolo"])}</h1>{nota_html}{bio["testo"]}\n'
+                        f'<p class="fonte">Fonti: {collegamenti(e(bio["fonti"]))}</p></article>'
+                        f'<h2>Le partite nell\'archivio</h2><p>{e(bio["archivio"])}</p>')
+        else:
+            apertura = (f'<p class="etichetta">Giocatori · partite storiche</p><h1>{e(mostra)}: partite e statistiche</h1>{nota_html}'
+                        f'<p class="sommario">Nell\'archivio di Contromossa ci sono <strong>{n_it(n_partite)}</strong> partite di {e(mostra)}, '
+                        f'giocate {periodo}. Si possono rivedere una per una, mossa dopo mossa, sulla scacchiera del sito.</p>')
+        corpo = (apertura +
                  f'<p><a class="bottone" href="{e(url_arch)}">Rivedi le partite di {e(mostra)}</a></p>'
                  f'<h2>Il bilancio nell\'archivio</h2>'
                  f'<div class="numeri"><div><span>{n_it(v)}</span>vittorie</div><div><span>{n_it(p)}</span>patte</div>'
@@ -481,10 +505,14 @@ def genera_giocatori():
         s = slugs[nome]
         descr = (f'{n_it(n_partite)} partite di {mostra} ({y0}–{y1}) da rivedere mossa per mossa: bilancio, aperture preferite '
                  f'e avversari più affrontati.')
-        dati = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'name': f'{mostra}: partite e statistiche',
+        contenuto = 'partite di scacchi e statistiche'
+        if bio:
+            descr = bio['descrizione']
+            contenuto = 'biografia, partite e statistiche'
+        dati = {'@context': 'https://schema.org', '@type': 'ProfilePage', 'name': f'{mostra}: {contenuto}' if bio else f'{mostra}: partite e statistiche',
                 'inLanguage': 'it', 'url': SITO + f'/giocatori/{s}/',
                 'mainEntity': {'@type': 'Person', 'name': mostra, 'description': nota or f'Scacchista, partite dal {y0} al {y1}.'}}
-        pagina(f'giocatori/{s}/', f'{mostra}: partite di scacchi e statistiche | Contromossa', descr, corpo, dati, 'profile',
+        pagina(f'giocatori/{s}/', f'{mostra}: {contenuto} | Contromossa', descr, corpo, dati, 'profile',
                OGGI, [('Contromossa', ''), ('Giocatori', 'giocatori/'), (mostra, f'giocatori/{s}/')])
         voci.append((mostra, s, n_partite, y0, y1, bool(nota and 'campione del mondo' in nota)))
     campioni = [x for x in voci if x[5]]
