@@ -60,6 +60,7 @@ ECO = [('A00', 'A00', 'Aperture irregolari'), ('A01', 'A01', 'Apertura Larsen'),
        ('E60', 'E99', 'Difesa Est-Indiana')]
 
 PAGINE = []  # (indirizzo, data) per la mappa del sito
+ARTICOLI_DI = defaultdict(list)  # nome del giocatore -> [(indirizzo, titolo)] degli articoli che lo nominano
 
 
 def e(t):
@@ -211,7 +212,35 @@ def blocco_html(b):
     return '<p>' + e(' '.join(r.strip() for r in righe)) + '</p>'
 
 
+def leggi_giocatori():
+    """Le righe di giocatori_famosi.txt: (nome nell'archivio, nome mostrato, nota)."""
+    scelti = []
+    for riga in open(os.path.join(RADICE, 'strumenti', 'giocatori_famosi.txt'), encoding='utf-8'):
+        riga = riga.strip()
+        if riga and not riga.startswith('#'):
+            parti = [x.strip() for x in riga.split('|')]
+            scelti.append((parti[0], parti[1], parti[2] if len(parti) > 2 else ''))
+    return scelti
+
+
+def collega_giocatori(blocchi, giocatori):
+    """Trasforma in collegamento la prima volta che un giocatore compare con nome e cognome (non nei titoli)."""
+    trovati = []
+    for mostra in giocatori:
+        for i, b in enumerate(blocchi):
+            if b.startswith('<h2>'):
+                continue
+            nuovo, n = re.subn(r'(?<!\w)' + re.escape(e(mostra)) + r'(?!\w)',
+                               lambda m: f'<a href="/giocatori/{slug(mostra)}/">{m.group(0)}</a>', b, count=1)
+            if n:
+                blocchi[i] = nuovo
+                trovati.append(mostra)
+                break
+    return blocchi, trovati
+
+
 def genera_articoli():
+    giocatori = [mostra for _, mostra, _ in leggi_giocatori()]
     indice = json.load(open(os.path.join(RADICE, 'articoli', 'indice.json'), encoding='utf-8'))
     date = {}
     p_date = os.path.join(RADICE, 'articoli', 'date.json')
@@ -226,10 +255,13 @@ def genera_articoli():
         riassunto = meta.get('riassunto', '')
         parole = sum(len(b.split()) for b in blocchi)
         minuti = max(1, round(parole / 220))
+        testo, nominati = collega_giocatori([blocco_html(b) for b in blocchi], giocatori)
+        for mostra in nominati:
+            ARTICOLI_DI[mostra].append((f'/articoli/{s}/', titolo))
         corpo = (f'<article class="articolo">\n<p class="etichetta">{e(meta.get("etichetta", "Articolo"))}</p>\n'
                  f'<h1>{e(titolo)}</h1>\n<p class="sommario">{e(riassunto)}</p>\n'
                  f'<p class="meta-riga">{e(meta.get("fonte", "Contromossascacchi.it"))} · {data_it(data)} · lettura di circa {minuti} minuti</p>\n'
-                 + '\n'.join(blocco_html(b) for b in blocchi) +
+                 + '\n'.join(testo) +
                  '\n</article>\n<aside class="riquadro"><p>Altri contenuti: <a href="/articoli/">tutti gli articoli</a>, '
                  '<a href="/quiz/">i quiz</a>, <a href="/podcast/">i podcast</a> e le <a href="/giocatori/">partite dei grandi campioni</a>.</p></aside>')
         dati = {'@context': 'https://schema.org', '@type': 'Article', 'headline': titolo[:110], 'description': riassunto,
@@ -357,12 +389,7 @@ def genera_giocatori():
     info = json.load(open(os.path.join(RADICE, 'archivio', 'info.json'), encoding='utf-8'))
     tutti = {x[0]: x for x in json.load(open(os.path.join(RADICE, 'archivio', 'giocatori.json'), encoding='utf-8'))}
     scelti = []
-    for riga in open(os.path.join(RADICE, 'strumenti', 'giocatori_famosi.txt'), encoding='utf-8'):
-        riga = riga.strip()
-        if not riga or riga.startswith('#'):
-            continue
-        parti = [x.strip() for x in riga.split('|')]
-        nome, mostra, nota = parti[0], parti[1], (parti[2] if len(parti) > 2 else '')
+    for nome, mostra, nota in leggi_giocatori():
         if nome not in tutti:
             print('ATTENZIONE: non trovato nell\'archivio:', nome)
             continue
@@ -424,6 +451,10 @@ def genera_giocatori():
         if grandi:
             frase_grandi = ('<p>Tra gli avversari ci sono altri grandi del sito: ' +
                             ', '.join(f'<a href="/giocatori/{slugs[a]}/">{e(nomi_scelti[a])}</a>' for a, _ in grandi) + '.</p>')
+        articoli_html = ''
+        if ARTICOLI_DI[mostra]:
+            articoli_html = ('<h2>Negli articoli di Contromossa</h2><ul>' +
+                             ''.join(f'<li><a href="{e(u)}">{e(t)}</a></li>' for u, t in ARTICOLI_DI[mostra]) + '</ul>')
         nota_html = f'<p class="nota">{e(nota)}</p>' if nota else ''
         periodo = f'dal {y0} al {y1}' if y0 != y1 else f'nel {y0}'
         # (le migliaia si scrivono con il punto, all'italiana)
@@ -442,7 +473,7 @@ def genera_giocatori():
                  + (f'<p>Con il Nero: {e(", ".join(ap_n))}.</p>' if ap_n else '')
                  + f'<h2>Gli avversari più affrontati</h2><div class="tabella"><table><thead><tr><th scope="col">Avversario</th><th scope="col">Partite</th>'
                  f'<th scope="col">Vinte</th><th scope="col">Patte</th><th scope="col">Perse</th><th scope="col"><span class="nascosto">Collegamento</span></th></tr></thead><tbody>{righe_avv}</tbody></table></div>'
-                 + frase_grandi +
+                 + frase_grandi + articoli_html +
                  f'<p class="fonte">I numeri valgono per le partite presenti nell\'archivio, non per tutta la carriera. '
                  f'Fonte: <a href="{e(info["fonte_url"])}">Chess Database</a> di Ana Schaigorodsky (Figshare, 2016), licenza CC BY 4.0, '
                  f'selezionato e ripulito da Contromossa.</p>'

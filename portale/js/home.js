@@ -141,8 +141,8 @@
       var res = await fetch('/api/tornei-italia');
       if (res.ok) {
         var d = await res.json();
-        // prima quelli che devono ancora cominciare, poi quelli già in corso
-        var it = (d.items || []).map(function (t) { return rigaItaliana(t, oggi); });
+        // prima quelli che devono ancora cominciare, poi quelli già in corso (senza quelli annullati)
+        var it = (d.items || []).filter(function (t) { return !/\bannullat[oa]\b/i.test(t.name); }).map(function (t) { return rigaItaliana(t, oggi); });
         var futuri = it.filter(function (r) { return r.chiave >= 0; }).slice(0, 3);
         var inCorso = it.filter(function (r) { return r.chiave < 0; }).slice(0, 1);
         righe = righe.concat(futuri, inCorso);
