@@ -15,8 +15,9 @@ const GIORNI_AVANTI = 6;     // oggi + 6 giorni = una settimana
 const GIORNI_INDIETRO = 14;  // per i tornei già iniziati e non ancora finiti
 const CACHE_MS = 60 * 60 * 1000;
 const UA = { 'User-Agent': 'contromossascacchi.it (sito di scacchi)' };
+// Cloudflare svuota spesso la memoria della funzione: la copia del giorno si tiene anche nella sua cache.
+const COPIA_URL = 'https://contromossascacchi.it/_copia/tornei-italia/';
 let cached = null;
-let cachedAt = 0;
 
 // Data di oggi in Italia, come "AAAA-MM-GG".
 function oggiItalia() {
@@ -141,21 +142,52 @@ async function caricaTornei() {
   return { oggi, tornei };
 }
 
-exports.handler = async function () {
+function deposito() {
+  return typeof caches !== 'undefined' && caches.default ? caches.default : null;
+}
+
+async function leggiCopia(oggi) {
+  const d = deposito();
+  const r = d && await d.match(COPIA_URL + oggi);
+  return r ? r.json() : null;
+}
+
+async function aggiorna() {
+  const { oggi, tornei } = await caricaTornei();
+  const body = { items: tornei, today: oggi, source: CAL_URL, updatedAt: new Date().toISOString() };
+  cached = body;
+  const d = deposito();
+  if (d) {
+    await d.put(COPIA_URL + oggi, new Response(JSON.stringify(body), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=86400' },
+    }));
+  }
+  return body;
+}
+
+function recente(copia) {
+  return Date.now() - Date.parse(copia.updatedAt) < CACHE_MS;
+}
+
+exports.handler = async function (event, context) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'public, max-age=600',
     'Netlify-CDN-Cache-Control': 'public, max-age=3600, stale-while-revalidate=600',
   };
-  if (cached && Date.now() - cachedAt < CACHE_MS && cached.today === oggiItalia()) {
-    return { statusCode: 200, headers, body: JSON.stringify(cached) };
-  }
   try {
-    const { oggi, tornei } = await caricaTornei();
-    const body = { items: tornei, today: oggi, source: CAL_URL, updatedAt: new Date().toISOString() };
-    cached = body;
-    cachedAt = Date.now();
-    return { statusCode: 200, headers, body: JSON.stringify(body) };
+    const oggi = oggiItalia();
+    let copia = cached && cached.today === oggi ? cached : null;
+    if (!copia || !recente(copia)) copia = (await leggiCopia(oggi)) || copia;
+    if (copia && recente(copia)) {
+      return { statusCode: 200, headers, body: JSON.stringify(copia) };
+    }
+    // Copia di oggi ma più vecchia di un'ora: si mostra subito e si aggiorna in sottofondo.
+    if (copia && context && context.waitUntil) {
+      context.waitUntil(aggiorna().catch((err) => console.error('Calendario Federscacchi:', err.message)));
+      return { statusCode: 200, headers, body: JSON.stringify(copia) };
+    }
+    return { statusCode: 200, headers, body: JSON.stringify(await aggiorna()) };
   } catch (err) {
     console.error('Calendario Federscacchi:', err.message);
     return {

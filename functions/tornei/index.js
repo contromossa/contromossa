@@ -4,7 +4,7 @@
 // La pagina viene preparata qui, sul server, con i tornei già dentro: così Google la legge tutta
 // (nella pagina iniziale, invece, l'elenco arriva dopo l'apertura e Google non lo vede).
 // I dati sono gli stessi della sezione 02: il codice che legge il Calendario della Federscacchi
-// è uno solo, in netlify/functions/tornei-italia.js, e tiene il risultato per un'ora.
+// è uno solo, in netlify/functions/tornei-italia.js, e lo rilegge al massimo una volta all'ora.
 //
 // Testata, piede e fogli di stile sono gli stessi delle pagine fatte da strumenti/genera_pagine.py,
 // che li scrive in cloudflare/testata-rivista.js: si cambiano là, non qui.
@@ -41,6 +41,17 @@ function linkSicuro(u) {
   } catch (err) {
     return '';
   }
+}
+
+// Gli organizzatori segnano l'annullamento nel nome: «***ANNULLATO*** 7° Torneo…».
+function annullato(t) {
+  return /(^|[^\p{L}])annullat[oa](?!\p{L})/iu.test(t.name || '');
+}
+
+function nomePulito(t) {
+  return t.name
+    .replace(/^[\s*(\[!-]*annullat[oa](?!\p{L})[\s*)\]!:.–-]*/iu, '')
+    .replace(/[\s*(\[!:–-]+annullat[oa][\s*)\]!.-]*$/iu, '') || t.name;
 }
 
 function slug(t) {
@@ -110,8 +121,8 @@ function scheda(t) {
     sito ? '<a href="' + e(sito) + '" target="_blank" rel="noopener noreferrer nofollow">Sito del torneo</a>' : '',
   ].filter(Boolean).join(' · ');
   return '<li class="scheda torneo">' +
-    '<p class="quando' + (t.ongoing ? ' in-corso' : '') + '">' + e(quando(t)) + '</p>' +
-    '<h3>' + e(t.name) + '</h3>' +
+    '<p class="quando' + (t.ongoing && !annullato(t) ? ' in-corso' : '') + '">' + e((annullato(t) ? 'Annullato · ' : '') + quando(t)) + '</p>' +
+    '<h3>' + e(nomePulito(t)) + '</h3>' +
     (luogo ? '<p>' + e(luogo) + '</p>' : '') +
     (tipo ? '<p class="meta-riga">' + e(tipo) + '</p>' : '') +
     (bottoni ? '<p class="collegamenti">' + bottoni + '</p>' : '') +
@@ -127,10 +138,10 @@ function eventi(tornei) {
     itemListElement: tornei.map((t, i) => {
       const ev = {
         '@type': 'Event',
-        name: t.name,
+        name: nomePulito(t),
         startDate: t.start,
         endDate: t.end || t.start,
-        eventStatus: 'https://schema.org/EventScheduled',
+        eventStatus: 'https://schema.org/' + (annullato(t) ? 'EventCancelled' : 'EventScheduled'),
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
         location: {
           '@type': 'Place',
@@ -204,7 +215,7 @@ ${PIEDE}
 
 const PIEDE_FONTE = '<div class="riquadro"><p class="fonte">Fonte: <a href="' + CAL_URL + '" target="_blank" rel="noopener noreferrer">Calendario nazionale della Federscacchi</a>. ' +
   'Sono esclusi i corsi per istruttori e dirigenti. Prima di partire controllate sempre il bando: date e orari li decide l\'organizzatore.</p>' +
-  '<p class="fonte">Gli appuntamenti settimanali di Chess.com sono nella <a href="/#tornei">pagina iniziale</a>, i tornei del mondo in diretta nella pagina <a href="/dirette/">Dirette</a>.</p></div>';
+  '<p class="fonte">Gli appuntamenti settimanali di Chess.com e i tornei del mondo in diretta sono nella pagina <a href="/dirette/">Dirette</a>.</p></div>';
 
 export function costruisciPagina(data) {
   const oggi = data.today;
@@ -212,7 +223,9 @@ export function costruisciPagina(data) {
   const breve = intervalloBreve(oggi, ultimo);
   const lungo = intervalloLungo(oggi, ultimo);
   const titolo = 'Tornei di scacchi in Italia questa settimana (' + breve + ') | Contromossa';
-  const tornei = data.items || [];
+  const tutti = (data.items || []).map((t) => Object.assign({}, t, { region: nomeRegione(t.region) }));
+  const tornei = tutti.filter((t) => !annullato(t));
+  const annullati = tutti.filter(annullato);
 
   if (!tornei.length) {
     const corpo = '<h1>Tornei di scacchi in Italia questa settimana</h1>' +
@@ -228,7 +241,6 @@ export function costruisciPagina(data) {
   // (prima i tornei in corso, poi dal più vicino).
   const gruppi = new Map();
   tornei.forEach((t) => {
-    t.region = nomeRegione(t.region);
     const r = t.region || 'Regione non indicata';
     if (!gruppi.has(r)) gruppi.set(r, []);
     gruppi.get(r).push(t);
@@ -254,14 +266,19 @@ export function costruisciPagina(data) {
     '<ul class="elenco">' + gruppi.get(r).map(scheda).join('') + '</ul></section>'
   ).join('');
 
+  const sezioneAnnullati = annullati.length
+    ? '<section aria-labelledby="annullati"><h2 id="annullati">Annullati</h2>' +
+      '<ul class="elenco">' + annullati.map(scheda).join('') + '</ul></section>'
+    : '';
+
   const quandoAgg = data.updatedAt ? aggiornato(data.updatedAt) : '';
   const corpo = '<h1>Tornei di scacchi in Italia questa settimana</h1>' +
     '<p class="sommario">' + nT + (nT === 1 ? ' torneo' : ' tornei') + ' ' + e(lungo) + ' in ' + nR + (nR === 1 ? ' regione' : ' regioni') +
     (inCorso ? ', di cui ' + inCorso + ' già in corso' : '') + '. Per ogni torneo: la città, il tempo di gioco e il bando.</p>' +
     (quandoAgg ? '<p class="meta-riga">Aggiornato il ' + e(quandoAgg) + '. L\'elenco cambia ogni giorno.</p>' : '') +
-    indice + sezioni + PIEDE_FONTE;
+    indice + sezioni + sezioneAnnullati + PIEDE_FONTE;
 
-  return paginaCompleta({ titolo, descrizione, corpo, dati: eventi(tornei) });
+  return paginaCompleta({ titolo, descrizione, corpo, dati: eventi(tornei.concat(annullati)) });
 }
 
 function paginaErrore() {
@@ -285,7 +302,7 @@ export async function onRequestGet(ctx) {
   try {
     const m = await import('../../netlify/functions/tornei-italia.js');
     const handler = m.handler || (m.default && m.default.handler);
-    const r = await handler({});
+    const r = await handler({}, { waitUntil: (lavoro) => ctx.waitUntil(lavoro) });
     data = JSON.parse(r.body);
   } catch (err) {
     data = null;
