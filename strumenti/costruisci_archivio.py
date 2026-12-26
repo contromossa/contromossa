@@ -61,6 +61,19 @@ def apri_testo(percorso):
                 yield decodifica(riga)
 
 
+# Partite che la fonte attribuisce a un campione ma sono di un omonimo:
+# Bobby Fischer non giocò tornei dopo il 1972, a parte la rivincita con Spassky del 1992.
+OMONIMI = {'fischer r': (lambda a: a > 1972 and a != 1992, 'Fischer')}
+
+
+def correggi(tags):
+    for lato in ('White', 'Black'):
+        regola = OMONIMI.get(chiave_nome(tags.get(lato, '')))
+        if regola and regola[0](anno(tags)):
+            tags[lato] = regola[1]
+    return tags
+
+
 def leggi_partite(percorso):
     """Restituisce (intestazioni, testo delle mosse) per ogni partita, senza controllarle."""
     tags, mosse, in_mosse = {}, [], False
@@ -68,7 +81,7 @@ def leggi_partite(percorso):
         s = riga.strip()
         if s.startswith('[') and s.endswith(']'):
             if in_mosse:
-                yield tags, ' '.join(mosse)
+                yield correggi(tags), ' '.join(mosse)
                 tags, mosse, in_mosse = {}, [], False
             m = TAG_RE.match(s)
             if m:
@@ -77,7 +90,7 @@ def leggi_partite(percorso):
             in_mosse = True
             mosse.append(s)
     if tags or mosse:
-        yield tags, ' '.join(mosse)
+        yield correggi(tags), ' '.join(mosse)
 
 
 def pulisci_mosse(testo):

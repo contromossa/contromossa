@@ -132,6 +132,22 @@
       html: riga(t.name, 'In Italia' + (luogo ? ' · ' + luogo : ''), quando, t.ongoing, https(t.bando) || https(t.site)) };
   }
 
+  // ------------------------------------------------ apertura: dopo una settimana l'articolo lascia il posto ai tornei
+  function apertura() {
+    var art = $('apertura-articolo'), tor = $('apertura-tornei');
+    if (art && tor && oggiRoma() >= art.dataset.fino) { art.hidden = true; tor.hidden = false; }
+  }
+
+  function aperturaTornei(tornei) {
+    var titolo = $('apertura-tornei-titolo'), testo = $('apertura-tornei-testo');
+    if (!titolo || !testo || tornei.length < 2) return;   // restano le parole già scritte nella pagina
+    var regioni = {};
+    tornei.forEach(function (t) { if (t.region) regioni[t.region] = 1; });
+    var n = Object.keys(regioni).length;
+    titolo.textContent = 'Questa settimana in Italia si giocano ' + tornei.length + ' tornei di scacchi';
+    if (n > 1) testo.textContent = 'In ' + n + ' regioni. Scegli la tua: trovi la città, il tempo di gioco e il bando, anche per i prossimi tre mesi.';
+  }
+
   async function appuntamenti() {
     var box = $('appuntamenti');
     if (!box) return;
@@ -142,7 +158,9 @@
       if (res.ok) {
         var d = await res.json();
         // prima quelli che devono ancora cominciare, poi quelli già in corso (senza quelli annullati)
-        var it = (d.items || []).filter(function (t) { return !/\bannullat[oa]\b/i.test(t.name); }).map(function (t) { return rigaItaliana(t, oggi); });
+        var validi = (d.items || []).filter(function (t) { return !/\bannullat[oa]\b/i.test(t.name); });
+        aperturaTornei(validi);
+        var it = validi.map(function (t) { return rigaItaliana(t, oggi); });
         var futuri = it.filter(function (r) { return r.chiave >= 0; }).slice(0, 3);
         var inCorso = it.filter(function (r) { return r.chiave < 0; }).slice(0, 1);
         righe = righe.concat(futuri, inCorso);
@@ -275,6 +293,6 @@
     box.innerHTML = h;
   }
 
-  function avvia() { scacchieraVuota(); appuntamenti(); mondo(); fide(); oggiDidattica(); }
+  function avvia() { apertura(); scacchieraVuota(); appuntamenti(); mondo(); fide(); oggiDidattica(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
 })();

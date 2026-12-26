@@ -14,6 +14,7 @@ Si lancia da genera_pagine.py (python3 strumenti/genera_pagine.py), che prepara 
 Le pagine scritte da questo programma (index.html, dirette/, classifiche/, partite/, impara/, notizie/) non vanno
 modificate a mano: si cambia il blocco o questo programma e si rilancia.
 """
+import datetime
 import hashlib
 import html
 import json
@@ -422,6 +423,9 @@ SPOTIFY_SHOW = 'https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG'
 YOUTUBE_NOSTRO = 'https://www.youtube.com/@contromossa.scacchi'
 
 
+GIORNI_APERTURA = 7   # per quanti giorni un articolo resta in apertura nella pagina iniziale
+
+
 def nostri_contenuti():
     podcast = sorted(json.loads(leggi('contenuti/podcast.json')), key=lambda p: p['data'], reverse=True)
     pods = [{'titolo': p['titolo'], 'testo': p.get('descrizione', ''), 'durata': p.get('durata', ''),
@@ -431,7 +435,7 @@ def nostri_contenuti():
     for nome in sorted(json.loads(leggi('articoli/indice.json')), key=lambda n: date.get(n, ''), reverse=True):
         meta, _ = G.leggi_articolo(nome)
         arts.append({'titolo': meta['titolo'], 'testo': meta.get('riassunto', ''), 'etichetta': meta.get('etichetta', 'Articolo'),
-                     'url': f'/articoli/{nome[:-3]}/', 'data': G.data_it(date.get(nome, G.OGGI))})
+                     'url': f'/articoli/{nome[:-3]}/', 'data': G.data_it(date.get(nome, G.OGGI)), 'iso': date.get(nome, G.OGGI)})
     quiz = sorted(json.loads(leggi('contenuti/quiz-elenco.json')), key=lambda q: q['data'], reverse=True)[0]
     dq = json.loads(leggi(quiz['file']))
     q = {'titolo': dq['titolo'], 'testo': G.corto(dq.get('introduzione', ''), 130), 'url': f'/quiz/{G.slug(dq["titolo"])}/'}
@@ -518,7 +522,27 @@ def piede_rivista():
 def scrivi_home(ld):
     pods, arts, q = nostri_contenuti()
     n_partite = f"{json.loads(leggi('archivio/info.json'))['partite']:,}".replace(',', '.')
+    # In apertura: l'ultimo articolo, ma solo per GIORNI_APERTURA giorni. Poi il posto passa ai tornei della settimana:
+    # se la pagina non viene rigenerata, lo scambio lo fa portale/js/home.js.
     a0 = arts[0]
+    fino = (datetime.date.fromisoformat(a0['iso']) + datetime.timedelta(days=GIORNI_APERTURA)).isoformat()
+    recente = G.OGGI < fino
+    copertina = f'''<a class="copertina tornei" id="apertura-tornei" href="/tornei/"{' hidden' if recente else ''}>
+        <span class="occhiello">Tornei in Italia</span>
+        <h2 id="apertura-tornei-titolo">Dove si gioca questa settimana in Italia</h2>
+        <p id="apertura-tornei-testo">I tornei di scacchi regione per regione: la città, il tempo di gioco e il bando, anche per i prossimi tre mesi.</p>
+        <span class="firma">Dal calendario della Federscacchi, aggiornato ogni giorno</span>
+        <span class="bottone">Trova il torneo vicino a te →</span>
+      </a>'''
+    if recente:
+        copertina = f'''<a class="copertina" id="apertura-articolo" data-fino="{fino}" href="{a0['url']}">
+        <span class="occhiello">{e(a0['etichetta'])}</span>
+        <h2>{e(a0['titolo'])}</h2>
+        <p>{e(G.corto(a0['testo'], 190))}</p>
+        <span class="firma">Articolo di Contromossa · {e(a0['data'])}</span>
+        <span class="bottone">Leggi l'articolo →</span>
+      </a>
+      ''' + copertina
     p0 = pods[0]
     episodi = ''.join(
         f'<a class="ep" href="{p["url"]}"><span>{i:02d}</span>{e(p["titolo"])}<em>{e(p["durata"]) or "Ascolta"}</em></a>'
@@ -569,13 +593,7 @@ def scrivi_home(ld):
 
   <main class="wrap">
     <section class="apertura" aria-label="In primo piano">
-      <a class="copertina" href="{a0['url']}">
-        <span class="occhiello">{e(a0['etichetta'])}</span>
-        <h2>{e(a0['titolo'])}</h2>
-        <p>{e(G.corto(a0['testo'], 190))}</p>
-        <span class="firma">Articolo di Contromossa · {e(a0['data'])}</span>
-        <span class="bottone">Leggi l'articolo →</span>
-      </a>
+      {copertina}
       <aside class="diretta" aria-labelledby="diretta-titolo">
         <div class="testa"><h2 id="diretta-titolo">In onda adesso</h2><span class="etichetta conta" id="diretta-conta"></span></div>
         <div id="live-hub-grid"><p class="vuoto">Controllo chi è in onda…</p></div>
