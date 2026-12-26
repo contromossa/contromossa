@@ -17,7 +17,7 @@ const CACHE_MS = 60 * 60 * 1000;
 const UA = { 'User-Agent': 'contromossascacchi.it (sito di scacchi)' };
 // Cloudflare svuota spesso la memoria della funzione: la copia del giorno si tiene anche nella sua cache.
 const COPIA_URL = 'https://contromossascacchi.it/_copia/tornei-italia/';
-let cached = null;
+const cached = {};   // chiave (giorni e regione) -> ultima copia letta
 
 // Data di oggi in Italia, come "AAAA-MM-GG".
 function oggiItalia() {
@@ -85,6 +85,13 @@ function hrefDi(html) {
   return m ? link(m[1]) : '';
 }
 
+// Alcune province, nel calendario, sono scritte senza accento, trattino o articolo.
+const PROVINCE = {
+  'Aquila': "L'Aquila", 'Barletta Andria Trani': 'Barletta-Andria-Trani', 'Carbonia Iglesias': 'Carbonia-Iglesias',
+  'Forli Cesena': 'Forlì-Cesena', 'Massa Carrara': 'Massa-Carrara', 'Olbia Tempio': 'Olbia-Tempio',
+  'Pesaro Urbino': 'Pesaro e Urbino',
+};
+
 // Legge la pagina dei risultati e restituisce l'elenco dei tornei.
 function leggiPagina(html) {
   const pezzi = html.split(/<h1>/i).slice(1);
@@ -103,7 +110,7 @@ function leggiPagina(html) {
       end: fine,
       region: maiuscolaIniziale(h4[0] || ''),
       type: h4[1] || '',
-      province: pulisci(campo(p, 'Provincia')),
+      province: PROVINCE[pulisci(campo(p, 'Provincia'))] || pulisci(campo(p, 'Provincia')),
       city: maiuscolaIniziale(pulisci(campo(p, 'Luogo'))),
       time: pulisci(campo(p, 'Tempo riflessione')),
       site: hrefDi(campo(p, 'Sito')),
@@ -113,11 +120,10 @@ function leggiPagina(html) {
   return out;
 }
 
-async function caricaTornei() {
-  const oggi = oggiItalia();
-  const ultimo = piuGiorni(oggi, GIORNI_AVANTI);
+// codice: il numero della regione nel modulo di ricerca della Federscacchi; vuoto, tutta Italia.
+async function leggiCalendario(oggi, ultimo, codice) {
   const q = new URLSearchParams({
-    tipo_evento: '', den: '', reg: '', pro: '',
+    tipo_evento: '', den: '', reg: codice, pro: '',
     dtiniric: piuGiorni(oggi, -GIORNI_INDIETRO),
     dtfinric: ultimo,
     ord: '1', senso: 'Asc', ric: '1',
@@ -126,9 +132,16 @@ async function caricaTornei() {
   if (!res.ok) throw new Error('HTTP ' + res.status + ' dalla Federscacchi');
   const html = await res.text();
   if (!/Trovati\s*<b>\s*\d+/i.test(html)) throw new Error('pagina della Federscacchi non riconosciuta');
+  return leggiPagina(html);
+}
+
+async function caricaTornei(giorni, codici) {
+  const oggi = oggiItalia();
+  const ultimo = piuGiorni(oggi, giorni);
+  const letti = await Promise.all(codici.map((c) => leggiCalendario(oggi, ultimo, c)));
 
   const visti = new Set();
-  const tornei = leggiPagina(html).filter((t) => {
+  const tornei = letti.flat().filter((t) => {
     if (/corso/i.test(t.type)) return false;         // corsi per istruttori e dirigenti
     if (t.end < oggi || t.start > ultimo) return false;
     const chiave = (t.name + '|' + t.start + '|' + t.city).toLowerCase();
@@ -146,19 +159,19 @@ function deposito() {
   return typeof caches !== 'undefined' && caches.default ? caches.default : null;
 }
 
-async function leggiCopia(oggi) {
+async function leggiCopia(chiave, oggi) {
   const d = deposito();
-  const r = d && await d.match(COPIA_URL + oggi);
+  const r = d && await d.match(COPIA_URL + chiave + '/' + oggi);
   return r ? r.json() : null;
 }
 
-async function aggiorna() {
-  const { oggi, tornei } = await caricaTornei();
+async function aggiorna(giorni, codici, chiave) {
+  const { oggi, tornei } = await caricaTornei(giorni, codici);
   const body = { items: tornei, today: oggi, source: CAL_URL, updatedAt: new Date().toISOString() };
-  cached = body;
+  cached[chiave] = body;
   const d = deposito();
   if (d) {
-    await d.put(COPIA_URL + oggi, new Response(JSON.stringify(body), {
+    await d.put(COPIA_URL + chiave + '/' + oggi, new Response(JSON.stringify(body), {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=86400' },
     }));
   }
@@ -169,6 +182,23 @@ function recente(copia) {
   return Date.now() - Date.parse(copia.updatedAt) < CACHE_MS;
 }
 
+// I tornei in corso oggi o che iniziano nei prossimi «giorni» giorni, in tutta Italia o solo nelle regioni indicate.
+// Per periodi lunghi va indicata la regione: la pagina di tutta Italia sarebbe troppo pesante da leggere.
+async function calendario(giorni, context, codici = ['']) {
+  const oggi = oggiItalia();
+  const chiave = giorni + '-' + codici.join('-');
+  let copia = cached[chiave] && cached[chiave].today === oggi ? cached[chiave] : null;
+  if (!copia || !recente(copia)) copia = (await leggiCopia(chiave, oggi)) || copia;
+  if (copia && recente(copia)) return copia;
+  // Copia di oggi ma più vecchia di un'ora: si mostra subito e si aggiorna in sottofondo.
+  if (copia && context && context.waitUntil) {
+    context.waitUntil(aggiorna(giorni, codici, chiave).catch((err) => console.error('Calendario Federscacchi:', err.message)));
+    return copia;
+  }
+  return aggiorna(giorni, codici, chiave);
+}
+exports.calendario = calendario;
+
 exports.handler = async function (event, context) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
@@ -176,18 +206,7 @@ exports.handler = async function (event, context) {
     'Netlify-CDN-Cache-Control': 'public, max-age=3600, stale-while-revalidate=600',
   };
   try {
-    const oggi = oggiItalia();
-    let copia = cached && cached.today === oggi ? cached : null;
-    if (!copia || !recente(copia)) copia = (await leggiCopia(oggi)) || copia;
-    if (copia && recente(copia)) {
-      return { statusCode: 200, headers, body: JSON.stringify(copia) };
-    }
-    // Copia di oggi ma più vecchia di un'ora: si mostra subito e si aggiorna in sottofondo.
-    if (copia && context && context.waitUntil) {
-      context.waitUntil(aggiorna().catch((err) => console.error('Calendario Federscacchi:', err.message)));
-      return { statusCode: 200, headers, body: JSON.stringify(copia) };
-    }
-    return { statusCode: 200, headers, body: JSON.stringify(await aggiorna()) };
+    return { statusCode: 200, headers, body: JSON.stringify(await calendario(GIORNI_AVANTI, context)) };
   } catch (err) {
     console.error('Calendario Federscacchi:', err.message);
     return {

@@ -8,27 +8,27 @@
 //
 // Testata, piede e fogli di stile sono gli stessi delle pagine fatte da strumenti/genera_pagine.py,
 // che li scrive in cloudflare/testata-rivista.js: si cambiano là, non qui.
-import { TESTA, TESTATA, PIEDE } from '../../cloudflare/testata-rivista.js';
+import { TESTA, TESTATA, PIEDE, REGIONI } from '../../cloudflare/testata-rivista.js';
 
 const SITO = 'https://contromossascacchi.it';
 const PERCORSO = '/tornei/';
 const CAL_URL = 'https://www.federscacchi.com/fsi/index.php/calendario/calendario';
-const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio',
+export const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio',
   'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 const GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
 
-function e(t) {
+export function e(t) {
   return String(t == null ? '' : t)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 }
 
 // La Federscacchi abbrevia alcune regioni: sulla pagina vanno i nomi completi, come si cercano.
-function nomeRegione(r) {
+export function nomeRegione(r) {
   const k = String(r || '').toLowerCase().replace(/[^a-z]/g, '');
   if (k.startsWith('friuli')) return 'Friuli-Venezia Giulia';
   if (k.startsWith('emilia')) return 'Emilia-Romagna';
-  if (k.startsWith('trentino')) return 'Trentino-Alto Adige';
+  if (k.startsWith('trentino') || k === 'altoadige') return 'Trentino-Alto Adige';
   if (k.startsWith('valle')) return "Valle d'Aosta";
   return r;
 }
@@ -44,7 +44,7 @@ function linkSicuro(u) {
 }
 
 // Gli organizzatori segnano l'annullamento nel nome: «***ANNULLATO*** 7° Torneo…».
-function annullato(t) {
+export function annullato(t) {
   return /(^|[^\p{L}])annullat[oa](?!\p{L})/iu.test(t.name || '');
 }
 
@@ -59,12 +59,12 @@ function slug(t) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'altro';
 }
 
-function parti(iso) {
+export function parti(iso) {
   const [a, m, g] = iso.split('-').map(Number);
   return { a, m, g, sett: new Date(Date.UTC(a, m - 1, g, 12)).getUTCDay() };
 }
 
-function piuGiorni(iso, n) {
+export function piuGiorni(iso, n) {
   const d = new Date(iso + 'T12:00:00Z');
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
@@ -83,7 +83,7 @@ function intervalloBreve(da, a) {
 }
 
 // «dal 2 all'8 dicembre 2026» oppure «dal 29 novembre al 5 dicembre 2026»
-function intervalloLungo(da, a) {
+export function intervalloLungo(da, a) {
   const x = parti(da), y = parti(a);
   if (x.m === y.m) return art('da', x.g) + ' ' + art('a', y.g) + ' ' + MESI[y.m - 1] + ' ' + y.a;
   return art('da', x.g) + ' ' + MESI[x.m - 1] + (x.a !== y.a ? ' ' + x.a : '') + ' ' + art('a', y.g) + ' ' + MESI[y.m - 1] + ' ' + y.a;
@@ -100,7 +100,7 @@ function quando(t) {
   return intervalloBreve(t.start, t.end);
 }
 
-function aggiornato(isoTime) {
+export function aggiornato(isoTime) {
   try {
     const f = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
       .formatToParts(new Date(isoTime));
@@ -111,7 +111,7 @@ function aggiornato(isoTime) {
   }
 }
 
-function scheda(t) {
+export function scheda(t) {
   const luogo = [t.city, t.province && t.province !== t.city ? '(' + t.province + ')' : ''].filter(Boolean).join(' ');
   const tipo = [t.type, t.time].filter(Boolean).join(' · ');
   const bando = linkSicuro(t.bando);
@@ -130,11 +130,11 @@ function scheda(t) {
 }
 
 // Dati per Google: un evento per torneo.
-function eventi(tornei) {
+export function eventi(tornei, nome = 'Tornei di scacchi in Italia questa settimana') {
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Tornei di scacchi in Italia questa settimana',
+    name: nome,
     itemListElement: tornei.map((t, i) => {
       const ev = {
         '@type': 'Event',
@@ -165,14 +165,15 @@ function ld(obj) {
   return '<script type="application/ld+json">' + JSON.stringify(obj).replace(/</g, '\\u003c') + '</script>';
 }
 
-function paginaCompleta({ titolo, descrizione, corpo, dati }) {
-  const url = SITO + PERCORSO;
+// regione: una voce di REGIONI, per le pagine /tornei/<regione>/; senza, la pagina è /tornei/.
+export function paginaCompleta({ titolo, descrizione, corpo, dati, regione }) {
+  const url = SITO + PERCORSO + (regione ? regione.slug + '/' : '');
   const briciole = {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Contromossa', item: SITO + '/' },
-      { '@type': 'ListItem', position: 2, name: 'Tornei in Italia', item: url },
-    ],
+      { '@type': 'ListItem', position: 2, name: 'Tornei in Italia', item: SITO + PERCORSO },
+    ].concat(regione ? [{ '@type': 'ListItem', position: 3, name: regione.nome, item: url }] : []),
   };
   return `<!DOCTYPE html>
 <html lang="it">
@@ -204,7 +205,7 @@ ${dati ? ld(dati) : ''}${ld(briciole)}
 ${TESTATA}
 <main class="contenuto">
 <nav class="sottomenu" aria-label="Dal vivo"><a href="/dirette/">Dirette</a><a href="/tornei/" class="attiva" aria-current="page">Tornei</a><a href="/classifiche/">Classifiche</a></nav>
-<nav class="briciole" aria-label="Percorso"><a href="/">Contromossa</a> <span aria-hidden="true">›</span> <span aria-current="page">Tornei in Italia</span></nav>
+<nav class="briciole" aria-label="Percorso"><a href="/">Contromossa</a> <span aria-hidden="true">›</span> ${regione ? '<a href="/tornei/">Tornei in Italia</a> <span aria-hidden="true">›</span> <span aria-current="page">' + e(regione.nome) + '</span>' : '<span aria-current="page">Tornei in Italia</span>'}</nav>
 ${corpo}
 </main>
 ${PIEDE}
@@ -213,7 +214,14 @@ ${PIEDE}
 `;
 }
 
-const PIEDE_FONTE = '<div class="riquadro"><p class="fonte">Fonte: <a href="' + CAL_URL + '" target="_blank" rel="noopener noreferrer">Calendario nazionale della Federscacchi</a>. ' +
+// I collegamenti alle pagine delle regioni.
+export function altreRegioni(titolo, esclusa) {
+  return '<section aria-labelledby="regioni"><h2 id="regioni">' + e(titolo) + '</h2><ul class="regioni">' +
+    REGIONI.filter((r) => r !== esclusa).map((r) => '<li><a href="/tornei/' + r.slug + '/">' + e(r.nome) + '</a></li>').join('') +
+    '</ul></section>';
+}
+
+export const PIEDE_FONTE = '<div class="riquadro"><p class="fonte">Fonte: <a href="' + CAL_URL + '" target="_blank" rel="noopener noreferrer">Calendario nazionale della Federscacchi</a>. ' +
   'Sono esclusi i corsi per istruttori e dirigenti. Prima di partire controllate sempre il bando: date e orari li decide l\'organizzatore.</p>' +
   '<p class="fonte">Gli appuntamenti settimanali di Chess.com e i tornei del mondo in diretta sono nella pagina <a href="/dirette/">Dirette</a>.</p></div>';
 
@@ -229,7 +237,7 @@ export function costruisciPagina(data) {
 
   if (!tornei.length) {
     const corpo = '<h1>Tornei di scacchi in Italia questa settimana</h1>' +
-      '<p class="sommario">Nessun torneo in calendario ' + e(lungo) + '.</p>' + PIEDE_FONTE;
+      '<p class="sommario">Nessun torneo in calendario ' + e(lungo) + '.</p>' + altreRegioni('I prossimi tre mesi, regione per regione') + PIEDE_FONTE;
     return paginaCompleta({
       titolo,
       descrizione: 'I tornei di scacchi in Italia ' + lungo + ', dal Calendario della Federscacchi, aggiornati ogni giorno.',
@@ -251,6 +259,11 @@ export function costruisciPagina(data) {
     return a.localeCompare(b, 'it');
   });
 
+  const prossimiMesi = (nome) => {
+    const r = REGIONI.find((x) => x.nome === nome);
+    return r ? '<p><a href="/tornei/' + r.slug + '/">I prossimi tre mesi ' + e(r.dove) + '</a></p>' : '';
+  };
+
   const nT = tornei.length;
   const nR = regioni.length;
   const inCorso = tornei.filter((t) => t.ongoing).length;
@@ -263,7 +276,7 @@ export function costruisciPagina(data) {
   const sezioni = regioni.map((r) =>
     '<section aria-labelledby="' + slug(r) + '">' +
     '<h2 id="' + slug(r) + '">' + e(r) + ' <span class="conta">' + gruppi.get(r).length + (gruppi.get(r).length === 1 ? ' torneo' : ' tornei') + '</span></h2>' +
-    '<ul class="elenco">' + gruppi.get(r).map(scheda).join('') + '</ul></section>'
+    '<ul class="elenco">' + gruppi.get(r).map(scheda).join('') + '</ul>' + prossimiMesi(r) + '</section>'
   ).join('');
 
   const sezioneAnnullati = annullati.length
@@ -276,12 +289,12 @@ export function costruisciPagina(data) {
     '<p class="sommario">' + nT + (nT === 1 ? ' torneo' : ' tornei') + ' ' + e(lungo) + ' in ' + nR + (nR === 1 ? ' regione' : ' regioni') +
     (inCorso ? ', di cui ' + inCorso + ' già in corso' : '') + '. Per ogni torneo: la città, il tempo di gioco e il bando.</p>' +
     (quandoAgg ? '<p class="meta-riga">Aggiornato il ' + e(quandoAgg) + '. L\'elenco cambia ogni giorno.</p>' : '') +
-    indice + sezioni + sezioneAnnullati + PIEDE_FONTE;
+    indice + sezioni + sezioneAnnullati + altreRegioni('I prossimi tre mesi, regione per regione') + PIEDE_FONTE;
 
   return paginaCompleta({ titolo, descrizione, corpo, dati: eventi(tornei.concat(annullati)) });
 }
 
-function paginaErrore() {
+export function paginaErrore() {
   const corpo = '<h1>Tornei di scacchi in Italia questa settimana</h1>' +
     '<p class="sommario">In questo momento non riusciamo a leggere il calendario dei tornei. Riprova tra qualche minuto, oppure apri direttamente il ' +
     '<a href="' + CAL_URL + '" target="_blank" rel="noopener noreferrer">Calendario della Federscacchi</a>.</p>';

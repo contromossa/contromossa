@@ -3,7 +3,7 @@
   "include": [
     "/api/*",
     "/tornei",
-    "/tornei/"
+    "/tornei/*"
   ],
   "exclude": []
 }

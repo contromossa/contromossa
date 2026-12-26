@@ -59,6 +59,31 @@ ECO = [('A00', 'A00', 'Aperture irregolari'), ('A01', 'A01', 'Apertura Larsen'),
        ('E11', 'E11', 'Difesa Bogo-Indiana'), ('E12', 'E19', 'Difesa Ovest-Indiana'), ('E20', 'E59', 'Difesa Nimzo-Indiana'),
        ('E60', 'E99', 'Difesa Est-Indiana')]
 
+# Le regioni con una pagina propria in /tornei/<regione>/ (functions/tornei/[regione].js): nome, nome con la preposizione
+# e numeri della regione nel modulo di ricerca della Federscacchi (Trentino e Alto Adige lì sono separati)
+REGIONI = [
+    ('Abruzzo', 'in Abruzzo', ['1']),
+    ('Basilicata', 'in Basilicata', ['2']),
+    ('Calabria', 'in Calabria', ['3']),
+    ('Campania', 'in Campania', ['4']),
+    ('Emilia-Romagna', 'in Emilia-Romagna', ['5']),
+    ('Friuli-Venezia Giulia', 'in Friuli-Venezia Giulia', ['6']),
+    ('Lazio', 'nel Lazio', ['7']),
+    ('Liguria', 'in Liguria', ['8']),
+    ('Lombardia', 'in Lombardia', ['9']),
+    ('Marche', 'nelle Marche', ['10']),
+    ('Molise', 'in Molise', ['11']),
+    ('Piemonte', 'in Piemonte', ['12']),
+    ('Puglia', 'in Puglia', ['13']),
+    ('Sardegna', 'in Sardegna', ['14']),
+    ('Sicilia', 'in Sicilia', ['15']),
+    ('Toscana', 'in Toscana', ['17']),
+    ('Trentino-Alto Adige', 'in Trentino-Alto Adige', ['16', '21']),
+    ('Umbria', 'in Umbria', ['18']),
+    ("Valle d'Aosta", "in Valle d'Aosta", ['19']),
+    ('Veneto', 'in Veneto', ['20']),
+]
+
 PAGINE = []  # (indirizzo, data) per la mappa del sito
 ARTICOLI_DI = defaultdict(list)  # nome del giocatore -> [(indirizzo, titolo)] degli articoli che lo nominano
 
@@ -539,9 +564,10 @@ def genera_testata_tornei():
                   f'<link rel="stylesheet" href="/stile-pagine.css?v={P.versione("stile-pagine.css")}">'),
         'TESTATA': P.testata_rivista('tornei'),
         'PIEDE': P.piede_rivista() + f'<script src="/portale/js/rivista.js?v={P.versione("portale/js/rivista.js")}"></script>',
+        'REGIONI': [{'slug': slug(n), 'nome': n, 'dove': d, 'codici': c} for n, d, c in REGIONI],
     }
     testo = ('// File scritto da strumenti/genera_pagine.py: non modificarlo a mano.\n'
-             '// Testata, piede e fogli di stile della pagina /tornei/ (functions/tornei/index.js).\n'
+             '// Testata, piede, fogli di stile e regioni delle pagine /tornei/ (functions/tornei).\n'
              + ''.join(f'export const {k} = {json.dumps(v, ensure_ascii=False)};\n' for k, v in parti.items()))
     with open(os.path.join(RADICE, 'cloudflare', 'testata-rivista.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(testo)
@@ -551,6 +577,8 @@ def genera_sitemap():
     righe = [f'<url><loc>{SITO}/</loc><lastmod>{OGGI}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>']
     # pagina dei tornei italiani: la prepara Cloudflare a ogni visita (functions/tornei/index.js), cambia ogni giorno
     righe.append(f'<url><loc>{SITO}/tornei/</loc><lastmod>{OGGI}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>')
+    for nome, _, _ in REGIONI:
+        righe.append(f'<url><loc>{SITO}/tornei/{slug(nome)}/</loc><lastmod>{OGGI}</lastmod><changefreq>daily</changefreq></url>')
     for url, d in PAGINE:
         righe.append(f'<url><loc>{e(url)}</loc><lastmod>{d}</lastmod></url>')
     with open(os.path.join(RADICE, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n') as f:
