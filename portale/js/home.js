@@ -132,7 +132,7 @@
       html: riga(t.name, 'In Italia' + (luogo ? ' · ' + luogo : ''), quando, t.ongoing, https(t.bando) || https(t.site)) };
   }
 
-  // ------------------------------------------------ apertura: dopo una settimana l'articolo lascia il posto ai tornei
+  // ------------------------------------------------ apertura: dopo quattro giorni l'articolo lascia il posto ai tornei
   function apertura() {
     var art = $('apertura-articolo'), tor = $('apertura-tornei');
     if (art && tor && oggiRoma() >= art.dataset.fino) { art.hidden = true; tor.hidden = false; }

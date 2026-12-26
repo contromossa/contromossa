@@ -423,7 +423,7 @@ SPOTIFY_SHOW = 'https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG'
 YOUTUBE_NOSTRO = 'https://www.youtube.com/@contromossa.scacchi'
 
 
-GIORNI_APERTURA = 7   # per quanti giorni un articolo resta in apertura nella pagina iniziale
+GIORNI_APERTURA = 4   # per quanti giorni un articolo resta in apertura nella pagina iniziale
 
 
 def nostri_contenuti():
