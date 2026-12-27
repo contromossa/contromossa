@@ -132,10 +132,23 @@
       html: riga(t.name, 'In Italia' + (luogo ? ' · ' + luogo : ''), quando, t.ongoing, https(t.bando) || https(t.site)) };
   }
 
-  // ------------------------------------------------ apertura: dopo quattro giorni l'articolo lascia il posto ai tornei
+  // ------------------------------------------------ apertura: un grande evento in corso, se no l'articolo recente, se no i tornei
   function apertura() {
-    var art = $('apertura-articolo'), tor = $('apertura-tornei');
-    if (art && tor && oggiRoma() >= art.dataset.fino) { art.hidden = true; tor.hidden = false; }
+    var art = $('apertura-articolo'), tor = $('apertura-tornei'), oggi = oggiRoma();
+    if (!tor) return;
+    var eventi = Array.prototype.slice.call(document.querySelectorAll('.copertina.evento'));
+    var scelta = eventi.filter(function (x) { return x.dataset.dal <= oggi && oggi < x.dataset.fino; })[0] ||
+      (art && oggi < art.dataset.fino ? art : tor);
+    eventi.concat(art || [], tor).forEach(function (x) { x.hidden = x !== scelta; });
+  }
+
+  // Il riquadro dell'evento porta alla diretta su Lichess, se c'è; altrimenti resta il collegamento scritto nella pagina.
+  function aperturaDiretta(items) {
+    document.querySelectorAll('.copertina.evento').forEach(function (x) {
+      var nome = x.dataset.diretta;
+      var b = nome && items.filter(function (i) { return String(i.name || '').indexOf(nome) >= 0 && /^https:\/\/lichess\.org\//.test(i.url || ''); })[0];
+      if (b) { x.href = b.url; x.target = '_blank'; x.rel = 'noopener noreferrer'; }
+    });
   }
 
   function aperturaTornei(tornei) {
@@ -181,6 +194,7 @@
       var res = await fetch('/api/broadcasts');
       if (!res.ok) throw new Error('http ' + res.status);
       var items = ((await res.json()).items || []).filter(function (b) { return !b.finished; });
+      aperturaDiretta(items);
       items.sort(function (a, b) { return (b.ongoing ? 1 : 0) - (a.ongoing ? 1 : 0) || (a.startsAt || 0) - (b.startsAt || 0); });
       if (!items.length) { box.innerHTML = '<li class="riga riga-nota">Nessun torneo in diretta su Lichess in questo momento.</li>'; return; }
       box.innerHTML = items.slice(0, 5).map(function (b) {

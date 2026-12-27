@@ -424,6 +424,30 @@ YOUTUBE_NOSTRO = 'https://www.youtube.com/@contromossa.scacchi'
 
 
 GIORNI_APERTURA = 4   # per quanti giorni un articolo resta in apertura nella pagina iniziale
+GIORNI_PREAVVISO = 60  # i grandi eventi di contenuti/eventi.json entrano nella pagina, nascosti, con questo anticipo
+
+
+def giorno_dopo(iso, n=1):
+    return (datetime.date.fromisoformat(iso) + datetime.timedelta(days=n)).isoformat()
+
+
+def eventi_in_apertura():
+    """I grandi eventi da mettere in apertura: «dal» e «al» sono i giorni in cui il riquadro si vede, compresi."""
+    ev = sorted(json.loads(leggi('contenuti/eventi.json')), key=lambda x: x['dal'])
+    for x in ev:
+        if not x['dal'] <= x['al']:
+            raise SystemExit(f"contenuti/eventi.json: date al contrario in «{x['titolo']}»")
+    return ev
+
+
+def fine_articolo(iso, eventi):
+    """Primo giorno in cui l'articolo non è più in apertura. I giorni occupati da un grande evento non contano."""
+    giorno, visti = iso, 0
+    while visti < GIORNI_APERTURA:
+        if not any(x['dal'] <= giorno <= x['al'] for x in eventi):
+            visti += 1
+        giorno = giorno_dopo(giorno)
+    return giorno
 
 
 def nostri_contenuti():
@@ -522,12 +546,15 @@ def piede_rivista():
 def scrivi_home(ld):
     pods, arts, q = nostri_contenuti()
     n_partite = f"{json.loads(leggi('archivio/info.json'))['partite']:,}".replace(',', '.')
-    # In apertura: l'ultimo articolo, ma solo per GIORNI_APERTURA giorni. Poi il posto passa ai tornei della settimana:
-    # se la pagina non viene rigenerata, lo scambio lo fa portale/js/home.js.
+    # In apertura: un grande evento in corso (contenuti/eventi.json); altrimenti l'ultimo articolo, ma solo per
+    # GIORNI_APERTURA giorni; altrimenti i tornei della settimana. Se la pagina non viene rigenerata, lo scambio
+    # lo fa portale/js/home.js.
     a0 = arts[0]
-    fino = (datetime.date.fromisoformat(a0['iso']) + datetime.timedelta(days=GIORNI_APERTURA)).isoformat()
+    eventi = eventi_in_apertura()
+    fino = fine_articolo(a0['iso'], eventi)
     recente = G.OGGI < fino
-    copertina = f'''<a class="copertina tornei" id="apertura-tornei" href="/tornei/"{' hidden' if recente else ''}>
+    in_corso = next((x for x in eventi if x['dal'] <= G.OGGI <= x['al']), None)
+    copertina = f'''<a class="copertina tornei" id="apertura-tornei" href="/tornei/"{' hidden' if recente or in_corso else ''}>
         <span class="occhiello">Tornei in Italia</span>
         <h2 id="apertura-tornei-titolo">Dove si gioca questa settimana in Italia</h2>
         <p id="apertura-tornei-testo">I tornei di scacchi regione per regione: la città, il tempo di gioco e il bando, anche per i prossimi tre mesi.</p>
@@ -535,12 +562,21 @@ def scrivi_home(ld):
         <span class="bottone">Trova il torneo vicino a te →</span>
       </a>'''
     if recente:
-        copertina = f'''<a class="copertina" id="apertura-articolo" data-fino="{fino}" href="{a0['url']}">
+        copertina = f'''<a class="copertina" id="apertura-articolo" data-fino="{fino}" href="{a0['url']}"{' hidden' if in_corso else ''}>
         <span class="occhiello">{e(a0['etichetta'])}</span>
         <h2>{e(a0['titolo'])}</h2>
         <p>{e(G.corto(a0['testo'], 190))}</p>
         <span class="firma">Articolo di Contromossa · {e(a0['data'])}</span>
         <span class="bottone">Leggi l'articolo →</span>
+      </a>
+      ''' + copertina
+    for x in reversed([x for x in eventi if G.OGGI <= x['al'] and x['dal'] <= giorno_dopo(G.OGGI, GIORNI_PREAVVISO)]):
+        copertina = f'''<a class="copertina evento" data-dal="{x['dal']}" data-fino="{giorno_dopo(x['al'])}" data-diretta="{e(x.get('diretta', ''))}" href="{e(x['link'])}"{'' if x is in_corso else ' hidden'}>
+        <span class="occhiello">{e(x['occhiello'])}</span>
+        <h2>{e(x['titolo'])}</h2>
+        <p>{e(x['testo'])}</p>
+        <span class="firma">{e(x['nota'])}</span>
+        <span class="bottone">{e(x['bottone'])} →</span>
       </a>
       ''' + copertina
     p0 = pods[0]
