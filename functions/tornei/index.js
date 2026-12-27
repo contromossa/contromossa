@@ -204,7 +204,7 @@ ${dati ? ld(dati) : ''}${ld(briciole)}
 <body class="area-vivo">
 ${TESTATA}
 <main class="contenuto">
-<nav class="sottomenu" aria-label="Dal vivo"><a href="/dirette/">Dirette</a><a href="/tornei/" class="attiva" aria-current="page">Tornei</a><a href="/classifiche/">Classifiche</a></nav>
+<nav class="sottomenu" aria-label="Dal vivo"><a href="/dirette/">Dirette</a><a href="/tornei/" class="attiva" aria-current="page">Tornei</a><a href="/grandi-tornei/">Grandi tornei</a><a href="/classifiche/">Classifiche</a></nav>
 <nav class="briciole" aria-label="Percorso"><a href="/">Contromossa</a> <span aria-hidden="true">›</span> ${regione ? '<a href="/tornei/">Tornei in Italia</a> <span aria-hidden="true">›</span> <span aria-current="page">' + e(regione.nome) + '</span>' : '<span aria-current="page">Tornei in Italia</span>'}</nav>
 ${corpo}
 </main>

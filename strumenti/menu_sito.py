@@ -22,6 +22,7 @@ MENU = [
 SOTTOMENU = {
     'vivo': [('Dirette', '/dirette/', 'dirette'),
              ('Tornei', '/tornei/', 'tornei'),
+             ('Grandi tornei', '/grandi-tornei/', 'grandi-tornei'),
              ('Classifiche', '/classifiche/', 'classifiche')],
     'imparare': [('Tattica e lezioni', '/impara/', 'impara'),
                  ('Quiz', '/quiz/', 'quiz'),
@@ -34,7 +35,7 @@ SOTTOMENU = {
 
 # pagina -> area a cui appartiene (la pagina iniziale e la 404 non ne hanno)
 AREA_DI_PAGINA = {
-    'dirette': 'vivo', 'tornei': 'vivo', 'classifiche': 'vivo',
+    'dirette': 'vivo', 'tornei': 'vivo', 'grandi-tornei': 'vivo', 'classifiche': 'vivo',
     'impara': 'imparare', 'quiz': 'imparare', 'partite': 'imparare',
     'notizie': 'notizie', 'podcast': 'notizie', 'articoli': 'notizie', 'giocatori': 'notizie',
 }

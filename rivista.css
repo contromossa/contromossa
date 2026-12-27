@@ -70,6 +70,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--oro); outline-o
 .griglia3 > div:last-child { padding-right: 0; }
 .col-titolo { display: block; color: var(--c); margin-bottom: 4px; }
 .riga { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px dotted var(--filo); font-size: 14px; }
+.riga[hidden] { display: none; }
 .riga .cosa { min-width: 0; }
 .riga .cosa strong { font-weight: 500; }
 .riga .cosa em { display: block; font-style: normal; color: var(--tenue); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

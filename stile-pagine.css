@@ -117,6 +117,7 @@ section[aria-labelledby] { scroll-margin-top: 2rem; }
 .torneo .quando { font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--area); margin: 0 0 .3rem; }
 .torneo .quando.in-corso { color: var(--vivo); }
 .torneo .collegamenti { margin: .5rem 0 0; }
+.torneo .in-italia { display: inline-block; margin-left: .5rem; padding: .12rem .5rem; background: var(--area); color: #fff; font-family: var(--sans); font-size: .68rem; font-weight: 600; letter-spacing: .06em; vertical-align: middle; white-space: nowrap; }
 
 @media (max-width: 640px) {
   .contenuto { padding-top: 1.4rem; }

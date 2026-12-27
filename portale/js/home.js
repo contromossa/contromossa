@@ -186,25 +186,13 @@
     aggiornaNastro();
   }
 
-  // ------------------------------------------------ tornei del mondo in diretta (Lichess)
-  async function mondo() {
-    var box = $('mondo');
-    if (!box) return;
+  // ------------------------------------------------ se in apertura c'è un grande evento, cerco la sua diretta su Lichess
+  async function direttaEvento() {
+    if (!document.querySelector('.copertina.evento:not([hidden])')) return;
     try {
       var res = await fetch('/api/broadcasts');
-      if (!res.ok) throw new Error('http ' + res.status);
-      var items = ((await res.json()).items || []).filter(function (b) { return !b.finished; });
-      aperturaDiretta(items);
-      items.sort(function (a, b) { return (b.ongoing ? 1 : 0) - (a.ongoing ? 1 : 0) || (a.startsAt || 0) - (b.startsAt || 0); });
-      if (!items.length) { box.innerHTML = '<li class="riga riga-nota">Nessun torneo in diretta su Lichess in questo momento.</li>'; return; }
-      box.innerHTML = items.slice(0, 5).map(function (b) {
-        var url = /^https:\/\/lichess\.org\//.test(b.url || '') ? b.url : '';
-        var quando = b.ongoing ? 'In corso' : (b.startsAt ? bcDate(b.startsAt, false) : '');
-        return riga(b.name, b.location || b.round || 'Lichess', quando, b.ongoing, url);
-      }).join('');
-    } catch (err) {
-      box.innerHTML = '<li class="riga riga-nota">Elenco non disponibile al momento.</li>';
-    }
+      if (res.ok) aperturaDiretta(((await res.json()).items || []).filter(function (b) { return !b.finished; }));
+    } catch (err) { /* resta il collegamento scritto nella pagina */ }
   }
 
   // ------------------------------------------------ classifica FIDE (i primi cinque)
@@ -307,6 +295,6 @@
     box.innerHTML = h;
   }
 
-  function avvia() { apertura(); scacchieraVuota(); appuntamenti(); mondo(); fide(); oggiDidattica(); }
+  function avvia() { apertura(); scacchieraVuota(); appuntamenti(); direttaEvento(); fide(); oggiDidattica(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
 })();

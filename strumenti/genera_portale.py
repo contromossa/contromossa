@@ -450,6 +450,16 @@ def fine_articolo(iso, eventi):
     return giorno
 
 
+def grandi_tornei():
+    """Le righe della pagina iniziale: i tornei non ancora finiti. Se ne vedono quattro; quali, lo decide portale/js/grandi.js."""
+    tornei = sorted(json.loads(leggi('contenuti/grandi-tornei.json'))['tornei'], key=lambda t: (t['dal'], t['al']))
+    return ''.join(
+        f'<li class="riga" data-dal="{t["dal"]}" data-al="{t["al"]}"{" hidden" if i >= 4 else ""}>'
+        f'<a class="cosa" href="/grandi-tornei/#{G.slug(t["nome"])}-{t["dal"][:4]}"><strong>{e(t["nome"])}</strong>'
+        f'<em>{e(t["citta"] or "Sede da confermare")} · {e(G.periodo(t["dal"], t["al"], anno=False))}</em></a><span class="quando"></span></li>'
+        for i, t in enumerate(x for x in tornei if x['al'] >= G.OGGI))
+
+
 def nostri_contenuti():
     podcast = sorted(json.loads(leggi('contenuti/podcast.json')), key=lambda p: p['data'], reverse=True)
     pods = [{'titolo': p['titolo'], 'testo': p.get('descrizione', ''), 'durata': p.get('durata', ''),
@@ -588,7 +598,7 @@ def scrivi_home(ld):
         f'<p>{e(G.corto(a["testo"], 150))}</p><span class="vai">Leggi l\'articolo →</span></a>'
         for a in arts[:3])
     scripts = ''.join(f'  <script src="/portale/js/{n}.js?v={versione(f"portale/js/{n}.js")}"></script>\n'
-                      for n in ('chess', 'nucleo1', 'nucleo2', 'rivista', 'home'))
+                      for n in ('chess', 'nucleo1', 'nucleo2', 'rivista', 'grandi', 'home'))
     testo = f'''<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -643,9 +653,9 @@ def scrivi_home(ld):
         <div><span class="etichetta col-titolo">Prossimi appuntamenti</span>
           <ol id="appuntamenti"><li class="riga riga-nota">Carico gli appuntamenti…</li></ol>
           <a class="altri" href="/tornei/">Tutti i tornei in Italia →</a></div>
-        <div><span class="etichetta col-titolo">In diretta dal mondo</span>
-          <ol id="mondo"><li class="riga riga-nota">Carico i tornei…</li></ol>
-          <a class="altri" href="/dirette/#diretta-mondo">Segui i tornei su Lichess →</a></div>
+        <div><span class="etichetta col-titolo">I grandi tornei</span>
+          <ol id="grandi">{grandi_tornei()}</ol>
+          <a class="altri" href="/grandi-tornei/">Tutti i grandi tornei →</a></div>
         <div><span class="etichetta col-titolo">Classifica FIDE</span>
           <ol id="fide"><li class="riga riga-nota">Carico la classifica…</li></ol>
           <a class="altri" href="/classifiche/">Tutte le classifiche →</a></div>

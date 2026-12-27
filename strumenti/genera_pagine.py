@@ -533,6 +533,78 @@ def genera_giocatori():
 # Cloudflare Pages la mostra, con codice 404, per ogni indirizzo che non esiste.
 # Senza questo file mostrerebbe la pagina iniziale con codice 200, e Google vedrebbe tante copie della stessa pagina.
 
+def periodo(dal, al, anno=True):
+    """«15–31 gennaio 2027», «23 aprile – 3 maggio 2027». Il primo del mese si scrive «1°»."""
+    g = lambda iso: '1°' if iso[8:] == '01' else str(int(iso[8:]))
+    m = lambda iso: MESI[int(iso[5:7]) - 1]
+    testo = f'{g(dal)}–{g(al)} {m(al)}' if dal[:7] == al[:7] else f'{g(dal)} {m(dal)} – {g(al)} {m(al)}'
+    return testo + (f' {al[:4]}' if anno else '')
+
+
+def dove_torneo(t):
+    citta = t['citta'] + (f" ({t['luogo']})" if t.get('luogo') else '')
+    return ', '.join(x for x in (citta, t['paese']) if x) or 'Sede da confermare'
+
+
+def genera_grandi_tornei():
+    """La pagina /grandi-tornei/. Le date sono scritte qui; «In corso» e «Tra 19 giorni» li calcola portale/js/grandi.js."""
+    import genera_portale as P
+    with open(os.path.join(RADICE, 'contenuti', 'grandi-tornei.json'), encoding='utf-8') as f:
+        d = json.load(f)
+    tornei = sorted(d['tornei'], key=lambda t: (t['dal'], t['al']))
+    for t in tornei:
+        if not t['dal'] <= t['al']:
+            raise SystemExit(f"contenuti/grandi-tornei.json: date al contrario in «{t['nome']}»")
+
+    def scheda(t):
+        link = []
+        if t.get('sito'):
+            link.append(f'<a href="{e(t["sito"])}" target="_blank" rel="noopener noreferrer">Sito del torneo</a>')
+        if t.get('articolo'):
+            link.append(f'<a href="{e(t["articolo"]["url"])}">{e(t["articolo"]["testo"])}</a>')
+        italia = ' <span class="in-italia">In Italia</span>' if t['codice'] == 'IT' else ''
+        return (f'<li class="scheda torneo" id="{slug(t["nome"])}-{t["dal"][:4]}" data-dal="{t["dal"]}" data-al="{t["al"]}" data-diretta="{e(t.get("diretta", ""))}">'
+                f'<p class="quando"><span class="stato"></span>{e(periodo(t["dal"], t["al"]))}</p>'
+                f'<h3>{e(t["nome"])}{italia}</h3>'
+                f'<p>{e(dove_torneo(t))}</p>'
+                f'<p>{e(t.get("vincitore") or t["testo"])}</p>'
+                + (f'<p>In gara per l\'Italia: {e(t["italiani"])}.</p>' if t.get('italiani') and not t.get('vincitore') else '')
+                + (f'<p class="collegamenti">{" · ".join(link)}</p>' if link else '') + '</li>')
+
+    arrivo = [t for t in tornei if t['al'] >= OGGI]
+    giocati = [t for t in reversed(tornei) if t['al'] < OGGI]
+    corpo = ('<h1>I grandi tornei di scacchi</h1>'
+             '<p class="sommario">I Mondiali, gli Europei e i tornei dei più forti, in ordine di data: quando si gioca, dove, chi ha vinto. '
+             'Quelli in Italia sono segnalati.</p>'
+             f'<p class="meta-riga">Date controllate il {data_it(d["controllato"])}.</p>'
+             '<section aria-labelledby="t-arrivo"><h2 id="t-arrivo">In corso e in arrivo</h2>'
+             f'<ul class="elenco" id="in-arrivo">{"".join(scheda(t) for t in arrivo)}</ul></section>'
+             '<section aria-labelledby="t-attesa"><h2 id="t-attesa">In attesa di una data</h2><ul class="elenco">'
+             + ''.join(f'<li class="scheda torneo"><h3>{e(t["nome"])}</h3><p>{e(t["testo"])}</p></li>' for t in d['senza_data'])
+             + '</ul></section>'
+             '<section aria-labelledby="t-giocati"><h2 id="t-giocati">Già giocati</h2>'
+             f'<ul class="elenco" id="giocati">{"".join(scheda(t) for t in giocati)}</ul></section>'
+             '<div class="riquadro"><p class="fonte">Fonti: siti ufficiali dei tornei, Federazione internazionale, Unione scacchistica europea, '
+             '<a href="https://en.chessbase.com/post/chess-calendar-2027" target="_blank" rel="noopener noreferrer">calendario di ChessBase</a>. '
+             'Le date possono cambiare: prima di partire controllate il sito del torneo.</p>'
+             '<p class="fonte">Cercate un torneo da giocare? Ci sono <a href="/tornei/">i tornei di questa settimana in Italia</a>.</p></div>'
+             f'<script src="/portale/js/grandi.js?v={P.versione("portale/js/grandi.js")}" defer></script>')
+    dati = {
+        '@context': 'https://schema.org', '@type': 'ItemList', 'name': 'I grandi tornei di scacchi',
+        'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': {
+            '@type': 'Event', 'name': f"{t['nome']} {t['al'][:4]}", 'startDate': t['dal'], 'endDate': t['al'],
+            'description': t['testo'],
+            'eventStatus': 'https://schema.org/EventScheduled',
+            'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
+            'location': {'@type': 'Place', 'name': t['citta'],
+                         'address': {'@type': 'PostalAddress', 'addressLocality': t['citta'], 'addressCountry': t['codice']}},
+            **({'url': t['sito']} if t.get('sito') else {})}}
+            for i, t in enumerate(x for x in arrivo if x['citta'])]}
+    pagina('grandi-tornei/', 'I grandi tornei di scacchi del 2027: date e sedi | Contromossa',
+           'Il calendario dei grandi tornei di scacchi del 2027: Mondiali, Europei, Tata Steel, Grand Swiss. Date, sedi e vincitori.',
+           corpo, dati, data=d['controllato'], briciole=[('Contromossa', ''), ('Grandi tornei', 'grandi-tornei/')])
+
+
 def genera_404():
     corpo = ('<h1>Pagina non trovata</h1>'
              '<p class="sommario">L\'indirizzo che hai aperto non esiste, oppure la pagina è stata spostata.</p>'
@@ -599,6 +671,7 @@ if __name__ == '__main__':
     genera_quiz()
     genera_podcast()
     n = genera_giocatori()
+    genera_grandi_tornei()
     genera_404()
     import genera_portale  # pagina iniziale e pagine Dirette, Classifiche, Partite, Impara, Risorse
     PAGINE.extend(genera_portale.genera())
