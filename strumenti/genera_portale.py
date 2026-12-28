@@ -40,9 +40,13 @@ def leggi(percorso):
         return f.read()
 
 
+# Se Cloudflare conserva una copia vecchia di un file, cambiare questo numero dà a tutti i file un indirizzo nuovo.
+SERIE = b'2'
+
+
 def versione(percorso):
     """Un'impronta breve del file: cambia quando il file cambia, così i telefoni non tengono la copia vecchia."""
-    return hashlib.md5(open(os.path.join(RADICE, percorso), 'rb').read()).hexdigest()[:8]
+    return hashlib.md5(open(os.path.join(RADICE, percorso), 'rb').read() + SERIE).hexdigest()[:8]
 
 
 def sezione(nome):
