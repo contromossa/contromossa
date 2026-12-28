@@ -500,7 +500,6 @@ def piede_rivista():
         {colonne}
         <div><h2>Seguici</h2><ul>
           <li><a href="{YOUTUBE_NOSTRO}" target="_blank" rel="noopener">YouTube</a></li>
-          <li><a href="https://www.instagram.com/contromossa.it" target="_blank" rel="noopener">Instagram</a></li>
           <li><a href="https://www.tiktok.com/@contromossa" target="_blank" rel="noopener">TikTok</a></li>
           <li><a href="https://www.twitch.tv/contromossait" target="_blank" rel="noopener">Twitch</a></li>
           <li><a href="{SPOTIFY_SHOW}" target="_blank" rel="noopener">Spotify</a></li>

@@ -36,7 +36,6 @@ OGGI = datetime.date.today().isoformat()
 IMMAGINE = SITO + '/icone/anteprima.png'
 
 YOUTUBE = 'https://www.youtube.com/@contromossa.scacchi'
-INSTAGRAM = 'https://www.instagram.com/contromossa.it'
 TIKTOK = 'https://www.tiktok.com/@contromossa'
 SPOTIFY = 'https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG'
 
