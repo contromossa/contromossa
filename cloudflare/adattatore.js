@@ -22,7 +22,7 @@ export async function esegui(ctx, carica) {
       path: url.pathname,
       queryStringParameters: Object.fromEntries(url.searchParams),
       headers: Object.fromEntries(ctx.request.headers),
-    });
+    }, { waitUntil: (lavoro) => ctx.waitUntil(lavoro) });
     const headers = new Headers(r.headers || {});
     headers.delete('Netlify-CDN-Cache-Control');
     return new Response(r.body, { status: r.statusCode || 200, headers });

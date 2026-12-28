@@ -14,6 +14,7 @@ Si lancia da genera_pagine.py (python3 strumenti/genera_pagine.py), che prepara 
 Le pagine scritte da questo programma (index.html, dirette/, classifiche/, partite/, impara/, notizie/) non vanno
 modificate a mano: si cambia il blocco o questo programma e si rilancia.
 """
+import datetime
 import hashlib
 import html
 import json
@@ -422,6 +423,43 @@ SPOTIFY_SHOW = 'https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG'
 YOUTUBE_NOSTRO = 'https://www.youtube.com/@contromossa.scacchi'
 
 
+GIORNI_APERTURA = 4   # per quanti giorni un articolo resta in apertura nella pagina iniziale
+GIORNI_PREAVVISO = 60  # i grandi eventi di contenuti/eventi.json entrano nella pagina, nascosti, con questo anticipo
+
+
+def giorno_dopo(iso, n=1):
+    return (datetime.date.fromisoformat(iso) + datetime.timedelta(days=n)).isoformat()
+
+
+def eventi_in_apertura():
+    """I grandi eventi da mettere in apertura: «dal» e «al» sono i giorni in cui il riquadro si vede, compresi."""
+    ev = sorted(json.loads(leggi('contenuti/eventi.json')), key=lambda x: x['dal'])
+    for x in ev:
+        if not x['dal'] <= x['al']:
+            raise SystemExit(f"contenuti/eventi.json: date al contrario in «{x['titolo']}»")
+    return ev
+
+
+def fine_articolo(iso, eventi):
+    """Primo giorno in cui l'articolo non è più in apertura. I giorni occupati da un grande evento non contano."""
+    giorno, visti = iso, 0
+    while visti < GIORNI_APERTURA:
+        if not any(x['dal'] <= giorno <= x['al'] for x in eventi):
+            visti += 1
+        giorno = giorno_dopo(giorno)
+    return giorno
+
+
+def grandi_tornei():
+    """Le righe della pagina iniziale: i tornei non ancora finiti. Se ne vedono quattro; quali, lo decide portale/js/grandi.js."""
+    tornei = sorted(json.loads(leggi('contenuti/grandi-tornei.json'))['tornei'], key=lambda t: (t['dal'], t['al']))
+    return ''.join(
+        f'<li class="riga" data-dal="{t["dal"]}" data-al="{t["al"]}"{" hidden" if i >= 4 else ""}>'
+        f'<a class="cosa" href="/grandi-tornei/#{G.slug(t["nome"])}-{t["dal"][:4]}"><strong>{e(t["nome"])}</strong>'
+        f'<em>{e(t["citta"] or "Sede da confermare")} · {e(G.periodo(t["dal"], t["al"], anno=False))}</em></a><span class="quando"></span></li>'
+        for i, t in enumerate(x for x in tornei if x['al'] >= G.OGGI))
+
+
 def nostri_contenuti():
     podcast = sorted(json.loads(leggi('contenuti/podcast.json')), key=lambda p: p['data'], reverse=True)
     pods = [{'titolo': p['titolo'], 'testo': p.get('descrizione', ''), 'durata': p.get('durata', ''),
@@ -431,7 +469,7 @@ def nostri_contenuti():
     for nome in sorted(json.loads(leggi('articoli/indice.json')), key=lambda n: date.get(n, ''), reverse=True):
         meta, _ = G.leggi_articolo(nome)
         arts.append({'titolo': meta['titolo'], 'testo': meta.get('riassunto', ''), 'etichetta': meta.get('etichetta', 'Articolo'),
-                     'url': f'/articoli/{nome[:-3]}/', 'data': G.data_it(date.get(nome, G.OGGI))})
+                     'url': f'/articoli/{nome[:-3]}/', 'data': G.data_it(date.get(nome, G.OGGI)), 'iso': date.get(nome, G.OGGI)})
     quiz = sorted(json.loads(leggi('contenuti/quiz-elenco.json')), key=lambda q: q['data'], reverse=True)[0]
     dq = json.loads(leggi(quiz['file']))
     q = {'titolo': dq['titolo'], 'testo': G.corto(dq.get('introduzione', ''), 130), 'url': f'/quiz/{G.slug(dq["titolo"])}/'}
@@ -517,7 +555,39 @@ def piede_rivista():
 def scrivi_home(ld):
     pods, arts, q = nostri_contenuti()
     n_partite = f"{json.loads(leggi('archivio/info.json'))['partite']:,}".replace(',', '.')
+    # In apertura: un grande evento in corso (contenuti/eventi.json); altrimenti l'ultimo articolo, ma solo per
+    # GIORNI_APERTURA giorni; altrimenti i tornei della settimana. Se la pagina non viene rigenerata, lo scambio
+    # lo fa portale/js/home.js.
     a0 = arts[0]
+    eventi = eventi_in_apertura()
+    fino = fine_articolo(a0['iso'], eventi)
+    recente = G.OGGI < fino
+    in_corso = next((x for x in eventi if x['dal'] <= G.OGGI <= x['al']), None)
+    copertina = f'''<a class="copertina tornei" id="apertura-tornei" href="/tornei/"{' hidden' if recente or in_corso else ''}>
+        <span class="occhiello">Tornei in Italia</span>
+        <h2 id="apertura-tornei-titolo">Dove si gioca questa settimana in Italia</h2>
+        <p id="apertura-tornei-testo">I tornei di scacchi regione per regione: la città, il tempo di gioco e il bando, anche per i prossimi tre mesi.</p>
+        <span class="firma">Dal calendario della Federscacchi, aggiornato ogni giorno</span>
+        <span class="bottone">Trova il torneo vicino a te →</span>
+      </a>'''
+    if recente:
+        copertina = f'''<a class="copertina" id="apertura-articolo" data-fino="{fino}" href="{a0['url']}"{' hidden' if in_corso else ''}>
+        <span class="occhiello">{e(a0['etichetta'])}</span>
+        <h2>{e(a0['titolo'])}</h2>
+        <p>{e(G.corto(a0['testo'], 190))}</p>
+        <span class="firma">Articolo di Contromossa · {e(a0['data'])}</span>
+        <span class="bottone">Leggi l'articolo →</span>
+      </a>
+      ''' + copertina
+    for x in reversed([x for x in eventi if G.OGGI <= x['al'] and x['dal'] <= giorno_dopo(G.OGGI, GIORNI_PREAVVISO)]):
+        copertina = f'''<a class="copertina evento" data-dal="{x['dal']}" data-fino="{giorno_dopo(x['al'])}" data-diretta="{e(x.get('diretta', ''))}" href="{e(x['link'])}"{'' if x is in_corso else ' hidden'}>
+        <span class="occhiello">{e(x['occhiello'])}</span>
+        <h2>{e(x['titolo'])}</h2>
+        <p>{e(x['testo'])}</p>
+        <span class="firma">{e(x['nota'])}</span>
+        <span class="bottone">{e(x['bottone'])} →</span>
+      </a>
+      ''' + copertina
     p0 = pods[0]
     episodi = ''.join(
         f'<a class="ep" href="{p["url"]}"><span>{i:02d}</span>{e(p["titolo"])}<em>{e(p["durata"]) or "Ascolta"}</em></a>'
@@ -527,7 +597,7 @@ def scrivi_home(ld):
         f'<p>{e(G.corto(a["testo"], 150))}</p><span class="vai">Leggi l\'articolo →</span></a>'
         for a in arts[:3])
     scripts = ''.join(f'  <script src="/portale/js/{n}.js?v={versione(f"portale/js/{n}.js")}"></script>\n'
-                      for n in ('chess', 'nucleo1', 'nucleo2', 'rivista', 'home'))
+                      for n in ('chess', 'nucleo1', 'nucleo2', 'rivista', 'grandi', 'home'))
     testo = f'''<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -568,13 +638,7 @@ def scrivi_home(ld):
 
   <main class="wrap">
     <section class="apertura" aria-label="In primo piano">
-      <a class="copertina" href="{a0['url']}">
-        <span class="occhiello">{e(a0['etichetta'])}</span>
-        <h2>{e(a0['titolo'])}</h2>
-        <p>{e(G.corto(a0['testo'], 190))}</p>
-        <span class="firma">Articolo di Contromossa · {e(a0['data'])}</span>
-        <span class="bottone">Leggi l'articolo →</span>
-      </a>
+      {copertina}
       <aside class="diretta" aria-labelledby="diretta-titolo">
         <div class="testa"><h2 id="diretta-titolo">In onda adesso</h2><span class="etichetta conta" id="diretta-conta"></span></div>
         <div id="live-hub-grid"><p class="vuoto">Controllo chi è in onda…</p></div>
@@ -588,9 +652,9 @@ def scrivi_home(ld):
         <div><span class="etichetta col-titolo">Prossimi appuntamenti</span>
           <ol id="appuntamenti"><li class="riga riga-nota">Carico gli appuntamenti…</li></ol>
           <a class="altri" href="/tornei/">Tutti i tornei in Italia →</a></div>
-        <div><span class="etichetta col-titolo">In diretta dal mondo</span>
-          <ol id="mondo"><li class="riga riga-nota">Carico i tornei…</li></ol>
-          <a class="altri" href="/dirette/#diretta-mondo">Segui i tornei su Lichess →</a></div>
+        <div><span class="etichetta col-titolo">I grandi tornei</span>
+          <ol id="grandi">{grandi_tornei()}</ol>
+          <a class="altri" href="/grandi-tornei/">Tutti i grandi tornei →</a></div>
         <div><span class="etichetta col-titolo">Classifica FIDE</span>
           <ol id="fide"><li class="riga riga-nota">Carico la classifica…</li></ol>
           <a class="altri" href="/classifiche/">Tutte le classifiche →</a></div>

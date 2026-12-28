@@ -61,6 +61,60 @@ def apri_testo(percorso):
                 yield decodifica(riga)
 
 
+# Partite che la fonte attribuisce a un campione ma sono di un omonimo.
+# Edward Lasker (1885–1981) ed Emanuel Lasker (1868–1941) giocarono negli stessi anni:
+# qui ci sono gli eventi di Edward, controllati sulle raccolte di PGN Mentor e, per il 1911,
+# il 1913 e Chicago 1926, su chessgames.com e sulle Chess Notes di Edward Winter.
+EVENTI_EDWARD = {
+    (1908, 'duesseldorf'), (1910, 'hamburg'), (1911, 'berlin-vienna'), (1912, 'london'),
+    (1913, 'paris mt'), (1913, 'london'), (1913, 'scheveningen'), (1915, 'new york'),
+    (1918, 'chicago'), (1922, 'louisville'), (1922, 'new york'), (1923, 'usa-ch'),
+    (1926, 'chicago'), (1926, 'lake hopatcong'), (1927, 'chicago'), (1928, 'bradley beach'),
+    (1931, 'new york'),
+}
+# New York 1924: c'erano tutti e due. Le partite di Edward, per colore, avversario e apertura.
+NEW_YORK_1924_EDWARD = {
+    'White': {'alekhine a': 'C78', 'bogoljubow e': 'C41', 'capablanca j': 'B27', 'janowski d': 'A50', 'maroczy g': 'B08',
+              'marshall f': 'C42', 'reti r': 'C97', 'tartakower s': 'D48', 'yates f': 'A48'},
+    'Black': {'alekhine a': 'E76', 'bogoljubow e': 'C60', 'capablanca j': 'D52', 'janowski d': 'D00', 'maroczy g': 'D38',
+              'marshall f': 'D00', 'reti r': 'A13', 'tartakower s': 'C45', 'yates f': 'C91'},
+}
+
+
+def di_edward_lasker(tags, lato):
+    a = anno(tags) or 0
+    luogo = (tags.get('Event', '') + ' ' + tags.get('Site', '')).lower()
+    if a == 1924 and 'new york' in luogo:
+        altro = chiave_nome(tags.get('Black' if lato == 'White' else 'White', ''))
+        return NEW_YORK_1924_EDWARD[lato].get(altro) == tags.get('ECO', '')
+    # Emanuel morì l'11 gennaio 1941
+    return a >= 1941 or any(a == x and evento in luogo for x, evento in EVENTI_EDWARD)
+
+
+# giocatore -> (quando la partita è dell'omonimo, nome dell'omonimo)
+OMONIMI = {
+    # Bobby Fischer non giocò tornei dopo il 1972, a parte la rivincita con Spassky del 1992
+    'fischer r': (lambda t, lato: (anno(t) or 0) > 1972 and anno(t) != 1992, 'Fischer'),
+    'lasker e': (di_edward_lasker, 'Lasker, Edward'),
+    # il campione del mondo morì nel 1984; l'altro Tigran Petrosian, armeno, è nato nel 1984
+    'petrosian t': (lambda t, lato: (anno(t) or 0) > 1984, 'Petrosian, Tigran L'),
+    # la partita del 1912 con Alekhine è del padre del campione del mondo, nato nel 1921
+    'smyslov v': (lambda t, lato: 0 < (anno(t) or 0) < 1930, 'Smyslov, Vasily Osipovich'),
+}
+# nomi che hanno cognome e iniziale di un campione ma vanno tenuti separati
+DISTINTI = {'lasker edward', 'petrosian tigran l', 'smyslov vasily osipovich'}
+
+
+def correggi(tags):
+    nuovi = {}
+    for lato in ('White', 'Black'):
+        regola = OMONIMI.get(chiave_nome(tags.get(lato, '')))
+        if regola and regola[0](tags, lato):
+            nuovi[lato] = regola[1]
+    tags.update(nuovi)
+    return tags
+
+
 def leggi_partite(percorso):
     """Restituisce (intestazioni, testo delle mosse) per ogni partita, senza controllarle."""
     tags, mosse, in_mosse = {}, [], False
@@ -68,7 +122,7 @@ def leggi_partite(percorso):
         s = riga.strip()
         if s.startswith('[') and s.endswith(']'):
             if in_mosse:
-                yield tags, ' '.join(mosse)
+                yield correggi(tags), ' '.join(mosse)
                 tags, mosse, in_mosse = {}, [], False
             m = TAG_RE.match(s)
             if m:
@@ -77,7 +131,7 @@ def leggi_partite(percorso):
             in_mosse = True
             mosse.append(s)
     if tags or mosse:
-        yield tags, ' '.join(mosse)
+        yield correggi(tags), ' '.join(mosse)
 
 
 def pulisci_mosse(testo):
@@ -113,6 +167,9 @@ def chiave_nome(nome):
         parti = n.split(' ')
         cognome, nomi = (parti[-1], ' '.join(parti[:-1])) if len(parti) > 1 else (n, '')
     cognome = re.sub(r'[^a-z\- ]', '', cognome).strip()
+    intero = cognome + ' ' + re.sub(r'[^a-z ]', '', nomi).strip()
+    if intero in DISTINTI:
+        return intero
     iniziale = re.sub(r'[^a-z]', '', nomi)[:1]
     return (cognome + (' ' + iniziale if iniziale else '')).strip()
 

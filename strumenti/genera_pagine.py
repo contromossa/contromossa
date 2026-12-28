@@ -58,7 +58,33 @@ ECO = [('A00', 'A00', 'Aperture irregolari'), ('A01', 'A01', 'Apertura Larsen'),
        ('E11', 'E11', 'Difesa Bogo-Indiana'), ('E12', 'E19', 'Difesa Ovest-Indiana'), ('E20', 'E59', 'Difesa Nimzo-Indiana'),
        ('E60', 'E99', 'Difesa Est-Indiana')]
 
+# Le regioni con una pagina propria in /tornei/<regione>/ (functions/tornei/[regione].js): nome, nome con la preposizione
+# e numeri della regione nel modulo di ricerca della Federscacchi (Trentino e Alto Adige lì sono separati)
+REGIONI = [
+    ('Abruzzo', 'in Abruzzo', ['1']),
+    ('Basilicata', 'in Basilicata', ['2']),
+    ('Calabria', 'in Calabria', ['3']),
+    ('Campania', 'in Campania', ['4']),
+    ('Emilia-Romagna', 'in Emilia-Romagna', ['5']),
+    ('Friuli-Venezia Giulia', 'in Friuli-Venezia Giulia', ['6']),
+    ('Lazio', 'nel Lazio', ['7']),
+    ('Liguria', 'in Liguria', ['8']),
+    ('Lombardia', 'in Lombardia', ['9']),
+    ('Marche', 'nelle Marche', ['10']),
+    ('Molise', 'in Molise', ['11']),
+    ('Piemonte', 'in Piemonte', ['12']),
+    ('Puglia', 'in Puglia', ['13']),
+    ('Sardegna', 'in Sardegna', ['14']),
+    ('Sicilia', 'in Sicilia', ['15']),
+    ('Toscana', 'in Toscana', ['17']),
+    ('Trentino-Alto Adige', 'in Trentino-Alto Adige', ['16', '21']),
+    ('Umbria', 'in Umbria', ['18']),
+    ("Valle d'Aosta", "in Valle d'Aosta", ['19']),
+    ('Veneto', 'in Veneto', ['20']),
+]
+
 PAGINE = []  # (indirizzo, data) per la mappa del sito
+ARTICOLI_DI = defaultdict(list)  # nome del giocatore -> [(indirizzo, titolo)] degli articoli che lo nominano
 
 
 def e(t):
@@ -210,7 +236,35 @@ def blocco_html(b):
     return '<p>' + e(' '.join(r.strip() for r in righe)) + '</p>'
 
 
+def leggi_giocatori():
+    """Le righe di giocatori_famosi.txt: (nome nell'archivio, nome mostrato, nota)."""
+    scelti = []
+    for riga in open(os.path.join(RADICE, 'strumenti', 'giocatori_famosi.txt'), encoding='utf-8'):
+        riga = riga.strip()
+        if riga and not riga.startswith('#'):
+            parti = [x.strip() for x in riga.split('|')]
+            scelti.append((parti[0], parti[1], parti[2] if len(parti) > 2 else ''))
+    return scelti
+
+
+def collega_giocatori(blocchi, giocatori):
+    """Trasforma in collegamento la prima volta che un giocatore compare con nome e cognome (non nei titoli)."""
+    trovati = []
+    for mostra in giocatori:
+        for i, b in enumerate(blocchi):
+            if b.startswith('<h2>'):
+                continue
+            nuovo, n = re.subn(r'(?<!\w)' + re.escape(e(mostra)) + r'(?!\w)',
+                               lambda m: f'<a href="/giocatori/{slug(mostra)}/">{m.group(0)}</a>', b, count=1)
+            if n:
+                blocchi[i] = nuovo
+                trovati.append(mostra)
+                break
+    return blocchi, trovati
+
+
 def genera_articoli():
+    giocatori = [mostra for _, mostra, _ in leggi_giocatori()]
     indice = json.load(open(os.path.join(RADICE, 'articoli', 'indice.json'), encoding='utf-8'))
     date = {}
     p_date = os.path.join(RADICE, 'articoli', 'date.json')
@@ -225,10 +279,13 @@ def genera_articoli():
         riassunto = meta.get('riassunto', '')
         parole = sum(len(b.split()) for b in blocchi)
         minuti = max(1, round(parole / 220))
+        testo, nominati = collega_giocatori([blocco_html(b) for b in blocchi], giocatori)
+        for mostra in nominati:
+            ARTICOLI_DI[mostra].append((f'/articoli/{s}/', titolo))
         corpo = (f'<article class="articolo">\n<p class="etichetta">{e(meta.get("etichetta", "Articolo"))}</p>\n'
                  f'<h1>{e(titolo)}</h1>\n<p class="sommario">{e(riassunto)}</p>\n'
                  f'<p class="meta-riga">{e(meta.get("fonte", "Contromossascacchi.it"))} · {data_it(data)} · lettura di circa {minuti} minuti</p>\n'
-                 + '\n'.join(blocco_html(b) for b in blocchi) +
+                 + '\n'.join(testo) +
                  '\n</article>\n<aside class="riquadro"><p>Altri contenuti: <a href="/articoli/">tutti gli articoli</a>, '
                  '<a href="/quiz/">i quiz</a>, <a href="/podcast/">i podcast</a> e le <a href="/giocatori/">partite dei grandi campioni</a>.</p></aside>')
         dati = {'@context': 'https://schema.org', '@type': 'Article', 'headline': titolo[:110], 'description': riassunto,
@@ -356,12 +413,7 @@ def genera_giocatori():
     info = json.load(open(os.path.join(RADICE, 'archivio', 'info.json'), encoding='utf-8'))
     tutti = {x[0]: x for x in json.load(open(os.path.join(RADICE, 'archivio', 'giocatori.json'), encoding='utf-8'))}
     scelti = []
-    for riga in open(os.path.join(RADICE, 'strumenti', 'giocatori_famosi.txt'), encoding='utf-8'):
-        riga = riga.strip()
-        if not riga or riga.startswith('#'):
-            continue
-        parti = [x.strip() for x in riga.split('|')]
-        nome, mostra, nota = parti[0], parti[1], (parti[2] if len(parti) > 2 else '')
+    for nome, mostra, nota in leggi_giocatori():
         if nome not in tutti:
             print('ATTENZIONE: non trovato nell\'archivio:', nome)
             continue
@@ -423,6 +475,10 @@ def genera_giocatori():
         if grandi:
             frase_grandi = ('<p>Tra gli avversari ci sono altri grandi del sito: ' +
                             ', '.join(f'<a href="/giocatori/{slugs[a]}/">{e(nomi_scelti[a])}</a>' for a, _ in grandi) + '.</p>')
+        articoli_html = ''
+        if ARTICOLI_DI[mostra]:
+            articoli_html = ('<h2>Negli articoli di Contromossa</h2><ul>' +
+                             ''.join(f'<li><a href="{e(u)}">{e(t)}</a></li>' for u, t in ARTICOLI_DI[mostra]) + '</ul>')
         nota_html = f'<p class="nota">{e(nota)}</p>' if nota else ''
         periodo = f'dal {y0} al {y1}' if y0 != y1 else f'nel {y0}'
         # (le migliaia si scrivono con il punto, all'italiana)
@@ -441,7 +497,7 @@ def genera_giocatori():
                  + (f'<p>Con il Nero: {e(", ".join(ap_n))}.</p>' if ap_n else '')
                  + f'<h2>Gli avversari più affrontati</h2><div class="tabella"><table><thead><tr><th scope="col">Avversario</th><th scope="col">Partite</th>'
                  f'<th scope="col">Vinte</th><th scope="col">Patte</th><th scope="col">Perse</th><th scope="col"><span class="nascosto">Collegamento</span></th></tr></thead><tbody>{righe_avv}</tbody></table></div>'
-                 + frase_grandi +
+                 + frase_grandi + articoli_html +
                  f'<p class="fonte">I numeri valgono per le partite presenti nell\'archivio, non per tutta la carriera. '
                  f'Fonte: <a href="{e(info["fonte_url"])}">Chess Database</a> di Ana Schaigorodsky (Figshare, 2016), licenza CC BY 4.0, '
                  f'selezionato e ripulito da Contromossa.</p>'
@@ -476,6 +532,78 @@ def genera_giocatori():
 # Cloudflare Pages la mostra, con codice 404, per ogni indirizzo che non esiste.
 # Senza questo file mostrerebbe la pagina iniziale con codice 200, e Google vedrebbe tante copie della stessa pagina.
 
+def periodo(dal, al, anno=True):
+    """«15–31 gennaio 2027», «23 aprile – 3 maggio 2027». Il primo del mese si scrive «1°»."""
+    g = lambda iso: '1°' if iso[8:] == '01' else str(int(iso[8:]))
+    m = lambda iso: MESI[int(iso[5:7]) - 1]
+    testo = f'{g(dal)}–{g(al)} {m(al)}' if dal[:7] == al[:7] else f'{g(dal)} {m(dal)} – {g(al)} {m(al)}'
+    return testo + (f' {al[:4]}' if anno else '')
+
+
+def dove_torneo(t):
+    citta = t['citta'] + (f" ({t['luogo']})" if t.get('luogo') else '')
+    return ', '.join(x for x in (citta, t['paese']) if x) or 'Sede da confermare'
+
+
+def genera_grandi_tornei():
+    """La pagina /grandi-tornei/. Le date sono scritte qui; «In corso» e «Tra 19 giorni» li calcola portale/js/grandi.js."""
+    import genera_portale as P
+    with open(os.path.join(RADICE, 'contenuti', 'grandi-tornei.json'), encoding='utf-8') as f:
+        d = json.load(f)
+    tornei = sorted(d['tornei'], key=lambda t: (t['dal'], t['al']))
+    for t in tornei:
+        if not t['dal'] <= t['al']:
+            raise SystemExit(f"contenuti/grandi-tornei.json: date al contrario in «{t['nome']}»")
+
+    def scheda(t):
+        link = []
+        if t.get('sito'):
+            link.append(f'<a href="{e(t["sito"])}" target="_blank" rel="noopener noreferrer">Sito del torneo</a>')
+        if t.get('articolo'):
+            link.append(f'<a href="{e(t["articolo"]["url"])}">{e(t["articolo"]["testo"])}</a>')
+        italia = ' <span class="in-italia">In Italia</span>' if t['codice'] == 'IT' else ''
+        return (f'<li class="scheda torneo" id="{slug(t["nome"])}-{t["dal"][:4]}" data-dal="{t["dal"]}" data-al="{t["al"]}" data-diretta="{e(t.get("diretta", ""))}">'
+                f'<p class="quando"><span class="stato"></span>{e(periodo(t["dal"], t["al"]))}</p>'
+                f'<h3>{e(t["nome"])}{italia}</h3>'
+                f'<p>{e(dove_torneo(t))}</p>'
+                f'<p>{e(t.get("vincitore") or t["testo"])}</p>'
+                + (f'<p>In gara per l\'Italia: {e(t["italiani"])}.</p>' if t.get('italiani') and not t.get('vincitore') else '')
+                + (f'<p class="collegamenti">{" · ".join(link)}</p>' if link else '') + '</li>')
+
+    arrivo = [t for t in tornei if t['al'] >= OGGI]
+    giocati = [t for t in reversed(tornei) if t['al'] < OGGI]
+    corpo = ('<h1>I grandi tornei di scacchi</h1>'
+             '<p class="sommario">I Mondiali, gli Europei e i tornei dei più forti, in ordine di data: quando si gioca, dove, chi ha vinto. '
+             'Quelli in Italia sono segnalati.</p>'
+             f'<p class="meta-riga">Date controllate il {data_it(d["controllato"])}.</p>'
+             '<section aria-labelledby="t-arrivo"><h2 id="t-arrivo">In corso e in arrivo</h2>'
+             f'<ul class="elenco" id="in-arrivo">{"".join(scheda(t) for t in arrivo)}</ul></section>'
+             '<section aria-labelledby="t-attesa"><h2 id="t-attesa">In attesa di una data</h2><ul class="elenco">'
+             + ''.join(f'<li class="scheda torneo"><h3>{e(t["nome"])}</h3><p>{e(t["testo"])}</p></li>' for t in d['senza_data'])
+             + '</ul></section>'
+             '<section aria-labelledby="t-giocati"><h2 id="t-giocati">Già giocati</h2>'
+             f'<ul class="elenco" id="giocati">{"".join(scheda(t) for t in giocati)}</ul></section>'
+             '<div class="riquadro"><p class="fonte">Fonti: siti ufficiali dei tornei, Federazione internazionale, Unione scacchistica europea, '
+             '<a href="https://en.chessbase.com/post/chess-calendar-2027" target="_blank" rel="noopener noreferrer">calendario di ChessBase</a>. '
+             'Le date possono cambiare: prima di partire controllate il sito del torneo.</p>'
+             '<p class="fonte">Cercate un torneo da giocare? Ci sono <a href="/tornei/">i tornei di questa settimana in Italia</a>.</p></div>'
+             f'<script src="/portale/js/grandi.js?v={P.versione("portale/js/grandi.js")}" defer></script>')
+    dati = {
+        '@context': 'https://schema.org', '@type': 'ItemList', 'name': 'I grandi tornei di scacchi',
+        'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'item': {
+            '@type': 'Event', 'name': f"{t['nome']} {t['al'][:4]}", 'startDate': t['dal'], 'endDate': t['al'],
+            'description': t['testo'],
+            'eventStatus': 'https://schema.org/EventScheduled',
+            'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
+            'location': {'@type': 'Place', 'name': t['citta'],
+                         'address': {'@type': 'PostalAddress', 'addressLocality': t['citta'], 'addressCountry': t['codice']}},
+            **({'url': t['sito']} if t.get('sito') else {})}}
+            for i, t in enumerate(x for x in arrivo if x['citta'])]}
+    pagina('grandi-tornei/', 'I grandi tornei di scacchi del 2027: date e sedi | Contromossa',
+           'Il calendario dei grandi tornei di scacchi del 2027: Mondiali, Europei, Tata Steel, Grand Swiss. Date, sedi e vincitori.',
+           corpo, dati, data=d['controllato'], briciole=[('Contromossa', ''), ('Grandi tornei', 'grandi-tornei/')])
+
+
 def genera_404():
     corpo = ('<h1>Pagina non trovata</h1>'
              '<p class="sommario">L\'indirizzo che hai aperto non esiste, oppure la pagina è stata spostata.</p>'
@@ -507,9 +635,10 @@ def genera_testata_tornei():
                   f'<link rel="stylesheet" href="/stile-pagine.css?v={P.versione("stile-pagine.css")}">'),
         'TESTATA': P.testata_rivista('tornei'),
         'PIEDE': P.piede_rivista() + f'<script src="/portale/js/rivista.js?v={P.versione("portale/js/rivista.js")}"></script>',
+        'REGIONI': [{'slug': slug(n), 'nome': n, 'dove': d, 'codici': c} for n, d, c in REGIONI],
     }
     testo = ('// File scritto da strumenti/genera_pagine.py: non modificarlo a mano.\n'
-             '// Testata, piede e fogli di stile della pagina /tornei/ (functions/tornei/index.js).\n'
+             '// Testata, piede, fogli di stile e regioni delle pagine /tornei/ (functions/tornei).\n'
              + ''.join(f'export const {k} = {json.dumps(v, ensure_ascii=False)};\n' for k, v in parti.items()))
     with open(os.path.join(RADICE, 'cloudflare', 'testata-rivista.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(testo)
@@ -519,6 +648,8 @@ def genera_sitemap():
     righe = [f'<url><loc>{SITO}/</loc><lastmod>{OGGI}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>']
     # pagina dei tornei italiani: la prepara Cloudflare a ogni visita (functions/tornei/index.js), cambia ogni giorno
     righe.append(f'<url><loc>{SITO}/tornei/</loc><lastmod>{OGGI}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>')
+    for nome, _, _ in REGIONI:
+        righe.append(f'<url><loc>{SITO}/tornei/{slug(nome)}/</loc><lastmod>{OGGI}</lastmod><changefreq>daily</changefreq></url>')
     for url, d in PAGINE:
         righe.append(f'<url><loc>{e(url)}</loc><lastmod>{d}</lastmod></url>')
     with open(os.path.join(RADICE, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n') as f:
@@ -539,6 +670,7 @@ if __name__ == '__main__':
     genera_quiz()
     genera_podcast()
     n = genera_giocatori()
+    genera_grandi_tornei()
     genera_404()
     import genera_portale  # pagina iniziale e pagine Dirette, Classifiche, Partite, Impara, Risorse
     PAGINE.extend(genera_portale.genera())

@@ -78,6 +78,9 @@ nav.menu li > a:hover, nav.menu li.attiva > a { color: var(--c); }
   .piede-g { grid-template-columns: 1fr 1fr 1fr; }
   .piede-g > div:first-child { grid-column: 1 / -1; }
 }
+@media (max-width: 1150px) {
+  nav.menu li > a small { display: none; }
+}
 @media (max-width: 900px) {
   nav.menu ul { gap: 28px; }
   nav.menu li > a small { display: none; }

@@ -17,6 +17,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--oro); outline-o
 .apertura { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 40px; padding: 40px 0 48px; border-bottom: 1px solid var(--filo); }
 .copertina { position: relative; overflow: hidden; background: #14110c; color: #f1e9d8; min-height: 470px; display: flex; flex-direction: column; justify-content: flex-end; padding: 40px 44px; isolation: isolate; border-radius: 2px; }
 .copertina::before { content: "♚"; position: absolute; right: -10px; bottom: -60px; font-size: 440px; line-height: 1; color: transparent; -webkit-text-stroke: 1.2px rgba(212, 170, 85, .55); font-family: var(--pezzi); z-index: -1; transition: transform .8s ease; }
+.copertina.tornei::before { content: "♞"; -webkit-text-stroke-color: rgba(212, 170, 85, .3); }
+.copertina.evento::before { content: "♛"; }
+.copertina[hidden] { display: none; }
 .copertina:hover::before { transform: translateY(-10px) rotate(-3deg); }
 .copertina::after { content: ""; position: absolute; inset: 0; z-index: -2;
   background: radial-gradient(120% 80% at 85% 10%, rgba(184, 138, 46, .35), transparent 55%),
@@ -67,6 +70,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--oro); outline-o
 .griglia3 > div:last-child { padding-right: 0; }
 .col-titolo { display: block; color: var(--c); margin-bottom: 4px; }
 .riga { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px dotted var(--filo); font-size: 14px; }
+.riga[hidden] { display: none; }
 .riga .cosa { min-width: 0; }
 .riga .cosa strong { font-weight: 500; }
 .riga .cosa em { display: block; font-style: normal; color: var(--tenue); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
