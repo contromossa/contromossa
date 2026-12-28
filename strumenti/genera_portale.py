@@ -41,7 +41,7 @@ def leggi(percorso):
 
 
 # Se Cloudflare conserva una copia vecchia di un file, cambiare questo numero dà a tutti i file un indirizzo nuovo.
-SERIE = b'2'
+SERIE = b'3'
 
 
 def versione(percorso):
@@ -552,6 +552,8 @@ def piede_rivista():
 
 
 def scrivi_home(ld):
+    # Lo stile (rivista-base.css e rivista.css) sta dentro la pagina: mentre Cloudflare pubblica una versione nuova, per un
+    # paio di minuti può dare la pagina nuova con un foglio di stile vecchio, e la pagina si vedrebbe in disordine.
     pods, arts, q = nostri_contenuti()
     n_partite = f"{json.loads(leggi('archivio/info.json'))['partite']:,}".replace(',', '.')
     # In apertura: un grande evento in corso (contenuti/eventi.json); altrimenti l'ultimo articolo, ma solo per
@@ -620,8 +622,8 @@ def scrivi_home(ld):
   <link rel="icon" type="image/png" sizes="16x16" href="/icone/favicon-16.png">
   <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
   {FONT_RIVISTA}
-  <link rel="stylesheet" href="/rivista-base.css?v={versione('rivista-base.css')}">
-  <link rel="stylesheet" href="/rivista.css?v={versione('rivista.css')}">
+  <style>
+{leggi('rivista-base.css')}{leggi('rivista.css')}</style>
 {ld}</head>
 <body class="home rivista">
 {testata_rivista(None, '<h1>Tutti gli scacchi, in un posto solo.</h1>')}
