@@ -12,7 +12,7 @@ Il sito mostra il testo così com'è: niente grassetti o link, solo paragrafi.
 I giocatori che hanno una scheda diventano collegamenti da soli, se sono scritti con nome e cognome.
 
 Nella riga "immagine:" va il nome di una delle immagini della cartella immagini/, senza estensione:
-re, donna, torre, alfiere, pedone, donna-sdraiata, orologio, due-re, torre-e-alfiere, pedone-a-molla.
+re, donna, torre, alfiere, pedone, donna-sdraiata, orologio, due-re, torre-e-alfiere, torre-assediata, pedone-a-molla.
 Senza quella riga l'articolo prende l'alfiere. Le immagini nuove vanno aggiunte anche a strumenti/immagini.py.
 
 6. Scrivi la data di pubblicazione in "date.json" (esempio: "apertura-siciliana.md": "2026-12-01").

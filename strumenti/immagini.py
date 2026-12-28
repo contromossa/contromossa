@@ -19,6 +19,7 @@ IMMAGINI = {
     'orologio': (1600, 1040, 720, 'Un orologio digitale da scacchi: 3:02 da una parte, 3:00 dall\'altra'),
     'due-re': (1800, 1137, 720, 'Un re bianco in piedi accanto a un re nero rovesciato'),
     'torre-e-alfiere': (1400, 1240, 640, 'Una torre e un alfiere bianchi, l\'uno accanto all\'altra'),
+    'torre-assediata': (1500, 1200, 640, 'Una torre bianca fra la donna nera e il re nero, come nella partita di Hastings del 1895'),
     'pedone-a-molla': (1300, 1200, 640, 'Un pedone nero con una chiavetta di ottone, come un giocattolo a molla'),
 }
 ALTE = {'re', 'donna', 'torre', 'alfiere', 'pedone'}  # pezzi in piedi: si mettono di lato; le altre sotto il titolo
