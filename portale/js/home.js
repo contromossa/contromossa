@@ -87,17 +87,18 @@
     return '<li><a href="' + esc(paginaRegione(t)) + '"><strong>' + esc(nomeTorneo(t.name)) + '</strong><small>' + esc([t.city, quando].filter(Boolean).join(', ')) + '</small></a></li>';
   }
 
-  // Dalla regione scritta dalla Federscacchi («Friuli Venezia G.») alla sua pagina sul sito
-  function slugRegione(r) {
-    var k = String(r || '').toLowerCase().replace(/[^a-z]/g, '');
-    if (k.indexOf('friuli') === 0) return 'friuli-venezia-giulia';
-    if (k.indexOf('emilia') === 0) return 'emilia-romagna';
-    if (k.indexOf('trentino') === 0 || k === 'altoadige') return 'trentino-alto-adige';
-    if (k.indexOf('valle') === 0) return 'valle-d-aosta';
-    return k;
+  // Dalla regione scritta dalla Federscacchi («Friuli Venezia G.») al nome intero e alla sua pagina sul sito
+  var REGIONI = ['Abruzzo', 'Basilicata', 'Calabria', 'Campania', 'Emilia-Romagna', 'Friuli-Venezia Giulia', 'Lazio', 'Liguria', 'Lombardia', 'Marche', 'Molise',
+    'Piemonte', 'Puglia', 'Sardegna', 'Sicilia', 'Toscana', 'Trentino-Alto Adige', 'Umbria', "Valle d'Aosta", 'Veneto'];
+  function nomeRegione(t) {
+    var k = String(t.region || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 5);
+    if (k === 'altoa') k = 'trent';
+    return k && REGIONI.filter(function (r) { return r.toLowerCase().indexOf(k) === 0; })[0] || '';
   }
-  function casella(t) { return document.querySelector('#caselle a[href="/tornei/' + slugRegione(t.region) + '/"]'); }
-  function paginaRegione(t) { var c = casella(t); return c ? c.getAttribute('href') : '/tornei/'; }
+  function paginaRegione(t) {
+    var r = nomeRegione(t);
+    return r ? '/tornei/' + r.toLowerCase().replace(/[^a-z]+/g, '-') + '/' : '/tornei/';
+  }
 
   // Gli organizzatori scrivono spesso i nomi in maiuscolo o con avvisi fra asterischi: qui li rendo leggibili
   var PICCOLE = /^(di|del|dello|della|dei|degli|delle|da|dal|dalla|a|al|alla|e|ed|il|lo|la|i|gli|le|in|nel|nella|con|per|su|sul|sulla|un|una|l|d|all|dall|dell|nell|sull)$/;
@@ -119,35 +120,27 @@
   }
   function date(t) {
     var fine = t.end || t.start, oggi = oggiRoma();
-    if (t.ongoing) return fine <= oggi ? 'Oggi' : 'In corso, fino al ' + giornoMese(fine, true);
+    if (t.ongoing) return fine <= oggi ? 'Oggi' : 'Fino al ' + giornoMese(fine, true);
     if (fine === t.start) return giornoMese(t.start, true);
     return giornoMese(t.start, t.start.slice(0, 7) !== fine.slice(0, 7)) + (t.start.slice(0, 7) === fine.slice(0, 7) ? '–' : ' – ') + giornoMese(fine, true);
   }
 
-  // ------------------------------------------------ la sezione dei tornei italiani: quanti per regione e i prossimi
+  // ------------------------------------------------ i tornei italiani, accanto ai grandi tornei
   function sezioneItalia(tornei, giaVisti) {
-    var elenco = $('italia-settimana'), quanti = {}, n = 0;
+    var elenco = $('italia-settimana');
     if (!elenco) return;
-    tornei.forEach(function (t) { var c = casella(t); if (c) { var h = c.getAttribute('href'); quanti[h] = (quanti[h] || 0) + 1; } });
-    Object.keys(quanti).forEach(function (h) {
-      n++;
-      var b = document.createElement('b'); b.textContent = quanti[h];
-      document.querySelector('#caselle a[href="' + h + '"]').appendChild(b);
-    });
-    $('caselle-nota').hidden = !n;
-    if (tornei.length > 1) $('italia-quanti').textContent = 'Questa settimana se ne giocano ' + tornei.length + (n > 1 ? ', in ' + n + ' regioni' : '') + '. ';
-    // al massimo uno per regione, finché ce ne sono, poi in ordine di data
+    // al massimo uno per regione, finché ce ne sono; quelli già scritti in apertura non si ripetono
     var viste = {}, primi = [], altri = [];
-    giaVisti.forEach(function (t) { viste[slugRegione(t.region)] = 1; });
+    giaVisti.forEach(function (t) { viste[nomeRegione(t)] = 1; });
     tornei.forEach(function (t) {
       if (giaVisti.indexOf(t) >= 0) return;
-      var r = slugRegione(t.region); (viste[r] ? altri : primi).push(t); viste[r] = 1;
+      var r = nomeRegione(t); (viste[r] ? altri : primi).push(t); viste[r] = 1;
     });
-    var ordine = tornei.slice();
-    elenco.innerHTML = primi.concat(altri).slice(0, 5).sort(function (a, b) { return ordine.indexOf(a) - ordine.indexOf(b); }).map(function (t) {
-      var c = casella(t);
+    var scelti = primi.concat(altri).slice(0, 5).sort(function (a, b) { return tornei.indexOf(a) - tornei.indexOf(b); });
+    if (!scelti.length) scelti = giaVisti;
+    elenco.innerHTML = scelti.map(function (t) {
       return '<li><a href="' + esc(paginaRegione(t)) + '"><span class="date">' + esc(date(t)) + '</span><strong>' + esc(nomeTorneo(t.name)) + '</strong><span class="luogo">' +
-        esc([t.city, c && c.firstChild.textContent].filter(Boolean).join(', ')) + '</span></a></li>';
+        esc([t.city, nomeRegione(t)].filter(Boolean).join(', ')) + '</span></a></li>';
     }).join('');
   }
 
@@ -202,6 +195,7 @@
       italia.innerHTML = scelti.map(rigaItaliana).join('');
     } catch (err) {
       italia.innerHTML = '<li><a href="/tornei/"><strong>I tornei di questa settimana</strong><small>Regione per regione</small></a></li>';
+      if ($('italia-settimana')) $('italia-settimana').innerHTML = '<li><a href="/tornei/"><span class="date">Questa settimana</span><strong>I tornei regione per regione</strong></a></li>';
     }
   }
 

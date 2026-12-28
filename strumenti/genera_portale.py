@@ -551,23 +551,6 @@ def piede_rivista():
 '''
 
 
-# Le regioni nella pagina iniziale: caselle di una scacchiera disposte come sulla carta d'Italia (riga, colonna)
-CASELLE = {
-    "Valle d'Aosta": (1, 1), 'Trentino-Alto Adige': (1, 3), 'Friuli-Venezia Giulia': (1, 4),
-    'Piemonte': (2, 1), 'Lombardia': (2, 2), 'Veneto': (2, 3), 'Liguria': (3, 1), 'Emilia-Romagna': (3, 2),
-    'Toscana': (4, 2), 'Umbria': (4, 3), 'Marche': (4, 4), 'Lazio': (5, 3), 'Abruzzo': (5, 4), 'Molise': (5, 5),
-    'Sardegna': (6, 1), 'Campania': (6, 4), 'Basilicata': (6, 5), 'Puglia': (6, 6), 'Sicilia': (7, 4), 'Calabria': (7, 5),
-}
-
-
-def caselle_regioni():
-    nomi = [n for n, _, _ in G.REGIONI]
-    if sorted(nomi) != sorted(CASELLE):
-        raise SystemExit('ERRORE: CASELLE (genera_portale.py) e REGIONI (genera_pagine.py) non hanno le stesse regioni')
-    return ''.join(f'<li{" class=scura" if sum(CASELLE[n]) % 2 else ""} style="--r:{CASELLE[n][0]};--c:{CASELLE[n][1]}">'
-                   f'<a href="/tornei/{G.slug(n)}/"><span>{e(n)}</span></a></li>' for n in nomi)
-
-
 def scrivi_home(ld):
     pods, arts, q = nostri_contenuti()
     n_partite = f"{json.loads(leggi('archivio/info.json'))['partite']:,}".replace(',', '.')
@@ -654,17 +637,17 @@ def scrivi_home(ld):
       </div>
     </div></section>
 
-    <section class="italia" id="tornei" aria-labelledby="italia-titolo"><div class="wrap italia-g">
+    <section class="tornei-due" id="tornei" aria-label="Tornei"><div class="wrap tornei-g">
       <div>
-        <h2 class="titolo" id="italia-titolo">Tornei di scacchi in Italia</h2>
-        <p class="testo"><span id="italia-quanti"></span>Scegli la tua regione: trovi la città, il tempo di gioco e il bando, anche per i prossimi tre mesi.</p>
-        <ol id="italia-settimana"></ol>
-        <p class="collegamenti"><a href="/tornei/">Tutti i tornei di questa settimana</a></p>
+        <h2 class="titolo minore" id="grandi-titolo">I grandi tornei</h2>
+        <ol id="grandi">{grandi_tornei()}</ol>
+        <p class="collegamenti"><a href="/grandi-tornei/">Tutti i grandi tornei</a></p>
       </div>
-      <nav aria-label="Tornei di scacchi regione per regione">
-        <ul class="caselle" id="caselle">{caselle_regioni()}</ul>
-        <p class="nota" id="caselle-nota" hidden>Nelle caselle: quanti tornei si giocano questa settimana.</p>
-      </nav>
+      <div>
+        <h2 class="titolo minore" id="italia-titolo">Tornei in Italia</h2>
+        <ol id="italia-settimana"><li class="attesa">Carico i tornei…</li></ol>
+        <p class="collegamenti"><a href="/tornei/">Tutti i tornei in Italia</a></p>
+      </div>
     </div></section>
 
     <section class="notizie" id="notizie" aria-labelledby="notizie-titolo"><div class="wrap notizie-g">
@@ -684,15 +667,6 @@ def scrivi_home(ld):
           <p class="collegamenti"><a href="/classifiche/">Tutte le classifiche</a></p>
         </section>
       </aside>
-    </div></section>
-
-    <section class="grandi" aria-labelledby="grandi-titolo"><div class="wrap grandi-g">
-      {immagine('torre', 'pezzo', '(max-width: 820px) 200px, 520px', decorativa=True)}
-      <div>
-        <h2 class="titolo" id="grandi-titolo">I grandi tornei</h2>
-        <ol id="grandi">{grandi_tornei()}</ol>
-        <p class="collegamenti"><a href="/grandi-tornei/">Tutti i grandi tornei</a><a href="/tornei/">Trova il torneo vicino a te</a></p>
-      </div>
     </div></section>
 
     <section class="imparare" id="imparare" aria-labelledby="problema-titolo"><div class="wrap imparare-g">
