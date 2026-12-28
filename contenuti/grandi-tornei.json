@@ -1,5 +1,5 @@
 {
-  "controllato": "2026-12-27",
+  "controllato": "2026-12-28",
   "tornei": [
     {"nome": "Mondiale di scacchi", "dal": "2026-11-24", "al": "2026-12-10", "citta": "Ginevra", "paese": "Svizzera", "codice": "CH",
      "vincitore": "Ha vinto Javokhir Sindarov, 7,5–5,5 contro Gukesh Dommaraju.",
@@ -48,6 +48,7 @@
      "testo": "Il torneo delle nazionali europee."}
   ],
   "senza_data": [
+    {"nome": "Total Chess World Championship Tour", "testo": "La prima delle quattro tappe si gioca a Chennai, in India, a marzo 2027. I giorni non sono stati annunciati."},
     {"nome": "Mondiale femminile", "testo": "Ju Wenjun difende il titolo contro l'indiana Vaishali Rameshbabu. Date e sede non sono state annunciate."},
     {"nome": "Coppa del Mondo", "testo": "Nel 2027 cambia formula: prima i gironi, poi gli scontri diretti. Date e sede non sono state annunciate."},
     {"nome": "Coppa del Mondo femminile", "testo": "Prevista a novembre 2027, sede da decidere."},
