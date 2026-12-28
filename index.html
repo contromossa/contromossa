@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..700;1,400..700&family=Libre+Caslon+Condensed:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/rivista-base.css?v=fbb2957e">
-  <link rel="stylesheet" href="/rivista.css?v=2540b9e9">
+  <link rel="stylesheet" href="/rivista.css?v=c6bfb3f3">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://contromossascacchi.it/#sito", "url": "https://contromossascacchi.it/", "name": "Contromossascacchi.it", "alternateName": "Contromossa", "inLanguage": "it", "publisher": {"@id": "https://contromossascacchi.it/#organizzazione"}}, {"@type": "Organization", "@id": "https://contromossascacchi.it/#organizzazione", "name": "Contromossascacchi.it", "url": "https://contromossascacchi.it/", "logo": "https://contromossascacchi.it/icone/icon-512.png", "email": "contromossa.it@gmail.com", "sameAs": ["https://www.youtube.com/@contromossa.scacchi", "https://www.tiktok.com/@contromossa", "https://open.spotify.com/show/7eFf4XlZLatG2R0FZTaPUG"]}]}</script>
   <script>
     (function () {
@@ -76,8 +76,21 @@
           <a class="tutte" href="/dirette/">Tutte le dirette</a>
           <div class="canali" id="live-hub-grid"><p class="attesa">Controllo chi è in onda…</p></div>
         </section>
-        <div><h2>Tornei in Italia</h2><ol id="tornei-italia"><li class="attesa">Carico i tornei…</li></ol></div>
+        <div><h2><a href="/tornei/">Tutti i tornei in Italia</a></h2><ol id="tornei-italia"><li class="attesa">Carico i tornei…</li></ol></div>
       </div>
+    </div></section>
+
+    <section class="italia" id="tornei" aria-labelledby="italia-titolo"><div class="wrap italia-g">
+      <div>
+        <h2 class="titolo" id="italia-titolo">Tornei di scacchi in Italia</h2>
+        <p class="testo"><span id="italia-quanti"></span>Scegli la tua regione: trovi la città, il tempo di gioco e il bando, anche per i prossimi tre mesi.</p>
+        <ol id="italia-settimana"></ol>
+        <p class="collegamenti"><a href="/tornei/">Tutti i tornei di questa settimana</a></p>
+      </div>
+      <nav aria-label="Tornei di scacchi regione per regione">
+        <ul class="caselle" id="caselle"><li class=scura style="--r:5;--c:4"><a href="/tornei/abruzzo/"><span>Abruzzo</span></a></li><li class=scura style="--r:6;--c:5"><a href="/tornei/basilicata/"><span>Basilicata</span></a></li><li style="--r:7;--c:5"><a href="/tornei/calabria/"><span>Calabria</span></a></li><li style="--r:6;--c:4"><a href="/tornei/campania/"><span>Campania</span></a></li><li class=scura style="--r:3;--c:2"><a href="/tornei/emilia-romagna/"><span>Emilia-Romagna</span></a></li><li class=scura style="--r:1;--c:4"><a href="/tornei/friuli-venezia-giulia/"><span>Friuli-Venezia Giulia</span></a></li><li style="--r:5;--c:3"><a href="/tornei/lazio/"><span>Lazio</span></a></li><li style="--r:3;--c:1"><a href="/tornei/liguria/"><span>Liguria</span></a></li><li style="--r:2;--c:2"><a href="/tornei/lombardia/"><span>Lombardia</span></a></li><li style="--r:4;--c:4"><a href="/tornei/marche/"><span>Marche</span></a></li><li style="--r:5;--c:5"><a href="/tornei/molise/"><span>Molise</span></a></li><li class=scura style="--r:2;--c:1"><a href="/tornei/piemonte/"><span>Piemonte</span></a></li><li style="--r:6;--c:6"><a href="/tornei/puglia/"><span>Puglia</span></a></li><li class=scura style="--r:6;--c:1"><a href="/tornei/sardegna/"><span>Sardegna</span></a></li><li class=scura style="--r:7;--c:4"><a href="/tornei/sicilia/"><span>Sicilia</span></a></li><li style="--r:4;--c:2"><a href="/tornei/toscana/"><span>Toscana</span></a></li><li style="--r:1;--c:3"><a href="/tornei/trentino-alto-adige/"><span>Trentino-Alto Adige</span></a></li><li class=scura style="--r:4;--c:3"><a href="/tornei/umbria/"><span>Umbria</span></a></li><li style="--r:1;--c:1"><a href="/tornei/valle-d-aosta/"><span>Valle d&#x27;Aosta</span></a></li><li class=scura style="--r:2;--c:3"><a href="/tornei/veneto/"><span>Veneto</span></a></li></ul>
+        <p class="nota" id="caselle-nota" hidden>Nelle caselle: quanti tornei si giocano questa settimana.</p>
+      </nav>
     </div></section>
 
     <section class="notizie" id="notizie" aria-labelledby="notizie-titolo"><div class="wrap notizie-g">
@@ -179,6 +192,6 @@
   <script src="/portale/js/nucleo2.js?v=b5aa830d"></script>
   <script src="/portale/js/rivista.js?v=6e545938"></script>
   <script src="/portale/js/grandi.js?v=bdd1b255"></script>
-  <script src="/portale/js/home.js?v=be70a986"></script>
+  <script src="/portale/js/home.js?v=aef5cf34"></script>
 </body>
 </html>
