@@ -11,18 +11,18 @@
     return { testo: g === 1 ? 'Domani' : 'Tra ' + g + ' giorni' };
   }
 
-  // pagina iniziale: i primi quattro non ancora finiti
+  // pagina iniziale: i primi cinque non ancora finiti
   function elencoBreve() {
     var visti = 0;
     document.querySelectorAll('#grandi .riga').forEach(function (el) {
       var s = stato(el), q = el.querySelector('.quando');
-      el.hidden = !!s.finito || visti >= 4;
+      el.hidden = !!s.finito || visti >= 5;
       if (!el.hidden) visti++;
       q.textContent = s.testo;
       q.classList.toggle('ora', !!s.ora);
     });
     var box = document.getElementById('grandi');
-    if (box && !visti) box.insertAdjacentHTML('beforeend', '<li class="riga riga-nota">Nessun grande torneo in calendario.</li>');
+    if (box && !visti) box.insertAdjacentHTML('beforeend', '<li class="attesa">Nessun grande torneo in calendario.</li>');
   }
 
   // pagina /grandi-tornei/: lo stato davanti alla data; quelli finiti passano in cima a «Già giocati»

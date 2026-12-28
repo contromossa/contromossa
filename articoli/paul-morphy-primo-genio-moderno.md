@@ -1,5 +1,6 @@
 ---
 categoria: storia
+immagine: torre-e-alfiere
 etichetta: Storia · Paul Morphy
 titolo: Paul Morphy: il primo genio moderno e la nascita del gioco d'attacco
 riassunto: Nel 1858 un giovane americano di New Orleans batte con facilità i migliori maestri d'Europa e mostra che l'attacco nasce dallo sviluppo dei pezzi. La Partita dell'Opera, vinta in 17 mosse, è l'esempio più celebre.

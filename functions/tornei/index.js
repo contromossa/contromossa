@@ -8,7 +8,7 @@
 //
 // Testata, piede e fogli di stile sono gli stessi delle pagine fatte da strumenti/genera_pagine.py,
 // che li scrive in cloudflare/testata-rivista.js: si cambiano là, non qui.
-import { TESTA, TESTATA, PIEDE, REGIONI } from '../../cloudflare/testata-rivista.js';
+import { TESTA, TESTATA, PEZZO, PIEDE, REGIONI } from '../../cloudflare/testata-rivista.js';
 
 const SITO = 'https://contromossascacchi.it';
 const PERCORSO = '/tornei/';
@@ -168,6 +168,8 @@ function ld(obj) {
 // regione: una voce di REGIONI, per le pagine /tornei/<regione>/; senza, la pagina è /tornei/.
 export function paginaCompleta({ titolo, descrizione, corpo, dati, regione }) {
   const url = SITO + PERCORSO + (regione ? regione.slug + '/' : '');
+  // titolo e sommario vanno nella fascia azzurra, come nelle pagine fatte da strumenti/genera_pagine.py
+  const testa = (corpo.match(/^<h1>[\s\S]*?<\/h1>(?:<p class="(?:sommario|meta-riga)">[\s\S]*?<\/p>)*/) || [''])[0];
   const briciole = {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [
@@ -184,7 +186,7 @@ export function paginaCompleta({ titolo, descrizione, corpo, dati, regione }) {
 <meta name="description" content="${e(descrizione)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#17140f">
+<meta name="theme-color" content="#7db4ea">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Contromossascacchi.it">
 <meta property="og:locale" content="it_IT">
@@ -203,10 +205,14 @@ ${dati ? ld(dati) : ''}${ld(briciole)}
 </head>
 <body class="area-vivo">
 ${TESTATA}
+<div class="fascia con-alta"><div class="wrap">
+<nav class="sottomenu" aria-label="In questa area"><a href="/dirette/">Dirette</a><a href="/tornei/" class="attiva" aria-current="page">Tornei</a><a href="/grandi-tornei/">Grandi tornei</a><a href="/classifiche/">Classifiche</a></nav>
+<div class="fascia-testo"><nav class="briciole" aria-label="Percorso"><a href="/">Contromossa</a> <span aria-hidden="true">›</span> ${regione ? '<a href="/tornei/">Tornei in Italia</a> <span aria-hidden="true">›</span> <span aria-current="page">' + e(regione.nome) + '</span>' : '<span aria-current="page">Tornei in Italia</span>'}</nav>
+${testa}</div>
+${PEZZO}
+</div></div>
 <main class="contenuto">
-<nav class="sottomenu" aria-label="Dal vivo"><a href="/dirette/">Dirette</a><a href="/tornei/" class="attiva" aria-current="page">Tornei</a><a href="/grandi-tornei/">Grandi tornei</a><a href="/classifiche/">Classifiche</a></nav>
-<nav class="briciole" aria-label="Percorso"><a href="/">Contromossa</a> <span aria-hidden="true">›</span> ${regione ? '<a href="/tornei/">Tornei in Italia</a> <span aria-hidden="true">›</span> <span aria-current="page">' + e(regione.nome) + '</span>' : '<span aria-current="page">Tornei in Italia</span>'}</nav>
-${corpo}
+${corpo.slice(testa.length)}
 </main>
 ${PIEDE}
 </body>

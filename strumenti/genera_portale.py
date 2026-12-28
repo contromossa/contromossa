@@ -25,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import genera_pagine as G  # noqa: E402
 from menu_sito import MENU, SOTTOMENU, sottomenu_html, area_di, classe_area  # noqa: E402
+from immagini import immagine, forma, ALTRIMENTI  # noqa: E402
 
 RADICE = G.RADICE
 SITO = G.SITO
@@ -234,7 +235,7 @@ def testa_html(titolo, descrizione, percorso, dati_ld=''):
   <meta name="description" content="{e(descrizione)}">
   <link rel="canonical" href="{url}">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#17140f">
+  <meta name="theme-color" content="#7db4ea">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Contromossascacchi.it">
   <meta property="og:locale" content="it_IT">
@@ -262,12 +263,10 @@ def scrivi(percorso, chiave, titolo, descrizione, blocchi, js, dati_ld='', class
     """percorso: '' per la pagina iniziale, altrimenti 'dirette/'."""
     ordine = [x for x in js if x in ('chess', 'partite')] + ['nucleo1', 'nucleo2', 'rivista'] + [x for x in js if x in ('didattica', 'home')]
     scripts = ''.join(f'  <script src="/portale/js/{n}.js?v={versione(f"portale/js/{n}.js")}"></script>\n' for n in ordine)
-    sotto = sottomenu_html(chiave)
-    sotto = f'    {sotto}\n\n' if sotto and not any('pagina-testa' in b for b in blocchi) else ''
     classe = classe_area(chiave) if classe_corpo is None else classe_corpo
     testo = (testa_html(titolo, descrizione, '/' + percorso, dati_ld)
-             + f'<body class="{classe} rivista-pagine">\n' + testata_rivista(chiave) + f'\n  <main class="{principale}">\n' + sotto
-             + '\n'.join(blocchi) + '\n  </main>\n\n' + piede_rivista()
+             + f'<body class="{classe} rivista-pagine">\n' + testata_rivista(chiave) + blocchi[0] + f'\n  <main class="{principale}">\n'
+             + '\n'.join(blocchi[1:]) + '\n  </main>\n\n' + piede_rivista()
              + '  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>\n\n'
              + scripts + '</body>\n</html>\n')
     cartella = os.path.join(RADICE, percorso)
@@ -279,15 +278,7 @@ def scrivi(percorso, chiave, titolo, descrizione, blocchi, js, dati_ld='', class
 
 
 def intestazione(pagina, titolo, testo):
-    area = area_di(pagina)
-    nome = next(t for k, t, u, c in MENU if k == area)
-    return f'''    <header class="pagina-testa">
-      {sottomenu_html(pagina)}
-      <span class="area-etichetta">{nome}</span>
-      <h1 class="pagina-titolo">{titolo}</h1>
-      <p class="pagina-testo">{testo}</p>
-    </header>
-'''
+    return fascia(sottomenu_html(pagina), f'<h1>{titolo}</h1><p class="sommario">{testo}</p>', G.PEZZO_DI[pagina])
 
 
 # ---------------------------------------------------------------- la pagina iniziale
@@ -451,12 +442,12 @@ def fine_articolo(iso, eventi):
 
 
 def grandi_tornei():
-    """Le righe della pagina iniziale: i tornei non ancora finiti. Se ne vedono quattro; quali, lo decide portale/js/grandi.js."""
+    """Le righe della pagina iniziale: i tornei non ancora finiti. Se ne vedono cinque; quali, lo decide portale/js/grandi.js."""
     tornei = sorted(json.loads(leggi('contenuti/grandi-tornei.json'))['tornei'], key=lambda t: (t['dal'], t['al']))
     return ''.join(
-        f'<li class="riga" data-dal="{t["dal"]}" data-al="{t["al"]}"{" hidden" if i >= 4 else ""}>'
-        f'<a class="cosa" href="/grandi-tornei/#{G.slug(t["nome"])}-{t["dal"][:4]}"><strong>{e(t["nome"])}</strong>'
-        f'<em>{e(t["citta"] or "Sede da confermare")} · {e(G.periodo(t["dal"], t["al"], anno=False))}</em></a><span class="quando"></span></li>'
+        f'<li class="riga" data-dal="{t["dal"]}" data-al="{t["al"]}"{" hidden" if i >= 5 else ""}>'
+        f'<a href="/grandi-tornei/#{G.slug(t["nome"])}-{t["dal"][:4]}"><span class="date">{e(G.periodo(t["dal"], t["al"], anno=False))}<span class="quando"></span></span>'
+        f'<strong>{e(t["nome"])}</strong><span class="luogo">{e(t["citta"] or "Sede da confermare")}</span></a></li>'
         for i, t in enumerate(x for x in tornei if x['al'] >= G.OGGI))
 
 
@@ -469,7 +460,8 @@ def nostri_contenuti():
     for nome in sorted(json.loads(leggi('articoli/indice.json')), key=lambda n: date.get(n, ''), reverse=True):
         meta, _ = G.leggi_articolo(nome)
         arts.append({'titolo': meta['titolo'], 'testo': meta.get('riassunto', ''), 'etichetta': meta.get('etichetta', 'Articolo'),
-                     'url': f'/articoli/{nome[:-3]}/', 'data': G.data_it(date.get(nome, G.OGGI)), 'iso': date.get(nome, G.OGGI)})
+                     'url': f'/articoli/{nome[:-3]}/', 'data': G.data_it(date.get(nome, G.OGGI)), 'iso': date.get(nome, G.OGGI),
+                     'immagine': meta.get('immagine') or ALTRIMENTI})
     quiz = sorted(json.loads(leggi('contenuti/quiz-elenco.json')), key=lambda q: q['data'], reverse=True)[0]
     dq = json.loads(leggi(quiz['file']))
     q = {'titolo': dq['titolo'], 'testo': G.corto(dq.get('introduzione', ''), 130), 'url': f'/quiz/{G.slug(dq["titolo"])}/'}
@@ -478,60 +470,63 @@ def nostri_contenuti():
 
 FONT_RIVISTA = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
                 '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-                '  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400'
-                '&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">')
+                '  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..700;1,400..700'
+                '&family=Libre+Caslon+Condensed:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">')
 
-PULSANTE_MENU = '''<button type="button" class="menu-btn" id="menu-btn" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>'''
+PULSANTE_MENU = '<button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>'
 
 
 def menu_rivista(attiva=None):
+    """Il pannello che si apre con il pulsante «Menu»: le tre aree con tutte le loro pagine."""
     voci = ''
     for k, t, u, c in MENU:
-        sotto = ', '.join(st.lower() for st, su, _ in SOTTOMENU[k])
-        link = ''.join(f'<a href="{su}">{st}</a>' for st, su, _ in SOTTOMENU[k])
-        colore = {'vivo': 'var(--vivo)', 'imparare': 'var(--imparare)', 'notizie': 'var(--notizie)'}[k]
-        cls = ' class="attiva"' if k == attiva else ''
-        cur = ' aria-current="true"' if k == attiva else ''
-        voci += (f'<li style="--c:{colore}"{cls}><a href="{u}"{cur}><span></span>{t} <small>{sotto}</small></a>'
-                 f'<div class="sottovoci">{link}</div></li>')
+        link = ''.join(f'<li><a href="{su}"{" class=" + chr(34) + "attiva" + chr(34) + " aria-current=" + chr(34) + "page" + chr(34) if ch == attiva else ""}>{st}</a></li>'
+                       for st, su, ch in SOTTOMENU[k])
+        onda = '<p class="in-onda"><span class="pallino"></span><span id="topbar-live-count">… in onda</span></p>' if k == 'vivo' else ''
+        voci += f'<div><h2>{t}</h2><ul>{link}</ul>{onda}</div>'
     return voci
 
 
-def barra_alta(nastro=False):
-    mezzo = ('<div class="nastro-box" aria-label="In breve"><div class="nastro" id="nastro"><span>Dirette, tornei, lezioni e notizie: si aggiorna da solo, ogni giorno.</span></div></div>'
-             if nastro else '<span class="spazio"></span>')
-    return f'''  <div class="topbar"><div class="wrap">
-    <span class="data" id="oggi-data"></span>
-    {mezzo}
-    <a class="in-onda" href="/dirette/"><span class="pallino"></span><span id="topbar-live-count">… in onda</span></a>
-  </div></div>
-'''
-
-
-def testata_rivista(pagina):
-    """Testata compatta delle pagine interne: marchio a sinistra, le tre aree a destra."""
-    return barra_alta() + f'''
-  <header class="wrap testata compatta" id="top">
-    <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossa<em>scacchi</em><small>.it</small></a>
-    {PULSANTE_MENU}
-    <nav class="menu" id="menu" aria-label="Le tre aree del sito"><ul>{menu_rivista(area_di(pagina))}</ul></nav>
+def testata_rivista(pagina=None, h1=''):
+    """La testata, uguale in tutte le pagine: il nome, il pulsante e il pannello del menu."""
+    return f'''  <header class="testata" id="top">
+    <div class="wrap testata-g">
+      <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossascacchi.it</a>
+      {h1}{PULSANTE_MENU}
+    </div>
+    <nav class="menu" id="menu" aria-label="Le pagine del sito"><div class="wrap menu-g">{menu_rivista(pagina)}</div></nav>
   </header>
 '''
+
+
+def pezzo_fascia(nome):
+    return immagine(nome, f'fascia-pezzo {forma(nome)}', '(max-width: 760px) 240px, 700px' if forma(nome) == 'larga' else '(max-width: 760px) 110px, 300px', subito=True, decorativa=True)
+
+
+def fascia(sottomenu, testo, pezzo):
+    """La fascia azzurra in cima alle pagine interne: schede dell'area, titolo e un pezzo degli scacchi."""
+    # con un titolo lungo l'immagine larga sta sotto il titolo, accanto al sommario: così non lo copre mai
+    lungo = ''
+    if forma(pezzo) == 'larga' and '</h1>' in testo and len(re.sub('<[^>]+>', '', re.search('<h1>.*?</h1>', testo, re.S).group(0))) > 24:
+        prima, sotto = testo.split('</h1>', 1)
+        testo, lungo = f'{prima}</h1><div class="fascia-sotto">{sotto}</div>', ' titolo-lungo'
+    return f'''<div class="fascia con-{forma(pezzo)}{lungo}"><div class="wrap">
+{sottomenu}
+<div class="fascia-testo">{testo}</div>
+{pezzo_fascia(pezzo)}
+</div></div>'''
 
 
 def piede_rivista():
     colonne = ''
     for k, t, u, c in MENU:
-        colore = {'vivo': '#e58a73', 'imparare': '#7cb4dc', 'notizie': '#e0b35c'}[k]
         voci = ''.join(f'<li><a href="{su}">{st}</a></li>' for st, su, _ in SOTTOMENU[k])
-        colonne += f'<div style="--c:{colore}"><h2><a href="{u}">{t}</a></h2><ul>{voci}</ul></div>'
+        colonne += f'<div><h2><a href="{u}">{t}</a></h2><ul>{voci}</ul></div>'
     return f'''  <footer class="piede">
     <div class="wrap">
       <div class="piede-g">
         <div>
-          <div class="marchio">Contromossa<em>scacchi</em>.it</div>
+          <div class="marchio">Contromossascacchi.it</div>
           <p>Gli scacchi in italiano, in un posto solo: dirette, tornei, lezioni, notizie e le storie che raccontiamo noi.</p>
           <p><a href="mailto:contromossa.it@gmail.com">contromossa.it@gmail.com</a></p>
         </div>
@@ -544,7 +539,7 @@ def piede_rivista():
         </ul></div>
       </div>
       <div class="fonti">
-        <span>Fonti: Twitch, YouTube, Lichess, Chess.com, FIDE, Federscacchi, The Week in Chess, Scacchierando, UnoScacchista. Partite storiche: «Chess Database» di Ana Schaigorodsky (Figshare, CC BY 4.0).</span>
+        <span>Fonti: Twitch, YouTube, Lichess, Chess.com, FIDE, Federscacchi, The Week in Chess, Scacchierando, UnoScacchista. Partite storiche: «Chess Database» di Ana Schaigorodsky (Figshare, CC BY 4.0). Pezzi della scacchiera: Colin M. L. Burnett, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.it" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</span>
         <span>© 2026 Contromossascacchi.it</span>
       </div>
     </div>
@@ -563,39 +558,37 @@ def scrivi_home(ld):
     fino = fine_articolo(a0['iso'], eventi)
     recente = G.OGGI < fino
     in_corso = next((x for x in eventi if x['dal'] <= G.OGGI <= x['al']), None)
-    copertina = f'''<a class="copertina tornei" id="apertura-tornei" href="/tornei/"{' hidden' if recente or in_corso else ''}>
-        <span class="occhiello">Tornei in Italia</span>
-        <h2 id="apertura-tornei-titolo">Dove si gioca questa settimana in Italia</h2>
-        <p id="apertura-tornei-testo">I tornei di scacchi regione per regione: la città, il tempo di gioco e il bando, anche per i prossimi tre mesi.</p>
-        <span class="firma">Dal calendario della Federscacchi, aggiornato ogni giorno</span>
-        <span class="bottone">Trova il torneo vicino a te →</span>
-      </a>'''
+    def riquadro(classe, attributi, link, nascosto, occhiello, titolo, testo, bottone, figura, id_titolo='', id_testo=''):
+        lungo = ' lungo' if len(titolo) > 62 else ''
+        misure = '(max-width: 820px) 240px, 640px' if forma(figura) == 'alta' else '(max-width: 820px) 92vw, 860px'
+        return f'''<a class="copertina {classe} {forma(figura)}{lungo}"{attributi} href="{link}"{' hidden' if nascosto else ''}>
+        {immagine(figura, 'copertina-figura', misure, subito=not nascosto)}
+        <span class="occhiello">{e(occhiello)}</span>
+        <h2{id_titolo}>{e(titolo)}</h2>
+        <span class="copertina-sotto"><span class="testo"{id_testo}>{e(testo)}</span>
+        <span class="bottone">{e(bottone)}</span></span>
+      </a>
+      '''
+
+    copertina = riquadro('tornei', ' id="apertura-tornei"', '/tornei/', recente or in_corso, 'Dal calendario della Federscacchi, aggiornato ogni giorno',
+                         'Dove si gioca questa settimana in Italia',
+                         'I tornei di scacchi regione per regione: la città, il tempo di gioco e il bando, anche per i prossimi tre mesi.',
+                         'Trova il torneo vicino a te', 'torre', ' id="apertura-tornei-titolo"', ' id="apertura-tornei-testo"')
     if recente:
-        copertina = f'''<a class="copertina" id="apertura-articolo" data-fino="{fino}" href="{a0['url']}"{' hidden' if in_corso else ''}>
-        <span class="occhiello">{e(a0['etichetta'])}</span>
-        <h2>{e(a0['titolo'])}</h2>
-        <p>{e(G.corto(a0['testo'], 190))}</p>
-        <span class="firma">Articolo di Contromossa · {e(a0['data'])}</span>
-        <span class="bottone">Leggi l'articolo →</span>
-      </a>
-      ''' + copertina
+        copertina = riquadro('articolo', f' id="apertura-articolo" data-fino="{fino}"', a0['url'], in_corso, f"{a0['etichetta']} · {a0['data']}",
+                             a0['titolo'], G.corto(a0['testo'], 260), "Leggi l'articolo", a0['immagine']) + copertina
     for x in reversed([x for x in eventi if G.OGGI <= x['al'] and x['dal'] <= giorno_dopo(G.OGGI, GIORNI_PREAVVISO)]):
-        copertina = f'''<a class="copertina evento" data-dal="{x['dal']}" data-fino="{giorno_dopo(x['al'])}" data-diretta="{e(x.get('diretta', ''))}" href="{e(x['link'])}"{'' if x is in_corso else ' hidden'}>
-        <span class="occhiello">{e(x['occhiello'])}</span>
-        <h2>{e(x['titolo'])}</h2>
-        <p>{e(x['testo'])}</p>
-        <span class="firma">{e(x['nota'])}</span>
-        <span class="bottone">{e(x['bottone'])} →</span>
-      </a>
-      ''' + copertina
+        copertina = riquadro('evento', f' data-dal="{x["dal"]}" data-fino="{giorno_dopo(x["al"])}" data-diretta="{e(x.get("diretta", ""))}"', e(x['link']),
+                             x is not in_corso, x['occhiello'], x['titolo'], x['testo'], x['bottone'], x.get('immagine', 're')) + copertina
     p0 = pods[0]
     episodi = ''.join(
-        f'<a class="ep" href="{p["url"]}"><span>{i:02d}</span>{e(p["titolo"])}<em>{e(p["durata"]) or "Ascolta"}</em></a>'
-        for i, p in enumerate(pods[1:5], start=2))
-    articoli = ''.join(
-        f'<a class="art" href="{a["url"]}"><span class="etichetta">{e(a["data"])}</span><h3>{e(a["titolo"])}</h3>'
-        f'<p>{e(G.corto(a["testo"], 150))}</p><span class="vai">Leggi l\'articolo →</span></a>'
-        for a in arts[:3])
+        f'<li><a class="ep" href="{p["url"]}"><strong>{e(p["titolo"])}</strong><span>{e(p["durata"]) or "Ascolta"}</span></a></li>' for p in pods[1:5])
+    a1, *altri = arts[:4]
+    articoli = (f'<a class="art grande" href="{a1["url"]}">{immagine(a1["immagine"], misure="(max-width: 820px) 92vw, 640px", decorativa=True)}'
+                f'<span class="art-testo"><span class="data">{e(a1["data"])}</span><strong>{e(a1["titolo"])}</strong><span class="riassunto">{e(G.corto(a1["testo"], 150))}</span></span></a>'
+                '<div class="art-altri">'
+                + ''.join(f'<a class="art" href="{a["url"]}">{immagine(a["immagine"], misure="190px", decorativa=True)}'
+                          f'<span class="art-testo"><span class="data">{e(a["data"])}</span><strong>{e(a["titolo"])}</strong></span></a>' for a in altri) + '</div>')
     scripts = ''.join(f'  <script src="/portale/js/{n}.js?v={versione(f"portale/js/{n}.js")}"></script>\n'
                       for n in ('chess', 'nucleo1', 'nucleo2', 'rivista', 'grandi', 'home'))
     testo = f'''<!DOCTYPE html>
@@ -607,7 +600,7 @@ def scrivi_home(ld):
   <meta name="description" content="Gli scacchi italiani in un posto solo: streamer in diretta, tornei della settimana, classifiche FIDE, 200.000 partite storiche, quiz e podcast.">
   <link rel="canonical" href="{SITO}/">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#17140f">
+  <meta name="theme-color" content="#7db4ea">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Contromossascacchi.it">
   <meta property="og:locale" content="it_IT">
@@ -627,98 +620,89 @@ def scrivi_home(ld):
   <link rel="stylesheet" href="/rivista.css?v={versione('rivista.css')}">
 {ld}</head>
 <body class="home rivista">
-{barra_alta(nastro=True)}
-  <header class="wrap testata" id="top">
-    <div class="sopra">Il portale italiano degli scacchi</div>
-    <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossa<em>scacchi</em><small>.it</small></a>
-    <h1>Tutti gli scacchi, in un posto solo.</h1>
-    {PULSANTE_MENU}
-    <nav class="menu" id="menu" aria-label="Le tre aree del sito"><ul>{menu_rivista()}</ul></nav>
-  </header>
+{testata_rivista(None, '<h1>Tutti gli scacchi, in un posto solo.</h1>')}
+  <main>
+    <section class="apertura" aria-label="In primo piano"><div class="wrap">
+      {copertina}<div class="sotto-apertura">
+        <section class="diretta" id="vivo" aria-labelledby="diretta-titolo">
+          <h2 id="diretta-titolo">In onda adesso</h2>
+          <a class="tutte" href="/dirette/">Tutte le dirette</a>
+          <div class="canali" id="live-hub-grid"><p class="attesa">Controllo chi è in onda…</p></div>
+        </section>
+        <div><h2>Tornei in Italia</h2><ol id="tornei-italia"><li class="attesa">Carico i tornei…</li></ol></div>
+      </div>
+    </div></section>
 
-  <main class="wrap">
-    <section class="apertura" aria-label="In primo piano">
-      {copertina}
-      <aside class="diretta" aria-labelledby="diretta-titolo">
-        <div class="testa"><h2 id="diretta-titolo">In onda adesso</h2><span class="etichetta conta" id="diretta-conta"></span></div>
-        <div id="live-hub-grid"><p class="vuoto">Controllo chi è in onda…</p></div>
-        <a class="tutte" href="/dirette/">Tutte le dirette e i creator da seguire →</a>
+    <section class="notizie" id="notizie" aria-labelledby="notizie-titolo"><div class="wrap notizie-g">
+      <div>
+        <h2 class="titolo" id="notizie-titolo">Notizie</h2>
+        <div class="news-g" id="news-grid" data-max="6"><p class="attesa">Carico le notizie…</p></div>
+        <p class="collegamenti"><a href="/notizie/">Tutte le notizie</a></p>
+      </div>
+      <aside>
+        <section class="rete" aria-labelledby="rete-titolo">
+          <h2 id="rete-titolo">Appuntamenti in rete</h2>
+          <ol id="appuntamenti"><li class="attesa">Carico gli appuntamenti…</li></ol>
+        </section>
+        <section class="classifica" aria-labelledby="fide-titolo">
+          <h2 id="fide-titolo">Classifica FIDE</h2>
+          <ol id="fide"><li class="attesa">Carico la classifica…</li></ol>
+          <p class="collegamenti"><a href="/classifiche/">Tutte le classifiche</a></p>
+        </section>
       </aside>
-    </section>
+    </div></section>
 
-    <section class="sezione" id="vivo" style="--c:var(--vivo)" aria-labelledby="vivo-titolo">
-      <div class="titolo-sez"><span class="num" aria-hidden="true">I</span><div><h2 id="vivo-titolo">Dal vivo</h2><p>Chi gioca e commenta adesso, e cosa si gioca nei prossimi giorni.</p></div><a href="/dirette/">Apri la sezione</a></div>
-      <div class="griglia3">
-        <div><span class="etichetta col-titolo">Prossimi appuntamenti</span>
-          <ol id="appuntamenti"><li class="riga riga-nota">Carico gli appuntamenti…</li></ol>
-          <a class="altri" href="/tornei/">Tutti i tornei in Italia →</a></div>
-        <div><span class="etichetta col-titolo">I grandi tornei</span>
-          <ol id="grandi">{grandi_tornei()}</ol>
-          <a class="altri" href="/grandi-tornei/">Tutti i grandi tornei →</a></div>
-        <div><span class="etichetta col-titolo">Classifica FIDE</span>
-          <ol id="fide"><li class="riga riga-nota">Carico la classifica…</li></ol>
-          <a class="altri" href="/classifiche/">Tutte le classifiche →</a></div>
+    <section class="grandi" aria-labelledby="grandi-titolo"><div class="wrap grandi-g">
+      {immagine('torre', 'pezzo', '(max-width: 820px) 200px, 520px', decorativa=True)}
+      <div>
+        <h2 class="titolo" id="grandi-titolo">I grandi tornei</h2>
+        <ol id="grandi">{grandi_tornei()}</ol>
+        <p class="collegamenti"><a href="/grandi-tornei/">Tutti i grandi tornei</a><a href="/tornei/">Trova il torneo vicino a te</a></p>
       </div>
-    </section>
+    </div></section>
 
-    <section class="sezione" id="imparare" style="--c:var(--imparare)" aria-labelledby="imparare-titolo">
-      <div class="titolo-sez"><span class="num" aria-hidden="true">II</span><div><h2 id="imparare-titolo">Imparare</h2><p>Un problema e una lezione nuovi ogni giorno, e i quiz per mettersi alla prova.</p></div><a href="/impara/">Apri la sezione</a></div>
-      <div class="imparare-g">
-        <a class="problema" href="/impara/" aria-label="Problema del giorno: risolvilo">
-          <div class="scacchiera" id="scacchiera" aria-hidden="true"></div>
-          <div class="problema-sotto"><b>Problema del giorno</b><span id="problema-chi">Trova la mossa migliore →</span></div>
-        </a>
-        <a class="scheda" href="/impara/" style="--c:var(--imparare)">
-          <span class="etichetta" style="color:var(--c)">Lezione del giorno</span>
-          <span class="foto" id="lezione-immagine" hidden></span>
-          <h3 id="lezione-titolo">Una lezione nuova ogni giorno</h3>
-          <p id="lezione-corso">Scelta a mano tra i corsi migliori, in italiano e in inglese.</p>
-          <span class="vai">Guarda la lezione →</span>
-        </a>
-        <a class="scheda" href="{q['url']}" style="--c:var(--imparare)">
-          <span class="etichetta" style="color:var(--c)">Ultimo quiz · 10 domande</span>
-          <h3>{e(q['titolo'])}</h3>
-          <p>{e(q['testo'])}</p>
-          <span class="vai">Inizia il quiz →</span>
-        </a>
-      </div>
-      <div class="collegamenti"><a href="/impara/">Tattica e lezioni</a><a href="/quiz/">Tutti i quiz</a><a href="/partite/">Partite storiche ({n_partite})</a></div>
-    </section>
-
-    <section class="sezione" id="notizie" style="--c:var(--notizie);border-bottom:0" aria-labelledby="notizie-titolo">
-      <div class="titolo-sez"><span class="num" aria-hidden="true">III</span><div><h2 id="notizie-titolo">Notizie e storie</h2><p>Cosa succede negli scacchi, e le storie che raccontiamo noi.</p></div><a href="#storie">Le nostre storie ↓</a></div>
-      <span class="etichetta col-titolo">Dal mondo degli scacchi</span>
-      <div class="notizie-g" id="news-grid" data-max="6"><p class="riga-nota">Carico le notizie…</p></div>
-      <div class="collegamenti"><a href="/notizie/">Tutte le notizie</a><a href="/giocatori/">I grandi giocatori</a></div>
-    </section>
-  </main>
-
-  <section class="storie" id="storie" aria-labelledby="storie-titolo"><div class="wrap">
-    <div class="titolo-sez"><span class="num" aria-hidden="true">✦</span><div><h2 id="storie-titolo">Le storie di Contromossa</h2><p>Podcast, articoli e video: tutto il materiale fatto da noi.</p></div><a href="/podcast/">Tutti i podcast</a></div>
-
-    <span class="etichetta st-lab">Podcast</span>
-    <div class="pod-g">
-      <div class="pod-big">
-        <a class="cover" href="{p0['url']}" aria-hidden="true" tabindex="-1">♛</a>
-        <div><span class="etichetta">Ultimo episodio{(' · ' + e(p0['durata'])) if p0['durata'] else ''}</span>
-          <h3><a href="{p0['url']}">{e(p0['titolo'])}</a></h3>
-          <p>{e(G.corto(p0['testo'], 160))}</p>
-          <audio controls preload="none" src="{p0['audio']}"></audio>
-          <a class="pagina" href="{p0['url']}">Pagina dell'episodio →</a>
+    <section class="imparare" id="imparare" aria-labelledby="problema-titolo"><div class="wrap imparare-g">
+      <a class="problema" href="/impara/" aria-label="Problema del giorno: risolvilo"><div class="scacchiera" id="scacchiera" aria-hidden="true"></div></a>
+      <div class="imparare-testo">
+        <p class="occhiello">Problema del giorno</p>
+        <h2 class="titolo" id="problema-titolo">Trova la mossa migliore</h2>
+        <p class="testo">Un problema e una lezione nuovi ogni giorno, e i quiz per mettersi alla prova.</p>
+        <p class="collegamenti"><a href="/impara/">Risolvi il problema</a></p>
+        <div class="imparare-sotto">
+          <div class="voci">
+            <a class="voce" href="/impara/"><strong id="lezione-titolo">Una lezione nuova ogni giorno</strong><span>Lezione del giorno<span id="lezione-corso"></span></span></a>
+            <a class="voce" href="{q['url']}"><strong>{e(q['titolo'])}</strong><span>Ultimo quiz, dieci domande</span></a>
+            <a class="voce" href="/partite/"><strong>Partite storiche</strong><span>{n_partite} partite da rivedere mossa per mossa</span></a>
+          </div>
+          {immagine('pedone', 'pezzo', '330px', decorativa=True)}
         </div>
       </div>
-      <div>
-        {episodi}
-        <a class="tutti-ep" href="/podcast/">Tutti gli episodi →</a> &nbsp; <a class="tutti-ep" href="{SPOTIFY_SHOW}" target="_blank" rel="noopener">Ascolta su Spotify →</a>
+    </div></section>
+
+    <section class="storie" id="storie" aria-labelledby="storie-titolo"><div class="wrap">
+      <h2 class="titolo" id="storie-titolo">Le storie di Contromossa</h2>
+      <div class="art-g">{articoli}</div>
+      <p class="collegamenti"><a href="/articoli/">Tutti gli articoli</a><a href="/giocatori/">I grandi giocatori</a></p>
+    </div></section>
+
+    <section class="ascolta" aria-labelledby="podcast-titolo"><div class="wrap">
+      <div class="ascolta-g">
+        <div>
+          <h2 class="titolo" id="podcast-titolo">Podcast</h2>
+          <p class="data">Ultimo episodio{(', ' + e(p0['durata'])) if p0['durata'] else ''}</p>
+          <h3><a href="{p0['url']}">{e(p0['titolo'])}</a></h3>
+          <p class="testo">{e(G.corto(p0['testo'], 160))}</p>
+          <audio controls preload="none" src="{p0['audio']}"></audio>
+        </div>
+        <div>
+          <ul class="episodi">{episodi}</ul>
+          <p class="collegamenti"><a href="/podcast/">Tutti gli episodi</a><a href="{SPOTIFY_SHOW}" target="_blank" rel="noopener">Ascolta su Spotify</a></p>
+        </div>
       </div>
-    </div>
-
-    <span class="etichetta st-lab">Articoli</span>
-    <div class="art-g">{articoli}</div>
-
-    <span class="etichetta st-lab">Video</span>
-    <div class="vid-g" id="video-nostri"><p class="vid-nota">Carico i video… <a href="{YOUTUBE_NOSTRO}" target="_blank" rel="noopener">Apri il canale YouTube →</a></p></div>
-  </div></section>
+      <h2 class="titolo minore" id="video-titolo">Video</h2>
+      <div class="vid-g" id="video-nostri"><p class="attesa">Carico i video… <a href="{YOUTUBE_NOSTRO}" target="_blank" rel="noopener">Apri il canale YouTube</a></p></div>
+    </div></section>
+  </main>
 
 {piede_rivista()}
 {scripts}</body>

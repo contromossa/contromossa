@@ -29,6 +29,7 @@ import unicodedata
 from collections import Counter, defaultdict
 
 from menu_sito import MENU, sottomenu_html, area_di, classe_area
+from immagini import immagine, ALTRIMENTI  # noqa: E402
 
 SITO = 'https://contromossascacchi.it'
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -122,7 +123,18 @@ def ld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
 
-def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data=None, briciole=None, file=None):
+# In cima a ogni pagina c'è una fascia azzurra con il titolo e un pezzo degli scacchi: qui si sceglie quale.
+PEZZO_DI = {'articoli': 'due-re', 'quiz': 'pedone', 'podcast': 'donna', 'giocatori': 're', 'tornei': 'torre', 'grandi-tornei': 'torre',
+            'dirette': 'orologio', 'classifiche': 're', 'impara': 'pedone', 'partite': 'torre-e-alfiere', 'notizie': 'alfiere'}
+
+
+def dividi_testa(corpo):
+    """Separa l'inizio della pagina (etichetta, titolo, nota, sommario, data), che va nella fascia, dal resto."""
+    m = re.match(r'\s*(?:<p class="etichetta">.*?</p>\s*)?<h1>.*?</h1>\s*(?:<p class="(?:nota|sommario|meta-riga)">.*?</p>\s*)*', corpo, re.S)
+    return (m.group(0).strip(), corpo[m.end():]) if m else ('', corpo)
+
+
+def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data=None, briciole=None, file=None, pezzo=None, anteprima=None):
     """Scrive una pagina completa. percorso: es. 'articoli/kempelen/' (con la barra finale).
     Con file (per esempio '404.html') la pagina si scrive con quel nome nella cartella principale,
     senza indirizzo canonico, non va su Google e non entra nella mappa del sito."""
@@ -143,7 +155,9 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
     import genera_portale as P  # testata, piede e caratteri della grafica «rivista», uguali per tutto il sito
     chiave = percorso.split('/')[0] if percorso else ''
     classe_corpo = classe_area(chiave)
-    sotto_menu = sottomenu_html(chiave)
+    testa, corpo = dividi_testa(corpo)
+    pezzo = pezzo or PEZZO_DI.get(chiave, 'pedone-a-molla')
+    immagine_condivisa = anteprima or IMMAGINE
     if file:
         robots = '<meta name="robots" content="noindex">'
     else:
@@ -156,14 +170,14 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
 <title>{e(titolo)}</title>
 <meta name="description" content="{e(corto(descrizione))}">
 {robots}
-<meta name="theme-color" content="#17140f">
+<meta name="theme-color" content="#7db4ea">
 <meta property="og:type" content="{e(tipo)}">
 <meta property="og:site_name" content="Contromossascacchi.it">
 <meta property="og:locale" content="it_IT">
 <meta property="og:title" content="{e(titolo)}">
 <meta property="og:description" content="{e(corto(descrizione, 200))}">
 <meta property="og:url" content="{e(url)}">
-<meta property="og:image" content="{IMMAGINE}">
+<meta property="og:image" content="{immagine_condivisa}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -177,9 +191,8 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
 </head>
 <body class="{classe_corpo}">
 {P.testata_rivista(chiave)}
+{P.fascia(sottomenu_html(chiave), nav_briciole + testa, pezzo)}
 <main class="contenuto">
-{sotto_menu}
-{nav_briciole}
 {corpo}
 </main>
 {P.piede_rivista()}<script src="/portale/js/rivista.js?v={P.versione('portale/js/rivista.js')}"></script>
@@ -282,26 +295,30 @@ def genera_articoli():
         testo, nominati = collega_giocatori([blocco_html(b) for b in blocchi], giocatori)
         for mostra in nominati:
             ARTICOLI_DI[mostra].append((f'/articoli/{s}/', titolo))
-        corpo = (f'<article class="articolo">\n<p class="etichetta">{e(meta.get("etichetta", "Articolo"))}</p>\n'
+        corpo = (f'<p class="etichetta">{e(meta.get("etichetta", "Articolo"))}</p>\n'
                  f'<h1>{e(titolo)}</h1>\n<p class="sommario">{e(riassunto)}</p>\n'
-                 f'<p class="meta-riga">{e(meta.get("fonte", "Contromossascacchi.it"))} · {data_it(data)} · lettura di circa {minuti} minuti</p>\n'
+                 f'<p class="meta-riga">{e(meta.get("fonte", "Contromossascacchi.it"))} · {data_it(data)} · lettura di circa {minuti} minuti</p>\n<article class="articolo">\n'
                  + '\n'.join(testo) +
                  '\n</article>\n<aside class="riquadro"><p>Altri contenuti: <a href="/articoli/">tutti gli articoli</a>, '
                  '<a href="/quiz/">i quiz</a>, <a href="/podcast/">i podcast</a> e le <a href="/giocatori/">partite dei grandi campioni</a>.</p></aside>')
+        figura = meta.get('immagine') or ALTRIMENTI
+        condivisa = f'immagini/condivise/{s}.jpg'
+        anteprima = SITO + '/' + condivisa if os.path.exists(os.path.join(RADICE, condivisa)) else IMMAGINE
         dati = {'@context': 'https://schema.org', '@type': 'Article', 'headline': titolo[:110], 'description': riassunto,
-                'inLanguage': 'it', 'datePublished': data, 'dateModified': data, 'image': IMMAGINE,
+                'inLanguage': 'it', 'datePublished': data, 'dateModified': data, 'image': anteprima,
                 'mainEntityOfPage': SITO + f'/articoli/{s}/',
                 'author': {'@type': 'Organization', 'name': 'Contromossascacchi.it', 'url': SITO + '/'},
                 'publisher': {'@type': 'Organization', 'name': 'Contromossascacchi.it', 'logo': {'@type': 'ImageObject', 'url': SITO + '/icone/icon-512.png'}}}
         titolo_pagina = (titolo if len(titolo) <= 70 else titolo.split(':')[0]) + ' | Contromossa'
         pagina(f'articoli/{s}/', titolo_pagina, riassunto, corpo, dati, 'article', data,
-               [('Contromossa', ''), ('Articoli', 'articoli/'), (titolo.split(':')[0], f'articoli/{s}/')])
-        elenco.append((s, titolo, riassunto, data))
-    voci = ''.join(f'<li class="scheda"><h2><a href="/articoli/{s}/">{e(t)}</a></h2><p>{e(r)}</p><p class="meta-riga">{data_it(d)}</p></li>'
-                   for s, t, r, d in elenco)
+               [('Contromossa', ''), ('Articoli', 'articoli/'), (titolo.split(':')[0], f'articoli/{s}/')], pezzo=figura, anteprima=anteprima)
+        elenco.append((s, titolo, riassunto, data, figura))
+    voci = ''.join(f'<li class="scheda con-figura"><a class="figura" href="/articoli/{s}/" tabindex="-1" aria-hidden="true">{immagine(fig, misure="320px", decorativa=True)}</a>'
+                   f'<div><p class="meta-riga">{data_it(d)}</p><h2><a href="/articoli/{s}/">{e(t)}</a></h2><p>{e(r)}</p></div></li>'
+                   for s, t, r, d, fig in elenco)
     pagina('articoli/', 'Articoli di scacchi: storia, campioni e curiosità | Contromossa',
            'Gli articoli di Contromossascacchi.it: storia degli scacchi, grandi campioni, sfide tra uomo e computer e curiosità dal mondo delle 64 caselle.',
-           f'<h1>Articoli</h1><p class="sommario">Storie, campioni e curiosità dal mondo degli scacchi, scritti per Contromossa.</p><ul class="elenco">{voci}</ul>',
+           f'<h1>Articoli</h1><p class="sommario">Storie, campioni e curiosità dal mondo degli scacchi, scritti per Contromossa.</p><ul class="elenco largo">{voci}</ul>',
            briciole=[('Contromossa', ''), ('Articoli', 'articoli/')])
 
 
@@ -509,7 +526,8 @@ def genera_giocatori():
                 'inLanguage': 'it', 'url': SITO + f'/giocatori/{s}/',
                 'mainEntity': {'@type': 'Person', 'name': mostra, 'description': nota or f'Scacchista, partite dal {y0} al {y1}.'}}
         pagina(f'giocatori/{s}/', f'{mostra}: partite di scacchi e statistiche | Contromossa', descr, corpo, dati, 'profile',
-               OGGI, [('Contromossa', ''), ('Giocatori', 'giocatori/'), (mostra, f'giocatori/{s}/')])
+               OGGI, [('Contromossa', ''), ('Giocatori', 'giocatori/'), (mostra, f'giocatori/{s}/')],
+               pezzo='re' if nota and 'campione del mondo' in nota else 'alfiere')
         voci.append((mostra, s, n_partite, y0, y1, bool(nota and 'campione del mondo' in nota)))
     campioni = [x for x in voci if x[5]]
     campioni.sort(key=lambda x: x[3])
@@ -634,6 +652,7 @@ def genera_testata_tornei():
                   f'<link rel="stylesheet" href="/rivista-base.css?v={P.versione("rivista-base.css")}">\n'
                   f'<link rel="stylesheet" href="/stile-pagine.css?v={P.versione("stile-pagine.css")}">'),
         'TESTATA': P.testata_rivista('tornei'),
+        'PEZZO': P.pezzo_fascia('torre'),
         'PIEDE': P.piede_rivista() + f'<script src="/portale/js/rivista.js?v={P.versione("portale/js/rivista.js")}"></script>',
         'REGIONI': [{'slug': slug(n), 'nome': n, 'dove': d, 'codici': c} for n, d, c in REGIONI],
     }

@@ -1,5 +1,6 @@
 ---
 categoria: storia
+immagine: donna-sdraiata
 etichetta: Storia · Mikhail Tal
 titolo: Mikhail Tal, il Mago di Riga: il campione che i giornali diedero per morto
 riassunto: Campione del mondo a 23 anni, famoso per i sacrifici che nessuno riusciva a calcolare fino in fondo, nemmeno lui. La vita di Mikhail Tal tra attacchi sulla scacchiera e ricoveri in ospedale, raccontata anche attraverso la sua autobiografia.

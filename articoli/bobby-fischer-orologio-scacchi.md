@@ -1,5 +1,6 @@
 ---
 categoria: storia
+immagine: orologio
 etichetta: Storia · Bobby Fischer
 titolo: Bobby Fischer, l'uomo che ha cambiato l'orologio degli scacchi
 riassunto: I secondi che tornano sull'orologio dopo ogni mossa sono un'idea di Bobby Fischer. Storia di un brevetto nato contro le partite sospese.

@@ -7,7 +7,7 @@
   <meta name="description" content="Le ultime notizie dal mondo degli scacchi, prese dalle fonti originali, e i siti più utili per giocare, studiare e seguire i tornei.">
   <link rel="canonical" href="https://contromossascacchi.it/notizie/">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#17140f">
+  <meta name="theme-color" content="#7db4ea">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Contromossascacchi.it">
   <meta property="og:locale" content="it_IT">
@@ -24,35 +24,26 @@
   <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..700;1,400..700&family=Libre+Caslon+Condensed:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="/portale.css?v=2eec1088">
-  <link rel="stylesheet" href="/rivista-base.css?v=3a2f9291">
-  <link rel="stylesheet" href="/rivista-pagine.css?v=a6a8417c">
+  <link rel="stylesheet" href="/rivista-base.css?v=c2d372d2">
+  <link rel="stylesheet" href="/rivista-pagine.css?v=0ae61ddc">
 </head>
 <body class="area-notizie rivista-pagine">
-  <div class="topbar"><div class="wrap">
-    <span class="data" id="oggi-data"></span>
-    <span class="spazio"></span>
-    <a class="in-onda" href="/dirette/"><span class="pallino"></span><span id="topbar-live-count">… in onda</span></a>
-  </div></div>
-
-  <header class="wrap testata compatta" id="top">
-    <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossa<em>scacchi</em><small>.it</small></a>
-    <button type="button" class="menu-btn" id="menu-btn" aria-label="Apri il menu" aria-expanded="false" aria-controls="menu">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
-    <nav class="menu" id="menu" aria-label="Le tre aree del sito"><ul><li style="--c:var(--vivo)"><a href="/dirette/"><span></span>Dal vivo <small>dirette, tornei, grandi tornei, classifiche</small></a><div class="sottovoci"><a href="/dirette/">Dirette</a><a href="/tornei/">Tornei</a><a href="/grandi-tornei/">Grandi tornei</a><a href="/classifiche/">Classifiche</a></div></li><li style="--c:var(--imparare)"><a href="/impara/"><span></span>Imparare <small>tattica e lezioni, quiz, partite storiche</small></a><div class="sottovoci"><a href="/impara/">Tattica e lezioni</a><a href="/quiz/">Quiz</a><a href="/partite/">Partite storiche</a></div></li><li style="--c:var(--notizie)" class="attiva"><a href="/notizie/" aria-current="true"><span></span>Notizie e storie <small>notizie, podcast, articoli, giocatori</small></a><div class="sottovoci"><a href="/notizie/">Notizie</a><a href="/podcast/">Podcast</a><a href="/articoli/">Articoli</a><a href="/giocatori/">Giocatori</a></div></li></ul></nav>
+  <header class="testata" id="top">
+    <div class="wrap testata-g">
+      <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossascacchi.it</a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+    <nav class="menu" id="menu" aria-label="Le pagine del sito"><div class="wrap menu-g"><div><h2>Dal vivo</h2><ul><li><a href="/dirette/">Dirette</a></li><li><a href="/tornei/">Tornei</a></li><li><a href="/grandi-tornei/">Grandi tornei</a></li><li><a href="/classifiche/">Classifiche</a></li></ul><p class="in-onda"><span class="pallino"></span><span id="topbar-live-count">… in onda</span></p></div><div><h2>Imparare</h2><ul><li><a href="/impara/">Tattica e lezioni</a></li><li><a href="/quiz/">Quiz</a></li><li><a href="/partite/">Partite storiche</a></li></ul></div><div><h2>Notizie e storie</h2><ul><li><a href="/notizie/" class="attiva" aria-current="page">Notizie</a></li><li><a href="/podcast/">Podcast</a></li><li><a href="/articoli/">Articoli</a></li><li><a href="/giocatori/">Giocatori</a></li></ul></div></div></nav>
   </header>
-
+<div class="fascia con-alta"><div class="wrap">
+<nav class="sottomenu" aria-label="In questa area"><a href="/notizie/" class="attiva" aria-current="page">Notizie</a><a href="/podcast/">Podcast</a><a href="/articoli/">Articoli</a><a href="/giocatori/">Giocatori</a></nav>
+<div class="fascia-testo"><h1>Notizie</h1><p class="sommario">Le notizie dalle fonti originali e i siti a cui rimandiamo per giocare e studiare.</p></div>
+<img class="fascia-pezzo alta" src="/immagini/alfiere.webp" srcset="/immagini/alfiere-p.webp 420w, /immagini/alfiere.webp 1000w" sizes="(max-width: 760px) 110px, 300px" width="1000" height="1400" alt="" fetchpriority="high">
+</div></div>
   <main class="portal-shell">
-    <header class="pagina-testa">
-      <nav class="sottomenu" aria-label="In questa area"><a href="/notizie/" class="attiva" aria-current="page">Notizie</a><a href="/podcast/">Podcast</a><a href="/articoli/">Articoli</a><a href="/giocatori/">Giocatori</a></nav>
-      <span class="area-etichetta">Notizie e storie</span>
-      <h1 class="pagina-titolo">Notizie</h1>
-      <p class="pagina-testo">Le notizie dalle fonti originali e i siti a cui rimandiamo per giocare e studiare.</p>
-    </header>
-
     <section id="breaking-news" class="portal-section" aria-labelledby="news-title">
       <div class="section-header">
         <div class="section-title-group">
@@ -103,11 +94,11 @@
     <div class="wrap">
       <div class="piede-g">
         <div>
-          <div class="marchio">Contromossa<em>scacchi</em>.it</div>
+          <div class="marchio">Contromossascacchi.it</div>
           <p>Gli scacchi in italiano, in un posto solo: dirette, tornei, lezioni, notizie e le storie che raccontiamo noi.</p>
           <p><a href="mailto:contromossa.it@gmail.com">contromossa.it@gmail.com</a></p>
         </div>
-        <div style="--c:#e58a73"><h2><a href="/dirette/">Dal vivo</a></h2><ul><li><a href="/dirette/">Dirette</a></li><li><a href="/tornei/">Tornei</a></li><li><a href="/grandi-tornei/">Grandi tornei</a></li><li><a href="/classifiche/">Classifiche</a></li></ul></div><div style="--c:#7cb4dc"><h2><a href="/impara/">Imparare</a></h2><ul><li><a href="/impara/">Tattica e lezioni</a></li><li><a href="/quiz/">Quiz</a></li><li><a href="/partite/">Partite storiche</a></li></ul></div><div style="--c:#e0b35c"><h2><a href="/notizie/">Notizie e storie</a></h2><ul><li><a href="/notizie/">Notizie</a></li><li><a href="/podcast/">Podcast</a></li><li><a href="/articoli/">Articoli</a></li><li><a href="/giocatori/">Giocatori</a></li></ul></div>
+        <div><h2><a href="/dirette/">Dal vivo</a></h2><ul><li><a href="/dirette/">Dirette</a></li><li><a href="/tornei/">Tornei</a></li><li><a href="/grandi-tornei/">Grandi tornei</a></li><li><a href="/classifiche/">Classifiche</a></li></ul></div><div><h2><a href="/impara/">Imparare</a></h2><ul><li><a href="/impara/">Tattica e lezioni</a></li><li><a href="/quiz/">Quiz</a></li><li><a href="/partite/">Partite storiche</a></li></ul></div><div><h2><a href="/notizie/">Notizie e storie</a></h2><ul><li><a href="/notizie/">Notizie</a></li><li><a href="/podcast/">Podcast</a></li><li><a href="/articoli/">Articoli</a></li><li><a href="/giocatori/">Giocatori</a></li></ul></div>
         <div><h2>Seguici</h2><ul>
           <li><a href="https://www.youtube.com/@contromossa.scacchi" target="_blank" rel="noopener">YouTube</a></li>
           <li><a href="https://www.tiktok.com/@contromossa" target="_blank" rel="noopener">TikTok</a></li>
@@ -116,15 +107,15 @@
         </ul></div>
       </div>
       <div class="fonti">
-        <span>Fonti: Twitch, YouTube, Lichess, Chess.com, FIDE, Federscacchi, The Week in Chess, Scacchierando, UnoScacchista. Partite storiche: «Chess Database» di Ana Schaigorodsky (Figshare, CC BY 4.0).</span>
+        <span>Fonti: Twitch, YouTube, Lichess, Chess.com, FIDE, Federscacchi, The Week in Chess, Scacchierando, UnoScacchista. Partite storiche: «Chess Database» di Ana Schaigorodsky (Figshare, CC BY 4.0). Pezzi della scacchiera: Colin M. L. Burnett, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.it" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</span>
         <span>© 2026 Contromossascacchi.it</span>
       </div>
     </div>
   </footer>
   <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
-  <script src="/portale/js/nucleo1.js?v=2afb74d1"></script>
-  <script src="/portale/js/nucleo2.js?v=bdb5b89d"></script>
-  <script src="/portale/js/rivista.js?v=dc464d06"></script>
+  <script src="/portale/js/nucleo1.js?v=3b78d1dd"></script>
+  <script src="/portale/js/nucleo2.js?v=d7831d60"></script>
+  <script src="/portale/js/rivista.js?v=efeb1f40"></script>
 </body>
 </html>

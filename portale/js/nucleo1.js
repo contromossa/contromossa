@@ -883,8 +883,8 @@
       container.innerHTML = filtered.map(function(s) {
         const initials = s.name.replace(/GM |IM |WFM /g, ``).slice(0, 2).toUpperCase();
         const statusBadge = s.isLive
-          ? `<span class="badge badge-live">🔴 IN ONDA</span>`
-          : `<span class="badge badge-offline">⚪ OFFLINE</span>`;
+          ? `<span class="badge badge-live">In onda</span>`
+          : `<span class="badge badge-offline">Non in onda</span>`;
         const shownPlatform = (s.isLive && s.livePlatform) ? s.livePlatform : s.platform;
         const primaryBtnLabel = shownPlatform === `twitch` ? `Guarda su Twitch` : `Guarda su YouTube`;
         const secondaryBtnLabel = s.platform === `twitch` ? `Canale YouTube` : `Canale Twitch`;

@@ -1,5 +1,6 @@
 ---
 categoria: storia
+immagine: pedone-a-molla
 etichetta: Storia & IA · Saggio di approfondimento
 titolo: Dalla Macchina di Kempelen a Stockfish e AlphaZero: La Storia della Sfida tra Uomo, Computer e Scacchiere Elettroniche
 riassunto: Dal Turco di Kempelen alle scacchiere elettroniche, dalla sfida Kasparov–Deep Blue alle reti neurali di AlphaZero e Stockfish: due secoli e mezzo di sfida tra uomo e macchina.

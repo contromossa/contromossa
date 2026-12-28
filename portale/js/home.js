@@ -1,4 +1,4 @@
-// Pagina iniziale «rivista»: riempie le parti che cambiano ogni giorno.
+// Pagina iniziale: riempie le parti che cambiano ogni giorno.
 // Usa le funzioni e i dati di nucleo1.js e nucleo2.js (dirette, notizie, tornei fissi): va caricato dopo.
 // Qui si ridisegnano dirette e notizie nella grafica della pagina iniziale (rivista.css).
 (function () {
@@ -7,97 +7,57 @@
   function oggiRoma() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }); }
   function https(u) { if (!u) return ''; if (!/^https?:\/\//.test(u)) u = 'https://' + u; return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : ''; }
 
-  var nastro = { dirette: [], appuntamenti: [], notizie: [] };
-
-  // ------------------------------------------------ nastro in alto
-  function aggiornaNastro() {
-    var box = $('nastro');
-    if (!box) return;
-    var voci = [].concat(nastro.dirette, nastro.appuntamenti, nastro.notizie);
-    if (!voci.length) return;
-    var giro = voci.map(function (v) { return '<span>' + v + '</span>'; }).join('');
-    box.innerHTML = giro + giro;              // due giri uguali: il nastro scorre senza salti
-    box.classList.add('scorre');
-    box.style.animationDuration = Math.max(30, voci.length * 6) + 's';
-    box.querySelectorAll('span:nth-child(n+' + (voci.length + 1) + ')').forEach(function (s) { s.setAttribute('aria-hidden', 'true'); });
-  }
-
   // ------------------------------------------------ dirette (sostituisce il disegno di nucleo1.js)
-  var COLORI = [['#7a2d1c', '#c2492f'], ['#3b2a5c', '#8a5bb5'], ['#1d4d43', '#2f8f7a'], ['#1f3550', '#245d86'], ['#5a4312', '#b88a2e'], ['#4a1f33', '#a8456e']];
   function spettatori(s) { var m = /^([\d.]+) spettatori/.exec(s.scheduleOrViewers || ''); return m ? m[1] : ''; }
 
-  var CREATOR_SUBITO = 4, CREATOR_IN_PIU = 4;
-  function creatorDaSeguire() {
-    var tutti = STREAMS_DATA.filter(function (s) { return s.region === 'it'; })
-      .concat(STREAMS_DATA.filter(function (s) { return s.region !== 'it'; }))
-      .slice(0, CREATOR_SUBITO + CREATOR_IN_PIU);
-    return tutti.map(function (s, i) {
-      var url = https(s.channelDomain);
-      var col = COLORI[i % COLORI.length];
-      var iniz = s.name.replace(/^(GM|IM|FM|WGM|WIM|WFM) /, '').slice(0, 1).toUpperCase();
-      return '<a class="streamer spento" href="' + esc(url || '/dirette/') + '"' + (url ? ' target="_blank" rel="noopener noreferrer"' : '') + (i >= CREATOR_SUBITO ? ' hidden' : '') + '>' +
-        '<span class="avatar" style="background:linear-gradient(135deg,' + col[0] + ',' + col[1] + ')" aria-hidden="true">' + esc(iniz) + '</span>' +
-        '<span><b>' + esc(s.name) + '</b><small>' + esc(s.titleBadge) + '</small></span>' +
-        '<span class="piattaforma">' + (s.platform === 'youtube' ? 'YouTube' : 'Twitch') + '</span></a>';
-    }).join('') + (tutti.length > CREATOR_SUBITO ? '<button type="button" class="altri-creator" id="altri-creator">Mostra altri creator ↓</button>' : '');
+  function quanti(s) { return Number(spettatori(s).replace(/\./g, '')) || 0; }
+
+  function canale(s, url, sotto, inOnda) {
+    return '<a class="streamer' + (inOnda ? ' in-onda-ora' : '') + '" href="' + esc(url || '/dirette/') + '"' + (url ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+      '<b>' + esc(s.name) + '</b><small>' + esc(sotto) + '</small></a>';
   }
 
   window.renderStreams = function () {
     var box = $('live-hub-grid');
     if (!box) return;
-    var live = STREAMS_DATA.filter(function (s) { return s.isLive; });
-    var n = live.length;
-    if ($('topbar-live-count')) $('topbar-live-count').textContent = (liveState === 'loading' ? '…' : n) + ' in onda';
-    if ($('diretta-conta')) $('diretta-conta').innerHTML = n ? '<span class="pallino"></span>' + n + (n === 1 ? ' diretta' : ' dirette') : '';
-    if (!n) {
-      nastro.dirette = [];
-      aggiornaNastro();
-      if (liveState === 'loading') { box.innerHTML = '<p class="vuoto">Controllo chi è in onda…</p>'; return; }
-      // nessuno in diretta: al posto dello spazio vuoto, alcuni creator da seguire (prima gli italiani)
-      box.innerHTML = '<p class="vuoto">' + (liveState === 'fail' ? 'In questo momento non riesco a controllare le dirette.' : 'Nessuno è in onda in questo momento.') +
-        ' Ecco alcuni creator da seguire:</p>' + creatorDaSeguire();
-      var altri = $('altri-creator');
-      if (altri) altri.addEventListener('click', function () {
-        box.querySelectorAll('.streamer[hidden]').forEach(function (el) { el.hidden = false; });
-        altri.remove();
-      });
-      return;
-    }
-    box.innerHTML = live.slice(0, 5).map(function (s, i) {
-      var url = https(s.liveUrl) || https(s.channelDomain);
-      var col = COLORI[i % COLORI.length];
-      var iniz = s.name.replace(/^(GM|IM|FM|WGM|WIM|WFM) /, '').slice(0, 1).toUpperCase();
+    // chi è in onda: prima gli italiani, poi chi ha più spettatori
+    function primaItaliani(a, b) { return (b.region === 'it') - (a.region === 'it') || quanti(b) - quanti(a); }
+    var live = STREAMS_DATA.filter(function (s) { return s.isLive; }).sort(primaItaliani);
+    if ($('topbar-live-count')) $('topbar-live-count').textContent = (liveState === 'loading' ? '…' : live.length) + ' in onda';
+    if (!live.length && liveState === 'loading') { box.innerHTML = '<p class="attesa">Controllo chi è in onda…</p>'; return; }
+    $('diretta-titolo').textContent = live.length ? 'In onda adesso' : liveState === 'fail' ? 'Dirette: ora non riesco a controllarle' : 'Nessuno in onda in questo momento';
+    var tutte = document.querySelector('.diretta .tutte');
+    if (tutte) tutte.textContent = live.length > 3 ? 'Tutte le ' + live.length + ' dirette' : 'Tutte le dirette';
+    // il riquadro ha sempre tre posti: quelli liberi vanno ai creator da seguire
+    var altri = STREAMS_DATA.filter(function (s) { return !s.isLive; }).sort(function (a, b) { return (b.region === 'it') - (a.region === 'it'); });
+    box.innerHTML = live.slice(0, 3).map(function (s) {
       var sp = spettatori(s);
-      return '<a class="streamer" href="' + esc(url || '/dirette/') + '"' + (url ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-        '<span class="avatar" style="background:linear-gradient(135deg,' + col[0] + ',' + col[1] + ')" aria-hidden="true">' + esc(iniz) + '</span>' +
-        '<span><b>' + esc(s.name) + '</b><small>' + esc(s.streamTitle) + '</small></span>' +
-        '<span class="spettatori">' + (sp ? esc(sp) + '<span class="sr"> spettatori</span>' : 'in onda') + '</span></a>';
-    }).join('');
-    nastro.dirette = live.slice(0, 6).map(function (s) {
-      var sp = spettatori(s);
-      return '<i class="pallino"></i><b>' + esc(s.name) + '</b> in diretta' + (sp ? ' · ' + esc(sp) + ' spettatori' : '');
-    });
-    aggiornaNastro();
+      return canale(s, https(s.liveUrl) || https(s.channelDomain), [sp ? sp + ' spettatori' : 'In onda', s.streamTitle].filter(Boolean).join(', '), true);
+    }).concat(altri.map(function (s) {
+      return canale(s, https(s.channelDomain), (live.length ? 'Ora non in onda, da seguire su ' : 'Da seguire su ') + (s.platform === 'youtube' ? 'YouTube' : 'Twitch'));
+    })).slice(0, 3).join('');
   };
 
   // ------------------------------------------------ notizie (sostituisce il disegno di nucleo1.js)
   window.renderNews = function () {
     var box = $('news-grid');
     if (!box) return;
-    if (!NEWS_LIVE.loaded) { box.innerHTML = '<p class="riga-nota">Carico le notizie…</p>'; return; }
+    function nota(t) { box.innerHTML = '<p class="attesa">' + t + '</p>'; }
+    if (!NEWS_LIVE.loaded) return nota('Carico le notizie…');
     var items = NEWS_LIVE.items || [];
-    if (!items.length) { box.innerHTML = '<p class="riga-nota">Nessuna notizia disponibile al momento. <a href="/notizie/">Apri la pagina delle notizie</a>.</p>'; return; }
+    if (!items.length) return nota('Nessuna notizia al momento. <a href="/notizie/">Apri la pagina delle notizie</a>');
     var max = Number(box.dataset.max) || 6;
-    box.innerHTML = items.slice(0, max).map(function (n) {
+    function sotto(n) { return esc(n.source) + (n.category === 'it' ? '' : ', in inglese'); }
+    // la più recente apre la sezione, in grande
+    box.innerHTML = items.slice(0, max + 1).map(function (n, i) {
       var link = https(n.link);
       var quando = n.date ? new Date(n.date).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) : '';
       var titolo = '<h3>' + esc(n.title) + '</h3>';
-      return '<article class="notizia"><span class="fonte">' + esc(n.source) + '</span>' +
+      return '<article class="news' + (i ? '' : ' prima') + '">' +
         (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + titolo + '</a>' : titolo) +
-        '<small>' + (n.category === 'it' ? 'Italia' : 'Dal mondo, in inglese') + (quando ? ' · ' + esc(quando) : '') + '</small></article>';
+        (!i && n.summary ? '<p>' + esc(n.summary) + '</p>' : '') +
+        '<small>' + sotto(n) + (quando ? ', ' + esc(quando) : '') + '</small></article>';
     }).join('');
-    nastro.notizie = items.slice(0, 2).map(function (n) { return '<b>' + esc(n.source) + '</b> · ' + esc(n.title); });
-    aggiornaNastro();
   };
 
   // ------------------------------------------------ prossimi appuntamenti: tornei fissi di Chess.com e tornei italiani
@@ -110,26 +70,21 @@
     return giorni * 1440 + start - c.minutes;
   }
 
-  function riga(cosa, sotto, quando, ora, url) {
-    var interno = '<strong>' + esc(cosa) + '</strong>' + (sotto ? '<em>' + esc(sotto) + '</em>' : '');
-    return '<li class="riga">' + (url ? '<a class="cosa" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + interno + '</a>' : '<span class="cosa">' + interno + '</span>') +
-      '<span class="quando' + (ora ? ' ora' : '') + '">' + esc(quando) + '</span></li>';
+  function riga(cosa, sotto, url) {
+    var interno = '<strong>' + esc(cosa) + '</strong><small>' + esc(sotto) + '</small>';
+    return '<li>' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + interno + '</a>' : '<span>' + interno + '</span>') + '</li>';
   }
 
   function rigaSettimanale(t) {
     var st = weeklyStatus(t.weekly);
     var quando = st.live ? 'In corso ora' : st.text.replace(/^Prossimo: /, '');
     var link = (t.liveLinks && t.liveLinks[0]) ? t.liveLinks[0].url : t.liveDomain;
-    return { chiave: minutiAlSettimanale(t.weekly), testo: t.name + ' · ' + quando,
-      html: riga(t.name, 'Chess.com · ' + t.format, quando, st.live, https(link)) };
+    return { chiave: minutiAlSettimanale(t.weekly), html: riga(t.name, 'Chess.com, ' + quando, https(link)) };
   }
 
-  function rigaItaliana(t, oggi) {
-    var giorni = Math.round((Date.parse((t.start || oggi) + 'T12:00:00Z') - Date.parse(oggi + 'T12:00:00Z')) / 86400000);
-    var quando = t.ongoing ? 'In corso' : itDay(t.start) + (t.end && t.end !== t.start ? ' – ' + itDay(t.end) : '');
-    var luogo = [t.city, t.region].filter(Boolean).join(', ');
-    return { chiave: t.ongoing ? -0.5 : Math.max(giorni, 0) * 1440 + 720, testo: t.name + ' · ' + quando,
-      html: riga(t.name, 'In Italia' + (luogo ? ' · ' + luogo : ''), quando, t.ongoing, https(t.bando) || https(t.site)) };
+  function rigaItaliana(t) {
+    var quando = t.ongoing ? (t.end ? 'fino al ' + itDay(t.end) : 'in corso') : itDay(t.start) + (t.end && t.end !== t.start ? ' – ' + itDay(t.end) : '');
+    return riga(t.name, [t.city, quando].filter(Boolean).join(', '), https(t.bando) || https(t.site));
   }
 
   // ------------------------------------------------ apertura: un grande evento in corso, se no l'articolo recente, se no i tornei
@@ -162,28 +117,26 @@
   }
 
   async function appuntamenti() {
-    var box = $('appuntamenti');
-    if (!box) return;
-    var righe = TOURNAMENTS_DATA.filter(function (t) { return t.weekly; }).map(rigaSettimanale);
-    var oggi = oggiRoma();
+    var fissi = $('appuntamenti'), italia = $('tornei-italia');
+    if (fissi) {
+      var righe = TOURNAMENTS_DATA.filter(function (t) { return t.weekly; }).map(rigaSettimanale);
+      righe.sort(function (a, b) { return a.chiave - b.chiave; });
+      fissi.innerHTML = righe.slice(0, 3).map(function (r) { return r.html; }).join('');
+    }
+    if (!italia) return;
     try {
       var res = await fetch('/api/tornei-italia');
-      if (res.ok) {
-        var d = await res.json();
-        // prima quelli che devono ancora cominciare, poi quelli già in corso (senza quelli annullati)
-        var validi = (d.items || []).filter(function (t) { return !/\bannullat[oa]\b/i.test(t.name); });
-        aperturaTornei(validi);
-        var it = validi.map(function (t) { return rigaItaliana(t, oggi); });
-        var futuri = it.filter(function (r) { return r.chiave >= 0; }).slice(0, 3);
-        var inCorso = it.filter(function (r) { return r.chiave < 0; }).slice(0, 1);
-        righe = righe.concat(futuri, inCorso);
-      }
-    } catch (err) { /* restano i tornei fissi */ }
-    righe.sort(function (a, b) { return a.chiave - b.chiave; });
-    righe = righe.slice(0, 5);
-    box.innerHTML = righe.map(function (r) { return r.html; }).join('');
-    nastro.appuntamenti = righe.slice(0, 3).map(function (r) { return '<b>' + esc(r.testo.split(' · ')[0]) + '</b> · ' + esc(r.testo.split(' · ').slice(1).join(' · ')); });
-    aggiornaNastro();
+      if (!res.ok) throw new Error('http ' + res.status);
+      var d = await res.json();
+      // prima quelli che devono ancora cominciare, poi quelli già in corso (senza quelli annullati)
+      var validi = (d.items || []).filter(function (t) { return !/\bannullat[oa]\b/i.test(t.name); });
+      aperturaTornei(validi);
+      var scelti = validi.filter(function (t) { return !t.ongoing; }).concat(validi.filter(function (t) { return t.ongoing; })).slice(0, 2);
+      if (!scelti.length) throw new Error('nessuno');
+      italia.innerHTML = scelti.map(rigaItaliana).join('');
+    } catch (err) {
+      italia.innerHTML = '<li><a href="/tornei/"><strong>I tornei di questa settimana</strong><small>Regione per regione</small></a></li>';
+    }
   }
 
   // ------------------------------------------------ se in apertura c'è un grande evento, cerco la sua diretta su Lichess
@@ -206,15 +159,15 @@
       var lista = (d.fide && d.fide.standard) || [];
       if (!lista.length) throw new Error('vuota');
       box.innerHTML = lista.slice(0, 5).map(function (r, i) {
-        return '<li class="riga"><span class="cosa"><span class="pos">' + (i + 1) + '</span>' + esc(r.name) + '</span><span class="quando">' + esc(r.rating) + '</span></li>';
+        return '<li><span>' + (i + 1) + '</span><b>' + esc(r.name) + '</b><span>' + esc(r.rating) + '</span></li>';
       }).join('');
     } catch (err) {
-      box.innerHTML = '<li class="riga riga-nota">Classifica non disponibile al momento. <a href="https://ratings.fide.com/" target="_blank" rel="noopener noreferrer">Apri quella ufficiale</a>.</li>';
+      box.innerHTML = '<li class="attesa">Classifica non disponibile al momento. <a href="https://ratings.fide.com/" target="_blank" rel="noopener noreferrer">Apri quella ufficiale</a>.</li>';
     }
   }
 
   // ------------------------------------------------ problema del giorno sulla scacchiera, lezione del giorno, video nostri
-  var PEZZI = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  var ORDINE = 'kqrbnp';   // l'ordine dei pezzi in immagini/pezzi.svg: sopra i bianchi, sotto i neri
 
   function disegnaScacchiera(p) {
     var box = $('scacchiera');
@@ -245,23 +198,23 @@
       var cls = ((ri + ci) % 2 ? 's' : 'c') + (ultima && (ultima[0] === nome || ultima[1] === nome) ? ' ultima' : '');
       if (!ch) return '<div class="' + cls + '"></div>';
       var bianco = ch === ch.toUpperCase();
-      return '<div class="' + cls + ' ' + (bianco ? 'pb' : 'pn') + '">' + PEZZI[ch.toLowerCase()] + '</div>';
+      return '<div class="' + cls + '"><i style="background-position:' + ORDINE.indexOf(ch.toLowerCase()) * 20 + '% ' + (bianco ? 0 : 100) + '%"></i></div>';
     }
     box.innerHTML = html;
-    if ($('problema-chi')) $('problema-chi').textContent = (tocca === 'w' ? 'Il Bianco' : 'Il Nero') + ' muove e vince →';
+    if ($('problema-titolo')) $('problema-titolo').textContent = (tocca === 'w' ? 'Il Bianco' : 'Il Nero') + ' muove e vince';
   }
 
   function videoNostri(lista) {
     var box = $('video-nostri');
     if (!box) return;
     if (!lista || !lista.length) {
-      box.innerHTML = '<p class="vid-nota">I nostri video sono sul canale YouTube. <a href="https://www.youtube.com/@contromossa.scacchi" target="_blank" rel="noopener">Apri il canale →</a></p>';
+      box.innerHTML = '<p class="attesa">I nostri video sono sul canale YouTube. <a href="https://www.youtube.com/@contromossa.scacchi" target="_blank" rel="noopener">Apri il canale</a></p>';
       return;
     }
     box.innerHTML = lista.slice(0, 4).map(function (v) {
       var img = /^https:\/\//.test(v.immagine || '') ? ' style="background-image:url(\'' + esc(v.immagine).replace(/'/g, '') + '\')"' : '';
       return '<a class="vid" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener noreferrer">' +
-        '<div class="img"' + img + '><span aria-hidden="true">▶</span></div><div class="t">' + esc(v.titolo) + '</div></a>';
+        '<span class="img"' + img + '></span><span class="t">' + esc(v.titolo) + '</span></a>';
     }).join('');
   }
 
@@ -272,19 +225,15 @@
       var d = await res.json();
       var l = d.lezioneDelGiorno;
       if (l) {
-        var img = $('lezione-immagine');
-        if (img && /^https:\/\//.test(l.immagine || '')) { img.style.backgroundImage = 'url("' + l.immagine.replace(/"/g, '') + '")'; img.hidden = false; }
         $('lezione-titolo').textContent = l.titolo;
         var c = l.corso || {};
         var lingua = { EN: 'In inglese', ES: 'In spagnolo', FR: 'In francese', DE: 'In tedesco' }[String(c.lingua || '').toUpperCase()] || '';
-        $('lezione-corso').textContent = [lingua, c.autore, c.titolo, l.numero ? 'lezione ' + l.numero + ' di ' + l.totale : ''].filter(Boolean).join(' · ');
+        $('lezione-corso').textContent = [lingua.toLowerCase(), c.autore].filter(Boolean).map(function (x) { return ', ' + x; }).join('');
       }
       try { disegnaScacchiera(d.problema); } catch (e) { /* resta la scacchiera vuota */ }
       videoNostri(d.nostri);
     } catch (err) { /* restano i testi di base */ }
   }
-
-  // (data nella barra alta e menu sul telefono: rivista.js)
 
   // vuota la scacchiera finché non arriva il problema (64 case)
   function scacchieraVuota() {

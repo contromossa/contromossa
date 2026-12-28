@@ -1,5 +1,6 @@
 ---
 categoria: storia
+immagine: due-re
 etichetta: Storia · Mondiale 2026
 titolo: Ginevra, Javokhir Sindarov è campione del mondo: la corona arriva a 21 anni, con una partita di anticipo
 riassunto: Sindarov batte Gukesh 7,5-5,5 al Mondiale di Ginevra e diventa il 19° campione del mondo indiscusso. Il racconto del match, dalle due storie opposte dei protagonisti alla vittoria di Gara 12 e alla patta decisiva di Gara 13.

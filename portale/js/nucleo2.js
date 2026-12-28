@@ -75,7 +75,7 @@
 
     function itCard(t) {
       let state;
-      if (t.ongoing) state = t.end && t.end !== t.start ? '🔴 In corso fino al ' + itDay(t.end) : '🔴 Oggi';
+      if (t.ongoing) state = t.end && t.end !== t.start ? 'In corso fino al ' + itDay(t.end) : 'Oggi';
       else state = t.end && t.end !== t.start ? itDay(t.start) + ' – ' + itDay(t.end) : itDay(t.start);
       const place = [t.city, t.province && t.province !== t.city ? '(' + t.province + ')' : '', t.region ? '· ' + t.region : '']
         .filter(Boolean).join(' ');
@@ -148,7 +148,7 @@
         box.innerHTML = items.length
           ? items.map(function(b) {
               const when = bcDate(b.startsAt, true);
-              return bcCard(b, b.ongoing ? '🔴 In corso' : (b.finished ? 'Concluso' : (when ? 'Inizia: ' + when : 'In programma')));
+              return bcCard(b, b.ongoing ? 'In corso' : (b.finished ? 'Concluso' : (when ? 'Inizia: ' + when : 'In programma')));
             }).join('')
           : '<p class="deck-brass">Nessun torneo in diretta su Lichess in questo momento.</p>';
         bcWorldActive = items.filter(function(b) { return !b.finished; }).length;
