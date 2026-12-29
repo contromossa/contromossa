@@ -8,7 +8,7 @@
 //
 // Testata, piede e fogli di stile sono gli stessi delle pagine fatte da strumenti/genera_pagine.py,
 // che li scrive in cloudflare/testata-rivista.js: si cambiano là, non qui.
-import { TESTA, TESTATA, PEZZO, PIEDE, REGIONI } from '../../cloudflare/testata-rivista.js';
+import { TESTA, IMMAGINE, TESTATA, PEZZO, PIEDE, REGIONI } from '../../cloudflare/testata-rivista.js';
 
 const SITO = 'https://contromossascacchi.it';
 const PERCORSO = '/tornei/';
@@ -193,13 +193,10 @@ export function paginaCompleta({ titolo, descrizione, corpo, dati, regione }) {
 <meta property="og:title" content="${e(titolo)}">
 <meta property="og:description" content="${e(descrizione)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITO}/icone/anteprima.png">
+<meta property="og:image" content="${IMMAGINE}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
-<link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
 ${TESTA}
 ${dati ? ld(dati) : ''}${ld(briciole)}
 </head>

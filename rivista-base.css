@@ -20,7 +20,8 @@
 .testata { position: relative; z-index: 40; height: var(--testa); margin-bottom: calc(var(--testa) * -1); }
 .apertura, .fascia { padding-top: var(--testa); }
 .testata-g { display: flex; align-items: center; gap: 8px 22px; min-height: var(--testa); }
-.testata .logo { font-size: 20px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+.testata .logo { display: inline-flex; align-items: center; gap: 11px; font: 600 33px/1 var(--serif); letter-spacing: -.02em; white-space: nowrap; }
+.testata .logo svg, .piede .marchio svg { display: block; flex: none; width: auto; height: 52px; }
 .testata h1 { margin: 0; font: 500 16px/1.35 var(--sans); letter-spacing: 0; color: var(--inchiostro); }
 .menu-btn { margin-left: auto; min-width: 84px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--inchiostro); color: #fff; font: 700 15px/1 var(--sans); cursor: pointer; }
 .menu-btn:hover { background: #12355c; }
@@ -70,7 +71,8 @@ nav.menu.open { display: block; }
 /* ------------------------------------------------ piede */
 .piede { background: var(--inchiostro); color: #c6d8ea; padding: 64px 0 40px; font-size: 16px; line-height: 1.5; }
 .piede-g { display: grid; grid-template-columns: minmax(0, 1.9fr) repeat(4, minmax(0, 1fr)); gap: 36px; }
-.piede .marchio { font: 500 44px/1 var(--serif); letter-spacing: -.02em; color: #fff; }
+.piede .marchio svg { height: 70px; }
+.piede .marchio { display: flex; align-items: center; gap: 14px; font: 500 44px/1 var(--serif); letter-spacing: -.02em; color: #fff; }
 .piede p { margin: 14px 0 0; max-width: 27em; }
 .piede h2 { margin: 0 0 12px; font: 700 16px/1.4 var(--sans); letter-spacing: 0; color: #fff; }
 .piede li { margin: 0 0 9px; }
@@ -87,7 +89,8 @@ nav.menu.open { display: block; }
   :root { --testa: 76px; }
   body.home { --testa: 104px; }
   .testata-g { flex-wrap: wrap; align-content: center; }
-  .testata .logo { order: 1; }
+  .testata .logo { order: 1; gap: 9px; font-size: 29px; }
+  .testata .logo svg { height: 44px; }
   .menu-btn { order: 2; }
   .testata h1 { order: 3; flex-basis: 100%; font-size: 15px; }
   .menu-g { grid-template-columns: minmax(0, 1fr); gap: 26px; padding-top: 26px; padding-bottom: 32px; }
@@ -106,4 +109,7 @@ nav.menu.open { display: block; }
   .piede { padding-top: 48px; }
   .piede .marchio { font-size: 38px; }
   .piede-g { grid-template-columns: 1fr 1fr; gap: 30px 24px; }
+}
+@media (max-width: 350px) {
+  .testata .logo { font-size: 26px; }
 }

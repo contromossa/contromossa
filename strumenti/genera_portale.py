@@ -49,6 +49,14 @@ def versione(percorso):
     return hashlib.md5(open(os.path.join(RADICE, percorso), 'rb').read() + SERIE).hexdigest()[:8]
 
 
+def icone():
+    """Le icone del sito: linguetta del browser, risultati di Google, schermata del telefono."""
+    return (f'<link rel="icon" href="/favicon.ico?v={versione("favicon.ico")}" sizes="48x48">'
+            f'<link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png?v={versione("icone/favicon-32.png")}">'
+            f'<link rel="icon" type="image/png" sizes="16x16" href="/icone/favicon-16.png?v={versione("icone/favicon-16.png")}">'
+            f'<link rel="apple-touch-icon" href="/icone/apple-touch-icon.png?v={versione("icone/apple-touch-icon.png")}">')
+
+
 def sezione(nome):
     return leggi(f'portale/sezioni/{nome}.html')
 
@@ -246,14 +254,11 @@ def testa_html(titolo, descrizione, percorso, dati_ld=''):
   <meta property="og:title" content="{e(titolo)}">
   <meta property="og:description" content="{e(descrizione)}">
   <meta property="og:url" content="{url}">
-  <meta property="og:image" content="{G.IMMAGINE}">
+  <meta property="og:image" content="{G.immagine_sito()}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/icone/favicon-16.png">
-  <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
+  {icone()}
   {FONT_RIVISTA}
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="/portale.css?v={versione('portale.css')}">
@@ -491,11 +496,23 @@ def menu_rivista(attiva=None):
     return voci
 
 
+# Il logo: il re diviso a metà davanti a mezza luna. Le misure stanno anche nel codice della pagina, così il disegno
+# ha la grandezza giusta anche se il foglio di stile arriva in ritardo. Le stesse forme sono in icone/logo.svg.
+LOGO_SCURO = 'M60 0A60 60 0 0 0 60 120zM60 8.84L63.15 8.84Q63.75 8.84 63.75 9.44L63.75 17.25Q63.75 17.85 64.35 17.85L69.56 17.85Q70.26 17.85 70.26 18.55L70.26 23.51Q70.26 24.21 69.56 24.21L64.35 24.21Q63.75 24.21 63.75 24.81L63.75 29.54Q63.75 30.04 64.25 30.12C69.37 30.99 74.81 33.18 78.8 38.13Q79.35 38.84 78.9 39.62C75.02 46.37 71.94 53.48 70.86 62.93Q70.8 63.43 71.3 63.43L75.41 63.43Q77.81 63.43 77.81 65.83L77.81 66.33Q77.81 68.73 75.41 68.73L70.47 68.73Q69.97 68.73 69.98 69.24C70.35 87.08 77.85 90.98 81.68 101.43Q81.84 101.91 82.34 101.91L84.51 101.91Q86.71 101.91 86.71 104.11L86.71 108.4Q86.71 110.6 84.51 110.6L60 110.6z'
+LOGO_CHIARO = 'M60 8.84L56.85 8.84Q56.25 8.84 56.25 9.44L56.25 17.25Q56.25 17.85 55.65 17.85L50.44 17.85Q49.74 17.85 49.74 18.55L49.74 23.51Q49.74 24.21 50.44 24.21L55.65 24.21Q56.25 24.21 56.25 24.81L56.25 29.54Q56.25 30.04 55.75 30.12C50.63 30.99 45.19 33.18 41.2 38.13Q40.65 38.84 41.1 39.62C44.98 46.37 48.06 53.48 49.14 62.93Q49.2 63.43 48.7 63.43L44.59 63.43Q42.19 63.43 42.19 65.83L42.19 66.33Q42.19 68.73 44.59 68.73L49.53 68.73Q50.03 68.73 50.02 69.24C49.65 87.08 42.15 90.98 38.32 101.43Q38.16 101.91 37.66 101.91L35.49 101.91Q33.29 101.91 33.29 104.11L33.29 108.4Q33.29 110.6 35.49 110.6L60 110.6z'
+
+
+def segno(alto, scuro='#07182c', chiaro='#fff'):
+    """Il disegno del logo, alto quanto si vuole; di solito blu e bianco, sul fondo blu azzurro e bianco."""
+    return (f'<svg aria-hidden="true" width="{alto * 86.71 / 120:.0f}" height="{alto}" viewBox="0 0 86.71 120">'
+            f'<path fill="{scuro}" d="{LOGO_SCURO}"/><path fill="{chiaro}" d="{LOGO_CHIARO}"/></svg>')
+
+
 def testata_rivista(pagina=None, h1=''):
     """La testata, uguale in tutte le pagine: il nome, il pulsante e il pannello del menu."""
     return f'''  <header class="testata" id="top">
     <div class="wrap testata-g">
-      <a class="logo" href="/" aria-label="Contromossascacchi.it, pagina iniziale">Contromossascacchi.it</a>
+      <a class="logo" href="/" aria-label="Contromossa, pagina iniziale">{segno(52)}Contromossa</a>
       {h1}{PULSANTE_MENU}
     </div>
     <nav class="menu" id="menu" aria-label="Le pagine del sito"><div class="wrap menu-g">{menu_rivista(pagina)}</div></nav>
@@ -530,7 +547,7 @@ def piede_rivista():
     <div class="wrap">
       <div class="piede-g">
         <div>
-          <div class="marchio">Contromossascacchi.it</div>
+          <div class="marchio">{segno(70, '#7db4ea')}Contromossa</div>
           <p>Gli scacchi in italiano, in un posto solo: dirette, tornei, lezioni, notizie e le storie che raccontiamo noi.</p>
           <p><a href="mailto:contromossa.it@gmail.com">contromossa.it@gmail.com</a></p>
         </div>
@@ -613,14 +630,11 @@ def scrivi_home(ld):
   <meta property="og:title" content="Scacchi in Italia: tornei, dirette e 200.000 partite | Contromossa">
   <meta property="og:description" content="Gli scacchi italiani in un posto solo: streamer in diretta, tornei della settimana, classifiche FIDE, 200.000 partite storiche, quiz e podcast.">
   <meta property="og:url" content="{SITO}/">
-  <meta property="og:image" content="{G.IMMAGINE}">
+  <meta property="og:image" content="{G.immagine_sito()}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/icone/favicon-16.png">
-  <link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
+  {icone()}
   {FONT_RIVISTA}
   <style>
 {leggi('rivista-base.css')}{leggi('rivista.css')}</style>

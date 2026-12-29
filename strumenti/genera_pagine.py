@@ -34,7 +34,13 @@ from immagini import immagine, ALTRIMENTI  # noqa: E402
 SITO = 'https://contromossascacchi.it'
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OGGI = datetime.date.today().isoformat()
-IMMAGINE = SITO + '/icone/anteprima.png'
+
+
+def immagine_sito():
+    """L'immagine che si vede quando qualcuno condivide un link. Con l'impronta, WhatsApp e gli altri non tengono quella vecchia."""
+    import genera_portale as P
+    return SITO + '/icone/anteprima.png?v=' + P.versione('icone/anteprima.png')
+
 
 YOUTUBE = 'https://www.youtube.com/@contromossa.scacchi'
 TIKTOK = 'https://www.tiktok.com/@contromossa'
@@ -157,7 +163,7 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
     classe_corpo = classe_area(chiave)
     testa, corpo = dividi_testa(corpo)
     pezzo = pezzo or PEZZO_DI.get(chiave, 'pedone-a-molla')
-    immagine_condivisa = anteprima or IMMAGINE
+    immagine_condivisa = anteprima or immagine_sito()
     if file:
         robots = '<meta name="robots" content="noindex">'
     else:
@@ -181,9 +187,7 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None, tipo='website', data
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
-<link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
+{P.icone()}
 {P.FONT_RIVISTA}
 <link rel="stylesheet" href="/rivista-base.css?v={P.versione('rivista-base.css')}">
 <link rel="stylesheet" href="/stile-pagine.css?v={P.versione('stile-pagine.css')}">
@@ -303,7 +307,7 @@ def genera_articoli():
                  '<a href="/quiz/">i quiz</a>, <a href="/podcast/">i podcast</a> e le <a href="/giocatori/">partite dei grandi campioni</a>.</p></aside>')
         figura = meta.get('immagine') or ALTRIMENTI
         condivisa = f'immagini/condivise/{s}.jpg'
-        anteprima = SITO + '/' + condivisa if os.path.exists(os.path.join(RADICE, condivisa)) else IMMAGINE
+        anteprima = SITO + '/' + condivisa if os.path.exists(os.path.join(RADICE, condivisa)) else immagine_sito()
         dati = {'@context': 'https://schema.org', '@type': 'Article', 'headline': titolo[:110], 'description': riassunto,
                 'inLanguage': 'it', 'datePublished': data, 'dateModified': data, 'image': anteprima,
                 'mainEntityOfPage': SITO + f'/articoli/{s}/',
@@ -648,16 +652,17 @@ def genera_testata_tornei():
     Testata, piede e fogli di stile li prende da qui, così restano uguali al resto del sito."""
     import genera_portale as P
     parti = {
-        'TESTA': (P.FONT_RIVISTA + '\n'
+        'TESTA': (P.icone() + '\n' + P.FONT_RIVISTA + '\n'
                   f'<link rel="stylesheet" href="/rivista-base.css?v={P.versione("rivista-base.css")}">\n'
                   f'<link rel="stylesheet" href="/stile-pagine.css?v={P.versione("stile-pagine.css")}">'),
+        'IMMAGINE': immagine_sito(),
         'TESTATA': P.testata_rivista('tornei'),
         'PEZZO': P.pezzo_fascia('torre'),
         'PIEDE': P.piede_rivista() + f'<script src="/portale/js/rivista.js?v={P.versione("portale/js/rivista.js")}"></script>',
         'REGIONI': [{'slug': slug(n), 'nome': n, 'dove': d, 'codici': c} for n, d, c in REGIONI],
     }
     testo = ('// File scritto da strumenti/genera_pagine.py: non modificarlo a mano.\n'
-             '// Testata, piede, fogli di stile e regioni delle pagine /tornei/ (functions/tornei).\n'
+             '// Testata, piede, icone, fogli di stile e regioni delle pagine /tornei/ (functions/tornei).\n'
              + ''.join(f'export const {k} = {json.dumps(v, ensure_ascii=False)};\n' for k, v in parti.items()))
     with open(os.path.join(RADICE, 'cloudflare', 'testata-rivista.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(testo)
